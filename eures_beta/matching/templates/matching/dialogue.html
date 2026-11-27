@@ -19,6 +19,11 @@
          href="{% url 'candidate_offer_inbox' %}?lang={{ page_language }}"
          aria-label="{% translate 'Offers to confirm' %}">‹</a>
       <span class="conversation-avatar" aria-hidden="true">A</span>
+      <img class="conversation-logo"
+           src="{% static 'employer/assets/match-europe-logo.png' %}"
+           alt=""
+           width="32"
+           height="32">
       <div>
         <h1>Albert</h1>
         <p>{{ obj.match.offer.data.title }}</p>
@@ -62,7 +67,7 @@
               </label>
             </p>
           {% endif %}
-          <button class="primary-action"
+          <button class="btn btn-primary"
                   name="action"
                   value="accept"
                   type="submit">{% translate "Validate this summary" %}</button>
@@ -79,11 +84,11 @@
           {% csrf_token %}
           {% for field in form.hidden_fields %}{{ field }}{% endfor %}
           {{ form.text.as_field_group }}
-          <button class="primary-action"
+          <button class="btn btn-primary"
                   name="action"
                   value="availability_reply"
                   type="submit">{% translate "Save my availability for this offer" %}</button>
-          <button class="primary-action"
+          <button class="btn btn-primary"
                   name="action"
                   value="availability_skip"
                   type="submit"
@@ -115,7 +120,7 @@
             {% csrf_token %}
             <input type="hidden" name="activity_token" value="{{ activity_token }}">
             <button type="submit"
-                    class="primary-action"
+                    class="btn btn-primary"
                     name="action"
                     value="activities_yes">{% translate "Yes, all of these" %}</button>
           </form>
@@ -154,21 +159,21 @@
             <input type="hidden" name="previous" value="{{ form.previous.value }}">
             <input type="hidden" name="action" value="quick">
             {% if current.kind == "skill" or current.kind == "technical_detail" or current.kind == "offer_topic" %}
-              <button class="primary-action"
+              <button class="btn btn-primary"
                       name="value"
                       value="yes"
                       type="submit">{% translate "I can do this independently" %}</button>
-              <button class="primary-action"
+              <button class="btn btn-primary"
                       name="value"
                       value="conditional"
                       type="submit">{% translate "I would need support or training" %}</button>
-              <button class="primary-action"
+              <button class="btn btn-primary"
                       name="value"
                       value="no"
                       type="submit">{% translate "I have not done this / I am not comfortable with it" %}</button>
             {% else %}
-              <button class="primary-action" name="value" value="yes" type="submit">{% translate "Yes" %}</button>
-              <button class="primary-action" name="value" value="no" type="submit">{% translate "No" %}</button>
+              <button class="btn btn-primary" name="value" value="yes" type="submit">{% translate "Yes" %}</button>
+              <button class="btn btn-primary" name="value" value="no" type="submit">{% translate "No" %}</button>
             {% endif %}
           </form>
         {% endif %}
@@ -186,7 +191,7 @@
                 {{ form.scope }}
               </details>
             {% endif %}
-            <button class="primary-action" name="action" value="reply" type="submit">{% translate "Send" %}</button>
+            <button class="btn btn-primary" name="action" value="reply" type="submit">{% translate "Send" %}</button>
           </form>
         </details>
       </section>
@@ -202,8 +207,8 @@
         {% endif %}
       </section>
     {% elif shared_conversation %}
-      <section class="surface-card home-section">
-        <a class="primary-action"
+      <section class="ds-card mb-4">
+        <a class="btn btn-primary"
            href="{% url 'shared_conversation' shared_conversation.pk %}?lang={{ page_language }}">{% translate "Three-way conversation" %}</a>
       </section>
     {% else %}
