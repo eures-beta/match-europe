@@ -16,16 +16,16 @@
   width: 100%;
   padding: 20px;
   text-align: left;
-  border: 1px solid var(--line);
+  border: 1px solid var(--me-color-border);
   border-radius: 14px;
   background: #fff;
-  color: var(--text);
+  color: var(--me-color-text);
   font: inherit;
   cursor: pointer;
 }
 
 .import-choice:hover {
-  border-color: var(--accent);
+  border-color: var(--me-color-link);
   background: #f4f7ff;
 }
 
@@ -37,7 +37,7 @@
 
 .choice-description {
   display: block;
-  color: var(--muted);
+  color: var(--me-color-text-muted);
   line-height: 1.5;
 }
 
@@ -48,8 +48,8 @@
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
+  background: var(--me-color-surface-brand);
+  color: var(--me-color-link-hover);
   font:
     700 14px Arial,
     sans-serif;
@@ -57,11 +57,11 @@
 
 .choice-arrow {
   font-size: 24px;
-  color: var(--accent);
+  color: var(--me-color-link);
 }
 
 .choice-reassurance {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--me-color-border);
   padding-top: 20px;
 }
 
@@ -105,7 +105,7 @@
   height: 18px;
   margin: 0;
   flex: 0 0 auto;
-  accent-color: var(--accent);
+  accent-color: var(--me-color-link);
 }
 
 .mobility-field {
@@ -135,15 +135,15 @@
   min-height: 44px;
   box-sizing: border-box;
   margin: 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--me-color-border);
   border-radius: 8px;
   font-weight: 400;
   cursor: pointer;
 }
 
 .mobility-options label:has(input:checked) {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--me-color-link);
+  background: var(--me-color-surface-brand);
 }
 
 .import-card .mobility-options input[type='radio'] {
@@ -151,7 +151,7 @@
   height: 18px;
   margin: 0;
   flex: 0 0 auto;
-  accent-color: var(--accent);
+  accent-color: var(--me-color-link);
 }
 
 .review-field {
@@ -173,7 +173,7 @@
   width: 100%;
   font: inherit;
   padding: 12px;
-  border: 1px solid var(--muted);
+  border: 1px solid var(--me-color-text-muted);
   border-radius: 8px;
   box-sizing: border-box;
 }
@@ -181,7 +181,7 @@
 .review-question {
   margin: 20px 0;
   padding: 20px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--me-color-border);
   border-radius: 12px;
 }
 
@@ -203,14 +203,14 @@
 
 .review-provenance {
   padding: 16px;
-  border-left: 4px solid var(--sun);
-  background: var(--sun-soft);
+  border-left: 4px solid var(--me-color-warning);
+  background: var(--me-color-warning-surface);
   line-height: 1.6;
 }
 
 .review-confirm {
   padding: 20px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--me-color-border);
   border-radius: 12px;
 }
 
@@ -236,6 +236,21 @@
   max-width: 800px;
 }
 
+/* Hooks kept for the import scripts (they look up .landing-actions), styled with DS tokens */
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--me-space-s);
+  margin-top: var(--me-space-l);
+}
+
+.mini-note {
+  margin: 0;
+  color: var(--me-color-text-muted);
+  font-size: var(--me-font-size-s);
+  line-height: var(--me-line-height-m);
+}
+
 .import-card {
   padding: 32px;
 }
@@ -253,17 +268,17 @@
   list-style: none;
   padding: 0;
   margin: 0 0 24px;
-  color: var(--muted);
+  color: var(--me-color-text-muted);
 }
 
 .import-steps [aria-current] {
   font-weight: 700;
-  color: var(--accent);
+  color: var(--me-color-link);
 }
 
 .import-file-box {
   padding: 24px;
-  border: 2px dashed var(--line);
+  border: 2px dashed var(--me-color-border);
   border-radius: 12px;
   margin: 24px 0;
 }
@@ -286,7 +301,7 @@
 .import-card textarea {
   width: 100%;
   padding: 12px;
-  border: 1px solid var(--muted);
+  border: 1px solid var(--me-color-text-muted);
   border-radius: 8px;
 }
 
@@ -303,7 +318,7 @@
 .import-consent {
   margin: 24px 0;
   padding: 20px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--me-color-border);
   border-radius: 12px;
 }
 
@@ -348,7 +363,7 @@
 }
 
 .import-error {
-  color: var(--danger);
+  color: var(--me-color-error);
 }
 
 .import-text-button {
@@ -356,7 +371,7 @@
   padding: 0;
   background: none;
   border: 0;
-  color: var(--accent);
+  color: var(--me-color-link);
   text-decoration: underline;
   cursor: pointer;
   font: inherit;
@@ -365,7 +380,7 @@
 }
 
 .import-card :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--me-color-link);
   outline-offset: 4px;
 }
 
@@ -419,7 +434,7 @@
 }
 
 .mobility-options label:has(input:focus-visible) {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--me-color-link);
   outline-offset: 3px;
 }
 
@@ -441,14 +456,14 @@
 #completed-offer {
   margin: 28px 0;
   padding: 18px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--me-color-border);
   border-radius: 12px;
 }
 
 #completed-offer summary {
   cursor: pointer;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--me-color-link);
   min-height: 30px;
 }
 

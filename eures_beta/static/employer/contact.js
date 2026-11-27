@@ -71,7 +71,7 @@
   document.getElementById('edit-contact-email').readOnly = true;
   const save = document.createElement('button');
   save.type = 'submit';
-  save.className = 'primary-action';
+  save.className = 'btn btn-primary';
   save.textContent = t.save;
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
