@@ -1,0 +1,219 @@
+{% extends "conversation_base.html" %}
+{% load i18n static %}
+{% block conversation_class %}conversation-preview{% endblock %}
+{% block conversation_intro %}
+  <header class="conversation-desktop-brand">
+    <a href="{% url 'candidate_offer_inbox' %}?lang={{ page_language }}">Match Europe</a>
+    <span>Albert</span>
+  </header>
+{% endblock %}
+{% block page_title %}{% if live_dialogue %}{% translate "Dialogue with Albert" %}{% else %}{% translate "Simulated Albert dialogue" %}{% endif %} — Match Europe{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'matching/dialogue-position.css' %}">
+  <script src="{% static 'matching/dialogue-current-step.js' %}" defer></script>
+{% endblock %}
+{% block public_content %}
+  <div class="confirmation-flow">
+    <header class="conversation-header">
+      <a class="conversation-back"
+         href="{% url 'candidate_offer_inbox' %}?lang={{ page_language }}"
+         aria-label="{% translate 'Offers to confirm' %}">‹</a>
+      <span class="conversation-avatar" aria-hidden="true">A</span>
+      <img class="conversation-logo"
+           src="{% static 'employer/assets/match-europe-logo.png' %}"
+           alt=""
+           width="32"
+           height="32">
+      <div>
+        <h1>Albert</h1>
+        <p>{{ obj.match.offer.data.title }}</p>
+      </div>
+    </header>
+    <section class="conversation-info">
+      {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+      {% include "matching/description_topics_status.html" %}
+      {% if form.errors %}
+        <p role="alert">{% translate "Review the conditions before recording your answer." %}</p>
+      {% endif %}
+    </section>
+    {% if answered %}
+      <div class="conversation-thread">{% include "matching/dialogue_history.html" %}</div>
+    {% endif %}
+    {% if proposal %}
+      <section data-current-step
+               class="conversation-thread"
+               aria-labelledby="proposal-title">
+        <h2 id="proposal-title">{% translate "Review what I understood" %}</h2>
+        <p class="dialogue-bubble">{{ proposal.text|linebreaksbr }}</p>
+        <p>{{ proposal.explanation }}</p>
+        {% if proposal.patch %}
+          <h3>{% translate "Proposed profile update" %}</h3>
+          {% for change in changes %}
+            <h4>{{ change.label }}</h4>
+            <p>{% translate "Before" %} : {{ change.before }}</p>
+            <p>{% translate "After" %} : {{ change.after }}</p>
+          {% endfor %}
+          <p>{% translate "This update makes earlier transmission permission out of date. It does not transmit your profile." %}</p>
+          <p>{% translate "The proposed change opens your profile for review. Check your other time slots, then validate the profile in the usual form. Your profile is not changed yet." %}</p>
+        {% endif %}
+        <form method="post" class="confirmation-form">
+          {% csrf_token %}
+          <input type="hidden" name="token" value="{{ proposal.token }}">
+          {% if proposal.patch %}
+            <p>
+              <label>
+                <input type="checkbox" name="update_profile" required>
+                {% translate "I confirm this change to my general profile" %}
+              </label>
+            </p>
+          {% endif %}
+          <button class="btn btn-primary"
+                  name="action"
+                  value="accept"
+                  type="submit">{% translate "Validate this summary" %}</button>
+        </form>
+        <p><a href="?lang={{ page_language }}{% if current %}&amp;question={{ current.key|urlencode }}{% endif %}">{% translate "Correct or cancel this proposal" %}</a></p>
+      </section>
+    {% elif availability_followup %}
+      <section data-current-step
+               class="conversation-thread"
+               aria-labelledby="question-title">
+        <h2 id="question-title" class="dialogue-bubble">{% translate "From when would you be available?" %}</h2>
+        <p>{% blocktranslate with adviser=candidate_adviser_label %}Your answer concerns this offer only. You can leave the date open for discussion with {{ adviser }}.{% endblocktranslate %}</p>
+        <form method="post" class="confirmation-form">
+          {% csrf_token %}
+          {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+          {{ form.text.as_field_group }}
+          <button class="btn btn-primary"
+                  name="action"
+                  value="availability_reply"
+                  type="submit">{% translate "Save my availability for this offer" %}</button>
+          <button class="btn btn-primary"
+                  name="action"
+                  value="availability_skip"
+                  type="submit"
+                  formnovalidate>{% blocktranslate with adviser=candidate_adviser_label %}Discuss the date with {{ adviser }}{% endblocktranslate %}</button>
+        </form>
+      </section>
+      {% if later_answers %}
+        <details class="conversation-thread">
+          <summary>{% translate "Other answers already saved" %}</summary>
+          {% include "matching/dialogue_history.html" with answered=later_answers %}
+        </details>
+      {% endif %}
+    {% elif state.scope_pending %}
+      {% include "matching/dialogue_scope.html" %}
+    {% elif activity_batch %}
+      <section data-current-step
+               class="conversation-thread"
+               aria-labelledby="question-title">
+        {% if activities_declared %}
+          <h2 id="question-title" class="dialogue-bubble">{% translate "In your questionnaire, you said you could do these activities. They are part of this job too. Are you still comfortable doing them?" %}</h2>
+        {% else %}
+          <h2 id="question-title" class="dialogue-bubble">{% translate "The job also involves these activities, which you have not yet confirmed. For each one, tell me what you have already done." %}</h2>
+        {% endif %}
+        <ul>
+          {% for row in activity_batch %}<li>{{ row.conversation_expected }}</li>{% endfor %}
+        </ul>
+        {% if activities_declared %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="activity_token" value="{{ activity_token }}">
+            <button type="submit"
+                    class="btn btn-primary"
+                    name="action"
+                    value="activities_yes">{% translate "Yes, all of these" %}</button>
+          </form>
+        {% endif %}
+        <details>
+          <summary>{% translate "I have a clarification" %}</summary>
+          <ul>
+            {% for row in activity_batch %}
+              <li><a href="?lang={{ page_language }}&amp;question={{ row.key|urlencode }}#question-title">{{ row.conversation_expected }}</a></li>
+            {% endfor %}
+          </ul>
+        </details>
+      </section>
+    {% elif current %}
+      <section data-current-step
+               class="conversation-thread"
+               aria-labelledby="question-title">
+        <h2 id="question-title" class="dialogue-bubble">{{ prompt }}</h2>
+        {% include "matching/description_topic.html" %}
+        {% for turn in turns %}
+          <p class="dialogue-bubble{% if turn.role == "candidate" %} dialogue-bubble-reply{% endif %}">
+            <strong>{% if turn.role == "candidate" %}{% translate "Your reply" %}{% else %}Albert{% endif %}</strong>
+            <br>
+            {{ turn.text|linebreaksbr }}
+          </p>
+        {% endfor %}
+        {% if clarification %}<p role="status" class="dialogue-bubble">{{ clarification }}</p>{% endif %}
+        {% if current.kind == "offer_topic" %}
+          <p>{% translate "This is wording from the description. Say if you have done it independently, with support, or would need to learn it." %}</p>
+        {% endif %}
+        {% if not clarification %}
+          <form method="post" class="dialogue-quick-replies">
+            {% csrf_token %}
+            <input type="hidden" name="key" value="{{ form.key.value }}">
+            <input type="hidden" name="fingerprint" value="{{ form.fingerprint.value }}">
+            <input type="hidden" name="previous" value="{{ form.previous.value }}">
+            <input type="hidden" name="action" value="quick">
+            {% if current.kind == "skill" or current.kind == "technical_detail" or current.kind == "offer_topic" %}
+              <button class="btn btn-primary"
+                      name="value"
+                      value="yes"
+                      type="submit">{% translate "I can do this independently" %}</button>
+              <button class="btn btn-primary"
+                      name="value"
+                      value="conditional"
+                      type="submit">{% translate "I would need support or training" %}</button>
+              <button class="btn btn-primary"
+                      name="value"
+                      value="no"
+                      type="submit">{% translate "I have not done this / I am not comfortable with it" %}</button>
+            {% else %}
+              <button class="btn btn-primary" name="value" value="yes" type="submit">{% translate "Yes" %}</button>
+              <button class="btn btn-primary" name="value" value="no" type="submit">{% translate "No" %}</button>
+            {% endif %}
+          </form>
+        {% endif %}
+        <details class="dialogue-precision"
+                 {% if clarification or form.is_bound or form.history_token.value %} open{% endif %}>
+          <summary>{% translate "It depends / I have a question" %}</summary>
+          <form method="post" class="confirmation-form dialogue-composer">
+            {% csrf_token %}
+            {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+            {{ form.text.as_field_group }}
+            {% if current.kind != "occupation" and current.kind != "employer" %}
+              <details{% if form.scope.errors %} open{% endif %}>
+                <summary>{% translate "Does your reply concern this offer or your general profile?" %}</summary>
+                {{ form.scope.errors }}
+                {{ form.scope }}
+              </details>
+            {% endif %}
+            <button class="btn btn-primary" name="action" value="reply" type="submit">{% translate "Send" %}</button>
+          </form>
+        </details>
+      </section>
+    {% elif state.declined %}
+      <section data-current-step
+               class="conversation-thread"
+               aria-labelledby="declined-title">
+        <h2 id="declined-title">{% translate "We’ll stop here for this offer. Nothing is sent to the employer." %}</h2>
+        {% if state.declined.kind == "employer" %}
+          <a href="{% url 'candidate_offer_confirmation' obj.pk %}?lang={{ page_language }}&amp;question={{ state.declined.key|urlencode }}">{% translate "Change this answer" %}</a>
+        {% else %}
+          <a href="?lang={{ page_language }}&amp;question={{ state.declined.key|urlencode }}">{% translate "Change this answer" %}</a>
+        {% endif %}
+      </section>
+    {% elif shared_conversation %}
+      <section class="ds-card mb-4">
+        <a class="btn btn-primary"
+           href="{% url 'shared_conversation' shared_conversation.pk %}?lang={{ page_language }}">{% translate "Three-way conversation" %}</a>
+      </section>
+    {% else %}
+      {% include "matching/dialogue_closing.html" %}
+    {% endif %}
+    {% include "followup/review_followup.html" %}
+  </div>
+{% endblock %}
