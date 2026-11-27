@@ -9344,14 +9344,12 @@ msgstr "Disponibilités des conseillers"
 msgid "Staff (adviser)"
 msgstr "Staff (conseiller)"
 
-
 msgid "Staff"
 msgstr "Équipe"
 
 #, python-format
 msgid "Staff %(number)s"
 msgstr "Membre %(number)s"
-
 
 msgid "Page not found"
 msgstr "Page introuvable"
@@ -9549,197 +9547,149 @@ msgstr "Ajouter les propositions cochées à ma sélection"
 msgid "Check at least one proposal and keep the total within 5 skills and 3 professional behaviours, including existing choices."
 msgstr "Cochez au moins une proposition et ne dépassez pas 5 compétences et 3 savoir-être au total, choix existants compris."
 
-
 msgid "Check the job-specific details."
 msgstr "Vérifiez les précisions métier."
-
 
 msgid "Check the remembered matching answers."
 msgstr "Vérifiez les réponses conservées pour les matchings."
 
-
 msgid "Answers remembered for future matching"
 msgstr "Réponses conservées pour les prochains matchings"
-
 
 msgid "These answers were added only with your confirmation. You can remove them without changing your replies to past offers."
 msgstr "Ces réponses ont été ajoutées avec votre confirmation. Vous pouvez les retirer sans modifier vos réponses aux offres précédentes."
 
-
 msgid "Explicit answer confirmed by the candidate during the conversation."
 msgstr "Réponse explicite confirmée par le candidat pendant la conversation."
-
 
 msgid "The candidate explicitly reported a difference. Human review is needed; no automatic rejection."
 msgstr "Le candidat a explicitement signalé un écart. Un examen humain est nécessaire, sans rejet automatique."
 
-
 msgid "Also remember this explicit answer in my profile for future matching"
 msgstr "Conserver aussi cette réponse explicite dans mon profil pour les prochains matchings"
-
 
 msgid "Job-specific details — outside the score"
 msgstr "Précisions métier — hors score"
 
-
 msgid "Unknown experience remains to confirm with the candidate. These details neither add points nor cause automatic rejection."
 msgstr "Une expérience non renseignée reste à confirmer avec le candidat. Ces précisions ne donnent pas de points et ne provoquent aucun rejet automatique."
-
 
 msgid "Job-specific details (optional, outside the 5 priorities)"
 msgstr "Précisions métier (facultatives, en dehors des 5 priorités)"
 
-
 msgid "Specify equipment with the intervention, knowledge or tools. Missing information stays to clarify and these details do not add points."
 msgstr "Précisez les équipements et les interventions, les connaissances ou les outils. Une information absente reste à clarifier ; ces précisions ne donnent pas de points."
-
 
 msgid "Filter equipment, knowledge or techniques"
 msgstr "Filtrer les équipements, connaissances ou techniques"
 
-
 msgid "Essential"
 msgstr "Indispensable"
-
 
 msgid "An advantage"
 msgstr "Un plus"
 
-
 msgid "Training possible"
 msgstr "Formation possible"
-
 
 msgid "Practised independently"
 msgstr "Pratiqué en autonomie"
 
-
 msgid "Practised with support"
 msgstr "Pratiqué avec accompagnement"
-
 
 msgid "I want to learn"
 msgstr "Je souhaite apprendre"
 
-
 msgid "Not yet practised"
 msgstr "Pas encore pratiqué"
-
 
 msgid "Gas boilers"
 msgstr "Chaudières gaz"
 
-
 msgid "Oil-fired boilers"
 msgstr "Chaudières fioul"
-
 
 msgid "Log boilers"
 msgstr "Chaudières à bûches"
 
-
 msgid "Pellet boilers"
 msgstr "Chaudières à pellets / granulés"
-
 
 msgid "Heat pumps"
 msgstr "Pompes à chaleur"
 
-
 msgid "Installation"
 msgstr "Installation"
-
 
 msgid "Commissioning"
 msgstr "Mise en service"
 
-
 msgid "Maintenance"
 msgstr "Entretien"
 
-
 msgid "Diagnostics and repair"
 msgstr "Diagnostic et dépannage"
-
 
 #, python-format
 msgid "%(activity)s — %(equipment)s"
 msgstr "%(activity)s — %(equipment)s"
 
-
 msgid "Combustion analysis"
 msgstr "Analyse de combustion"
-
 
 msgid "Heating controls"
 msgstr "Régulation du chauffage"
 
-
 msgid "Hydraulic balancing"
 msgstr "Équilibrage hydraulique"
-
 
 msgid "The adviser records information confirmed with the employer. This is not a direct validation by the employer."
 msgstr "Le conseiller enregistre les informations confirmées avec l’employeur. Il ne s’agit pas d’une validation directe par l’employeur."
 
-
 msgid "Your profile changed. Reload before removing a remembered answer."
 msgstr "Votre profil a changé. Rechargez la page avant de retirer une réponse conservée."
-
 
 msgid "Job-specific details"
 msgstr "Précisions métier"
 
-
 msgid "Stop reusing this answer"
 msgstr "Ne plus réutiliser cette réponse"
-
 
 #, python-format
 msgid "Have you already practised this independently: %(requirement)s?"
 msgstr "As-tu déjà pratiqué ceci en autonomie : %(requirement)s ?"
 
-
 msgid "The reply needs clarification and does not establish compatibility."
 msgstr "La réponse doit être clarifiée et ne permet pas de confirmer la compatibilité."
-
 
 msgid "The declared occupations share official ROME links: 5 provisional occupation points, pending confirmation of the candidate’s interest. This is not a skills confirmation."
 msgstr "Les métiers déclarés partagent des liens officiels ROME : 5 points métier provisoires, dans l’attente de la confirmation de l’intérêt du candidat. Cela ne confirme pas ses compétences."
 
-
 msgid "Complete and confirm this offer with the employer"
 msgstr "Compléter et confirmer cette offre avec l’employeur"
-
 
 msgid "Job-specific experience"
 msgstr "Expérience métier"
 
-
 msgid "Confirm each offer. Reusing an answer in your general profile requires a separate confirmation. Nothing is sent to the employer."
 msgstr "Confirmez chaque offre. Réutiliser une réponse dans votre profil général demande une confirmation distincte. Rien n’est envoyé à l’employeur."
-
 
 msgid "We’ll stop here for this offer. Nothing is sent to the employer."
 msgstr "On s’arrête ici pour cette offre. Rien n’est envoyé à l’employeur."
 
-
 msgid "This technical mention comes from the offer text. It is a topic to clarify, not a validated requirement. It does not add or remove points."
 msgstr "Cette mention technique vient du descriptif de l’offre. C’est un point à clarifier, pas une exigence validée. Elle n’ajoute ni ne retire de points."
-
 
 msgid "Confirm what applies to this offer; similar wording does not prove equivalent experience."
 msgstr "Confirme ce qui s’applique à cette offre ; une formulation proche ne prouve pas une expérience équivalente."
 
-
 msgid "Technical mentions in the offer could not yet be prepared. You can continue with the other questions; missing experience remains unknown."
 msgstr "Les mentions techniques du descriptif n’ont pas encore pu être préparées. Tu peux continuer avec les autres questions ; une expérience non renseignée reste inconnue."
-
 
 #, python-format
 msgid "The offer mentions “%(requirement)s”. Have you already practised this independently?"
 msgstr "L’offre mentionne « %(requirement)s ». As-tu déjà pratiqué cela en autonomie ?"
-
 
 msgid "Technical mention in the offer — outside the score"
 msgstr "Mention technique du descriptif — hors score"
@@ -10552,3 +10502,24 @@ msgstr "Pour préciser les tâches du poste : %(activity)s. Sais-tu le faire seu
 msgctxt "account navigation"
 msgid "Account"
 msgstr "Compte"
+
+msgid "To do"
+msgstr "À faire"
+
+msgid "Awaiting an adviser"
+msgstr "En attente du conseiller"
+
+msgid "Finished"
+msgstr "Terminées"
+
+msgid "Permission"
+msgstr "Accord"
+
+msgid "An adviser needs more information from you."
+msgstr "Un conseiller a besoin d’une précision de votre part."
+
+msgid "Reply to the adviser"
+msgstr "Répondre au conseiller"
+
+msgid "A blocked pair cannot be retained for review."
+msgstr "Une paire bloquée ne peut pas être retenue pour examen."
