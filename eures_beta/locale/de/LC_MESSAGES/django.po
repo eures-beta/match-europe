@@ -9352,6 +9352,7 @@ msgstr "Team"
 msgid "Staff %(number)s"
 msgstr "Teammitglied %(number)s"
 
+
 msgid "Page not found"
 msgstr "Seite nicht gefunden"
 
@@ -10547,3 +10548,7 @@ msgstr "Prüfe deine Auswahl und fülle die erforderlichen Felder aus."
 #: eures_beta/www/matching/dialogue_content.py
 msgid "To be more specific about the work involved: %(activity)s. Can you do this independently, or would you need support or training?"
 msgstr "Konkret geht es bei dieser Stelle um: %(activity)s. Kannst du das selbstständig oder brauchst du Unterstützung oder eine Schulung?"
+
+msgctxt "account navigation"
+msgid "Account"
+msgstr "Konto"

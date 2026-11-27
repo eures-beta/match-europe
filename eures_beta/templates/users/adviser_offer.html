@@ -37,7 +37,7 @@
           {% include "occupations/continuous.html" with skills_role="employer" %}
           <fieldset><legend>{% translate "Employer contact" %}</legend>{{ contact.as_p }}</fieldset>
           <fieldset><legend>{% translate "Telephone confirmation" %}</legend>{{ phone_form.as_p }}</fieldset>
-          <button type="submit" class="primary-action">{% translate "Save and start matching" %}</button>
+          <button type="submit" class="btn btn-primary">{% translate "Save and start matching" %}</button>
         </form>
       </details>
     {% endif %}
