@@ -39,12 +39,14 @@ class MatchFollowupRelationMigrationTests(TransactionTestCase):
         unreviewed = CandidateOfferMatch.objects.filter(
             candidate_offer_review__isnull=True
         ).first()
-        reviewed_id = reviewed.candidate_offer_review.pk
         apps = self.migrate(self.before)
         Followup = apps.get_model('matching', 'MatchFollowup')
         records = []
         for match in (reviewed, unreviewed):
-            review_id = reviewed_id if match.pk == reviewed.pk else None
+            review_id = (
+                apps.get_model('matching', 'CandidateOfferReview').objects
+                .filter(match_id=match.pk).values_list('pk', flat=True).first()
+            )
             row = Followup.objects.create(
                 match_id=match.pk,
                 review_id=review_id,
