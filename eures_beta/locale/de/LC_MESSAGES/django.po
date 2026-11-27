@@ -10532,3 +10532,7 @@ msgstr "Bedingungen"
 #: eures_beta/followup/apps.py:7
 msgid "Follow-up"
 msgstr "Begleitung und Nachverfolgung"
+
+#: eures_beta/introductions/apps.py:7
+msgid "Introductions"
+msgstr "Kontaktanbahnung"
