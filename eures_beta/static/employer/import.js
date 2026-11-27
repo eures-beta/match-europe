@@ -182,7 +182,7 @@ urlForm.addEventListener('submit', async (event) => {
     ]) {
       const option = document.createElement('button');
       option.type = 'button';
-      option.className = 'ghost-action';
+      option.className = 'btn btn-outline-primary';
       option.textContent = label;
       option.addEventListener('click', () => showStep(step));
       errorBox.append(option);

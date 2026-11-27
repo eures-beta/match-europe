@@ -25,7 +25,7 @@
   error.className = 'import-error';
   const retry = node('button', t.retry, feedback);
   retry.type = 'button';
-  retry.className = 'ghost-action occupation-change';
+  retry.className = 'btn btn-outline-primary occupation-change';
   retry.hidden = true;
   const fallback = node('section', '', box);
   fallback.hidden = true;
@@ -50,7 +50,7 @@
   list.id = 'occupation-results';
   const near = node('button', t.near, box);
   near.type = 'button';
-  near.className = 'ghost-action occupation-change';
+  near.className = 'btn btn-outline-primary occupation-change';
   near.hidden = true;
   const custom = node('div', '', box);
   custom.hidden = true;

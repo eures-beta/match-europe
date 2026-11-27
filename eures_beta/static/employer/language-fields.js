@@ -57,7 +57,7 @@
   box.append(rows);
   const add = document.createElement('button');
   add.type = 'button';
-  add.className = 'ghost-action';
+  add.className = 'btn btn-outline-primary';
   add.textContent = t.add;
   box.append(add);
   const searchBox = document.createElement('div');
@@ -146,7 +146,7 @@
     });
     const remove = document.createElement('button');
     remove.type = 'button';
-    remove.className = 'ghost-action';
+    remove.className = 'btn btn-outline-primary';
     remove.textContent = t.remove + ' — ' + entry.label;
     remove.onclick = () => {
       row.remove();
@@ -178,7 +178,7 @@
       const li = document.createElement('li');
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'ghost-action';
+      button.className = 'btn btn-outline-primary';
       button.textContent = entry.label;
       button.onclick = () => {
         create(entry);
