@@ -10536,3 +10536,9 @@ msgstr "Accompagnement et suivi"
 #: eures_beta/introductions/apps.py:7
 msgid "Introductions"
 msgstr "Mises en relation"
+
+msgid "Candidate review"
+msgstr "Examen candidat"
+
+msgid "Conclusion"
+msgstr "Conclusion"
