@@ -257,7 +257,7 @@
       const pending = !result.id;
       const draft = document.getElementById('review-draft');
       draft.textContent = pending ? t.localSave : t.liveDraft;
-      draft.className = pending ? 'primary-action' : 'ghost-action';
+      draft.className = pending ? 'btn btn-primary' : 'btn btn-outline-primary';
       form.querySelector('[type=submit]').hidden = pending;
       confirm.closest('label').hidden = pending;
       document.querySelector('#review-step > .mini-note').textContent =
@@ -495,7 +495,7 @@
     const city = field('city').value.trim();
     if (!city) return;
     const link = document.createElement('a');
-    link.className = 'ghost-action';
+    link.className = 'btn btn-outline-primary';
     link.href = point
       ? `https://www.openstreetmap.org/?mlat=${encodeURIComponent(point.latitude)}&mlon=${encodeURIComponent(point.longitude)}#map=16/${point.latitude}/${point.longitude}`
       : `https://www.openstreetmap.org/search?query=${encodeURIComponent(city)}`;
@@ -537,7 +537,7 @@
     failure.setAttribute('role', 'alert');
     const send = document.createElement('button');
     send.type = 'submit';
-    send.className = 'primary-action';
+    send.className = 'btn btn-primary';
     send.textContent = t.prepareButton;
     preparation.append(failure, send);
     prepare.append(heading, intro, preparation);

@@ -84,11 +84,11 @@
   panels[4].append(submit);
   const previous = document.createElement('button');
   previous.type = 'button';
-  previous.className = 'ghost-action';
+  previous.className = 'btn btn-outline-primary';
   previous.textContent = t.previous;
   const next = document.createElement('button');
   next.type = 'button';
-  next.className = 'primary-action';
+  next.className = 'btn btn-primary';
   next.textContent = t.next;
   actions.prepend(previous, next);
   let active = 0;
@@ -108,7 +108,7 @@
       heading.textContent = titles[i];
       const edit = document.createElement('button');
       edit.type = 'button';
-      edit.className = 'ghost-action';
+      edit.className = 'btn btn-outline-primary';
       edit.textContent = t.edit + ' — ' + titles[i];
       edit.onclick = () => show(i);
       section.append(heading, edit);
