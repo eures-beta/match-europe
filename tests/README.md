@@ -65,3 +65,7 @@ Le traitement post-Albert est couvert par `introductions/test_review_workflow.py
 Précisions métier : tests.skills.test_job_details, tests.matching.test_job_detail_confirmations et tests.candidates.test_job_details_migration couvrent le catalogue, les réponses, leur retrait et les migrations non vides.
 
 `tests.matching.test_description_topics` couvre extraction sourcée, cache/bail, invalidation, rappel explicite, retrait, parité des écrans et refus d’accès. `tests.employers.test_conversation_topics_migration` couvre l’aller-retour non vide du cache.
+
+`matching/test_match_events.py` vérifie le journal commun, les versions, les rôles
+et les lectures filtrées ; `matching/test_match_event_migration.py` vérifie
+l’aller-retour peuplé avec des identifiants d’origine qui se chevauchent.

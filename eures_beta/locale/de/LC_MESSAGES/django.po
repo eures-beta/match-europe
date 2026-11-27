@@ -10536,3 +10536,9 @@ msgstr "Begleitung und Nachverfolgung"
 #: eures_beta/introductions/apps.py:7
 msgid "Introductions"
 msgstr "Kontaktanbahnung"
+
+msgid "Candidate review"
+msgstr "Prüfung durch die kandidierende Person"
+
+msgid "Conclusion"
+msgstr "Abschluss"
