@@ -34,7 +34,7 @@ class PushKeyTests(SimpleTestCase):
     EMAIL_DELIVERY_ENABLED=False,
 )
 class PushProfileTests(TestCase):
-    def test_profile_only_exposes_the_connected_candidates_endpoint(self):
+    def test_profile_stays_on_the_web_even_when_push_is_available(self):
         call_command('seed_test_accounts', minimal=True, stdout=StringIO())
         owner = prepared_user('candidate-pwa')
         other = prepared_user('candidate-pwa-replay')
@@ -46,6 +46,9 @@ class PushProfileTests(TestCase):
             )
         self.client.force_login(owner)
         response = self.client.get(reverse('candidate_profile'))
-        self.assertTemplateUsed(response, 'candidates/pwa_profile.html')
-        self.assertContains(response, 'https://web.push.apple.com/fictional-owner')
+        self.assertTemplateUsed(response, 'candidates/profile.html')
+        self.assertTemplateNotUsed(response, 'candidates/install_pwa_next_step.html')
+        self.assertNotContains(response, reverse('candidate_install_pwa'))
+        self.assertNotContains(response, 'data-candidate-push')
+        self.assertNotContains(response, 'https://web.push.apple.com/fictional-owner')
         self.assertNotContains(response, 'https://web.push.apple.com/fictional-other')
