@@ -56,6 +56,8 @@
   --bs-link-color-rgb: var(--me-color-link-rgb);
   --bs-link-hover-color: var(--me-color-link-hover);
   --bs-link-hover-color-rgb: var(--me-color-link-hover-rgb);
+  /* Bootstrap's pink inline code fails AA on our surfaces (4.15:1) */
+  --bs-code-color: var(--me-color-text);
 
   --bs-border-color: var(--me-color-border);
   --bs-border-radius: var(--me-radius-control);
