@@ -8,10 +8,10 @@ Ranger les particularités par parcours, comme `static/adviser/history.css`.
 
 ## Chargement et conservation du rendu
 
-Les pages publiques et candidat partagent `public/layout.css`. L'import et les écrans d'authentification employeur
-partagent `employer/layout.css` et `employer/import-layout.css` ; les compléments
-d'authentification sont dans `employer/auth-layout.css`. L'espace employeur charge
-`employer/workspace.css` ; l'historique du conseiller utilise `adviser/history.css`.
+Les pages publiques, candidat et employeur n'ont plus de feuille de mise en page propre :
+elles reposent sur `eures_base.html` et le design system. L'import charge
+`employer/layout.css` et `employer/import-layout.css` ; l'historique du conseiller
+utilise `adviser/history.css`.
 
 Les 17 blocs historiques de sept templates ont été externalisés en huit feuilles.
 Leurs sélecteurs, valeurs et ordre ont été conservés, y compris les surcharges
