@@ -18,10 +18,7 @@ application peuvent aussi vivre dans son dossier `static/`. Le nom utilisé par
 
 ## Fichiers
 
-- [data-protection.css](data-protection.css) — Présentation de la notice de protection des données.
 - [eures-logo.jpg](eures-logo.jpg) — Image du logo EURES utilisée par les pages.
-- [home.css](home.css) — Présentation de l'accueil public.
 - [icon.svg](icon.svg) — Icône vectorielle du site.
-- [journal.css](journal.css) — Présentation du journal du projet.
 - [public-brand.css](public-brand.css) — Harmonisation commune de la marque sur les pages publiques.
 - [sw.js](sw.js) — Notifications Push et ouverture contrôlée des conversations, sans cache de pages privées.
