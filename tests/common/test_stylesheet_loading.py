@@ -47,8 +47,6 @@ class StylesheetLoadingTests(SimpleTestCase):
         for name in (
             'employer/layout.css',
             'employer/import-layout.css',
-            'employer/auth-layout.css',
-            'employer/workspace.css',
             'adviser/history.css',
         ):
             with self.subTest(name=name):

@@ -28,7 +28,7 @@ Vérifications : `make test`, `make check`, `make format-check`,
 Les pages d’attente et l’accueil étendent eures_base.html : navigation active,
 logos partenaires et pied de page. Le bloc de marque (logo Match Europe et
 sous-titre traduit) est commun aux en-têtes publics et métiers, avec ses styles
-dans public-brand.css. Les tests vérifient sa présence identique dans chaque
+dans les composants du design system. Les tests vérifient sa présence identique dans chaque
 onglet et chaque langue.
 
 ## Page Projet — reprise du 2 novembre 2026
