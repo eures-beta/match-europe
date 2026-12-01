@@ -20,6 +20,13 @@
     {% if user.is_staff %}
       {% if items %}<li>{% endif %}
       <a {% if buttons %}class="btn btn-outline-primary btn-sm"{% endif %}
+         {% if current == 'staff_planning' %}aria-current="page"{% endif %}
+         href="{% url 'staff_planning' %}?lang={{ page_language }}">{% translate "Agent schedule" %}</a>
+      {% if items %}
+        </li>
+        <li>
+      {% endif %}
+      <a {% if buttons %}class="btn btn-outline-primary btn-sm"{% endif %}
          href="{% url 'admin:index' %}">{% translate "Admin" context "account navigation" %}</a>
       {% if items %}</li>{% endif %}
     {% endif %}
