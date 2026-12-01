@@ -11,7 +11,6 @@ employeur. Les styles communs sont partagés plutôt que copiés dans les templa
 
 ## Fichiers
 
-- [auth-layout.css](auth-layout.css) — Compléments de mise en page des écrans d'authentification et du compte employeur.
 - [condition-fields.js](condition-fields.js) — Affichage des champs conditionnels de l'offre.
 - [contact.js](contact.js) — Édition des informations de contact de l'offre.
 - [import-layout.css](import-layout.css) — Mise en page partagée de l'import et de la coque employeur.
@@ -26,4 +25,3 @@ employeur. Les styles communs sont partagés plutôt que copiés dans les templa
 - [review-steps.css](review-steps.css) — Présentation des étapes de relecture de l'offre.
 - [review-steps.js](review-steps.js) — Navigation entre ces étapes.
 - [review.js](review.js) — Interactions de relecture et de validation des informations importées.
-- [workspace.css](workspace.css) — Présentation des données et actions de l'espace employeur.

@@ -12,7 +12,6 @@ application peuvent aussi vivre dans son dossier `static/`. Le nom utilisé par
 - [adviser/](adviser/) — Styles propres aux écrans des conseillers.
 - [design-system/](design-system/) — Tokens, thème Bootstrap, démonstrations et polices.
 - [employer/](employer/) — Styles et interactions du parcours employeur.
-- [public/](public/) — Mise en page et actions d'en-tête partagées.
 - [pwa/](pwa/) — Icônes et scripts d'installation et d'abonnement de la PWA.
 - [vendor/](vendor/) — Ressources tierces conservées sans reformatage.
 
@@ -20,5 +19,4 @@ application peuvent aussi vivre dans son dossier `static/`. Le nom utilisé par
 
 - [eures-logo.jpg](eures-logo.jpg) — Image du logo EURES utilisée par les pages.
 - [icon.svg](icon.svg) — Icône vectorielle du site.
-- [public-brand.css](public-brand.css) — Harmonisation commune de la marque sur les pages publiques.
 - [sw.js](sw.js) — Notifications Push et ouverture contrôlée des conversations, sans cache de pages privées.

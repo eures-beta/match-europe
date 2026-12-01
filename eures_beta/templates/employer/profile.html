@@ -18,7 +18,7 @@
     </dl>
     <button id="employer-profile-edit"
             type="button"
-            class="ghost-action"
+            class="btn btn-outline-primary"
             aria-controls="employer-profile-form"
             aria-expanded="false">{% trans "Change my answers" %}</button>
   </div>
@@ -31,10 +31,10 @@
       </div>
     {% endfor %}
     <div class="landing-actions">
-      <button type="submit" class="primary-action">{% trans "Save my answers" %}</button>
+      <button type="submit" class="btn btn-primary">{% trans "Save my answers" %}</button>
       <button id="employer-profile-cancel"
               type="button"
-              class="ghost-action"
+              class="btn btn-outline-primary"
               {% if not practice %}hidden{% endif %}>{% trans "Cancel" %}</button>
     </div>
   </form>

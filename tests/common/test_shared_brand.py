@@ -41,5 +41,5 @@ class SharedBrandTests(TestCase):
                 self.assertNotIn('/static/public-brand.css', html)
 
     def test_brand_assets_exist(self):
-        for asset in ('public-brand.css', 'employer/assets/match-europe-logo.png'):
+        for asset in ('employer/assets/match-europe-logo.png',):
             self.assertTrue(finders.find(asset), asset)
