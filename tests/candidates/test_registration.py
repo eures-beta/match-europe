@@ -265,10 +265,10 @@ class CandidateRegistrationTests(TestCase):
         mobile.get(reverse('magic_confirm'), {'sesame': get_token(user)}, secure=True)
         restored = mobile.post(reverse('magic_confirm'), secure=True, follow=True)
         self.assertEqual(restored.request['PATH_INFO'], reverse('candidate_profile'))
-        self.assertContains(restored, 'data-install-pwa-handoff')
-        self.assertContains(restored, 'data-install-pwa-phone')
+        self.assertNotContains(restored, 'data-install-pwa-handoff')
+        self.assertNotContains(restored, 'data-install-pwa-phone')
         secured_profile = mobile.get(reverse('candidate_profile'), secure=True)
-        self.assertContains(
+        self.assertNotContains(
             secured_profile, 'https://testserver/candidate/install-pwa/?lang='
         )
         self.assertContains(restored, 'Fictional candidate')

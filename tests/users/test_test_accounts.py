@@ -71,7 +71,8 @@ class TestAccountAccessTests(TestCase):
                 self.assertIsNone(review_state(confirmation)['pending'])
             else:
                 self.assertTrue(pending_pairs().filter(candidate__user=user).exists())
-            self.assertContains(response, 'data-candidate-push')
+            self.assertTemplateUsed(response, 'candidates/profile.html')
+            self.assertNotContains(response, 'data-candidate-push')
 
     @override_settings(
         EMAIL_DELIVERY_ENABLED=False,
@@ -104,7 +105,7 @@ class TestAccountAccessTests(TestCase):
         self.assertEqual(page.context['current']['kind'], 'occupation')
 
     @override_settings(ALBERT_SIMULATED=True)
-    def test_push_is_universal_and_subscription_is_optional(self):
+    def test_web_profile_is_universal_and_push_subscription_is_optional(self):
         from unittest.mock import patch
         from eures_beta.candidates import push
         from eures_beta.matching.models import CandidateOfferReview
@@ -127,7 +128,10 @@ class TestAccountAccessTests(TestCase):
                     self.assertTrue(push.available())
                     self.client.force_login(user)
                     page = self.client.get(reverse("candidate_profile"))
-                    self.assertContains(page, reverse("candidate_push_subscriptions"))
+                    self.assertTemplateUsed(page, "candidates/profile.html")
+                    self.assertNotContains(
+                        page, reverse("candidate_push_subscriptions")
+                    )
             with self.captureOnCommitCallbacks(execute=True):
                 record_review(adviser, match, match.evaluation_id, "retained")
                 notify.assert_not_called()
