@@ -8,9 +8,7 @@ Ranger les particularités par parcours, comme `static/adviser/history.css`.
 
 ## Chargement et conservation du rendu
 
-Les pages publiques et candidat partagent `public/layout.css` et
-`public/header-actions.css`. L'accueil employeur conserve sa variante
-`employer/landing-layout.css`. L'import et les écrans d'authentification employeur
+Les pages publiques et candidat partagent `public/layout.css`. L'import et les écrans d'authentification employeur
 partagent `employer/layout.css` et `employer/import-layout.css` ; les compléments
 d'authentification sont dans `employer/auth-layout.css`. L'espace employeur charge
 `employer/workspace.css` ; l'historique du conseiller utilise `adviser/history.css`.

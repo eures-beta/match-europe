@@ -1,7 +1,5 @@
 .staff-planning {
-  max-width: 90rem;
-  margin: 2rem auto;
-  padding: 1rem;
+  margin-block-end: var(--me-space-xl);
 }
 
 .planning-navigation {
@@ -24,8 +22,9 @@
   }
 }
 
-.planning-table {
-  width: 100%;
+.planning-table caption {
+  caption-side: top;
+  color: var(--me-color-text-muted);
 }
 
 .planning-table th,
@@ -42,7 +41,7 @@
   display: inline-block;
   padding: 0.3rem 0.5rem;
   border: 1px solid transparent;
-  border-radius: 0.35rem;
+  border-radius: var(--me-radius-badge);
   font: inherit;
   font-size: 0.875rem;
 }
@@ -58,11 +57,11 @@ button.planning-status:hover {
 }
 
 .planning-status-present {
-  color: var(--bs-success-text-emphasis, #0a3622);
-  background-color: var(--bs-success-bg-subtle, #d1e7dd);
+  color: var(--me-color-text);
+  background-color: var(--me-color-success-surface);
 }
 
 .planning-status-absent {
-  color: var(--bs-danger-text-emphasis, #58151c);
-  background-color: var(--bs-danger-bg-subtle, #f8d7da);
+  color: var(--me-color-text);
+  background-color: var(--me-color-error-surface);
 }

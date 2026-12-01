@@ -1,13 +1,12 @@
-{% extends "public_base.html" %}
+{% extends "eures_base.html" %}
 {% load static i18n %}
-{% block page_title %}
+{% block title %}
   {% translate "Agent schedule" %} — Match Europe
 {% endblock %}
-{% block extra_head %}
-  {{ block.super }}
+{% block head %}
   <link rel="stylesheet" href="{% static 'planning/week.css' %}">
 {% endblock %}
-{% block public_content %}
+{% block content %}
   <section class="staff-planning" aria-labelledby="planning-title">
     <h1 id="planning-title">{% translate "Agent schedule" %}</h1>
     <p>{% translate "Select a day on your row to change your availability." %}</p>
@@ -28,7 +27,7 @@
          role="region"
          aria-labelledby="planning-week"
          tabindex="0">
-      <table class="planning-table">
+      <table class="table planning-table">
         <caption id="planning-week">
           {% blocktranslate with first=start|date:"SHORT_DATE_FORMAT" last=end|date:"SHORT_DATE_FORMAT" %}Week from {{ first }} to {{ last }}{% endblocktranslate %}
         </caption>
