@@ -20,7 +20,7 @@ class DemoBannerTests(TestCase):
 
     @patch('eures_beta.candidates.push.available', return_value=True)
     @patch('eures_beta.candidates.push.public_key', return_value='fictional-push-key')
-    def test_candidate_push_profile_and_selector_keep_the_demo_banner(self, *mocks):
+    def test_candidate_web_profile_and_selector_keep_the_demo_banner(self, *mocks):
         self.client.force_login(prepared_user('candidate-pwa'))
         for language in ('fr', 'en', 'de'):
             for route in ('candidate_profile', 'test_accounts'):
@@ -32,7 +32,7 @@ class DemoBannerTests(TestCase):
                     self.assertContains(response, 'users/test_accounts.css')
                     self.assertContains(response, f'?lang={language}')
                     if route == 'candidate_profile':
-                        self.assertTemplateUsed(response, 'candidates/pwa_profile.html')
+                        self.assertTemplateUsed(response, 'candidates/profile.html')
 
     @override_settings(DEMO_ACCOUNTS_ENABLED=False, DJANGO_ENVIRONMENT='production')
     @patch('eures_beta.candidates.push.available', return_value=True)
