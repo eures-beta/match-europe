@@ -66,7 +66,7 @@
               {% include "eures/account_links.html" with buttons=True %}
             </nav>
             {% if user.is_authenticated %}
-              <details class="ds-dropdown ds-account-menu">
+              <details class="ds-dropdown ds-account-menu{% if user.is_staff %} ds-account-menu-staff{% endif %}">
                 <summary>{% translate "Account" context "account navigation" %}</summary>
                 <nav aria-label="{% translate 'Account navigation' context 'account navigation' %}">
                   <ul>
