@@ -21,7 +21,7 @@ class CollectedStaticTests(TestCase):
                 for path in (
                     css_path,
                     "/static/admin/css/base.css",
-                    "/static/employer/site.css",
+                    "/static/design-system/tokens.css",
                 ):
                     response = client.get(path)
                     self.assertEqual(response.status_code, 200, path)

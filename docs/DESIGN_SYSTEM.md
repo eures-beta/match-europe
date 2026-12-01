@@ -60,11 +60,11 @@ utilise Bootstrap sans ce gabarit, charger les feuilles dans cet ordre :
 <link rel="stylesheet" href="{% static 'design-system/components.css' %}">
 ```
 
-Les écrans existants (`employer/site.css`, `candidate/candidate.css`…) passent au design system
-dans une seule PR, pour ne jamais livrer deux designs en même temps. Déjà passé : accueil employeur, espace employeur (offres, fiche, modification), confidentialité employeur.
-Les formulaires Django y reçoivent leurs classes Bootstrap par `www/design_system.py` et
-`templates/eures/form_field.html`. **Ne pas copier leurs valeurs** : elles datent
-d’avant le design system (ancien bleu `#004494`, police Georgia, une vingtaine d’arrondis).
+Tous les écrans sont passés au design system dans une seule PR, pour ne jamais livrer deux
+designs en même temps. Le gabarit pont `public_base.html` et `employer/site.css` sont supprimés :
+**ne pas reprendre leurs valeurs** (ancien bleu `#004494`, police Georgia, une vingtaine d’arrondis).
+Les formulaires Django reçoivent leurs classes Bootstrap par `www/design_system.py` et
+`templates/eures/form_field.html`.
 
 ## Direction visuelle : hybride
 
@@ -215,7 +215,7 @@ plutôt que recréer un en-tête ou des liens propres à chaque parcours.
   (`AGENTS.md`, section 17).
 - Modifier le logo EURES, sa zone de protection ou une couleur officielle.
 - Ajouter une bibliothèque CSS, une police web ou une icône externe.
-- Reprendre les valeurs des anciennes feuilles (`site.css` et voisines).
+- Reprendre les valeurs d’avant le design system (ancien bleu, Georgia).
 
 ## Vérification
 
