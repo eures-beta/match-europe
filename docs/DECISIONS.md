@@ -145,3 +145,9 @@ Eric valide l’extension du test boulanger : fiches métier sans noms de réfé
 Clôture Albert : synthèse durable, traitement partagé tracé et décisions humaines
 avec message candidat distinct des notes internes ; trois refus distincts proposent
 une révision du profil, jamais automatique. Voir [le contrat](REVIEW_HANDOFF.md).
+
+## 1 décembre 2026 — parcours candidat web
+
+La PWA est mise de côté pour le moment : le lien reçu par e-mail ouvre le
+profil web, sans proposition d’installation ni activation des notifications,
+même si le service Push est configuré. Les API et abonnements existants sont conservés.

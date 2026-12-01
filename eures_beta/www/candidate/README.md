@@ -21,3 +21,7 @@ ni les règles métier.
 Le profil signale les offres à commencer et mène aux cartes de suivi candidat.
 Leurs états proviennent du domaine matching, indépendamment de l’envoi d’email ;
 voir [le parcours email et espace candidat](../../../docs/CANDIDATE_OFFER_EMAIL.md).
+
+Le profil ouvert depuis un e-mail utilise toujours la page web, même si Push
+est configuré. Aucune installation PWA ni activation de notifications n’est
+proposée dans ce parcours ; les routes techniques existantes sont conservées.
