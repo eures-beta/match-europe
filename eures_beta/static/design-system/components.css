@@ -237,6 +237,13 @@ body:has(> .ds-site-header) {
 .ds-account-menu {
   display: none;
 }
+/* Staff accounts: "Dashboard" stays a button, the other links fold into the menu */
+.ds-account-menu-staff {
+  display: block;
+}
+.ds-account-menu-staff .ds-menu-dashboard {
+  display: none;
+}
 .ds-account-menu ul form {
   margin: 0;
 }
@@ -351,6 +358,9 @@ body:has(> .ds-site-header) {
   }
   .ds-account-menu {
     display: block;
+  }
+  .ds-account-menu-staff .ds-menu-dashboard {
+    display: list-item;
   }
   /* The four logos stay on one line, in production proportions */
   .ds-partners {
