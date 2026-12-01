@@ -156,8 +156,10 @@ class AdviserPlanningTests(TestCase):
         link = f'href="{reverse("staff_planning")}?lang=fr"'
         account = reverse('account') + '?lang=fr'
         self.client.force_login(self.adviser)
-        # desktop buttons and phone "Account" menu
-        self.assertContains(self.client.get(account), link, count=2)
+        # staff links live in the "Account" menu; only "Dashboard" stays a button
+        page = self.client.get(account)
+        self.assertContains(page, link, count=1)
+        self.assertContains(page, 'ds-account-menu-staff')
         self.client.force_login(self.non_staff)
         self.assertNotContains(self.client.get(account), link)
 
