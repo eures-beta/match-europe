@@ -80,7 +80,8 @@ demande d’Eric : compétences 40, métier souhaité 10, langues 15, pays souha
 disponibilité/conditions 15, salaire 5. Aucun calibrage statistique revendiqué.
 Les savoir-être restent hors score. Dans une dimension, le budget est partagé à
 parts égales entre les éléments évalués. Ce choix reste à calibrer et versionner.
-L’écran affiche les points établis et le budget inconnu, jamais un pourcentage
+L’écran privilégie les critères compatibles, incompatibilités et inconnus ; les points
+expérimentaux restent consultables à la demande, jamais comme un pourcentage
 de réussite, un classement ou un seuil de rejet. Les absences n’apportent pas
 de points et ne sont pas des preuves négatives. Les exigences explicitement
 absentes n’apportent pas de bonus ; leur budget n’est pas redistribué.
@@ -297,3 +298,13 @@ Le candidat peut indiquer les heures hebdomadaires correspondant à son minimum
 mensuel/annuel ; faute de durée, aucun équivalent n’est inventé.
 La version `availability-hours-pay-v5` rend les anciens calculs périmés sans les
 écraser, recalcul global, changement de décision humaine ou transmission.
+
+## Métiers liés à examiner
+
+La version `occupation-evidence-v6` conserve les poids et points, mais enregistre
+les métiers des deux parties dans la comparaison. Des liens officiels ESCO/ROME
+(exact, proche, large ou étroit) vers une même fiche ROME donnent une piste à
+examiner, jamais une équivalence, un intérêt confirmé, une compétence ou un bonus.
+Les codes partagés restent consultables. Aucun rapprochement lexical ni appel Albert.
+Les anciens résultats deviennent périmés et sont conservés ; recalcul explicite,
+sans modification des profils, offres, décisions ou consentements.

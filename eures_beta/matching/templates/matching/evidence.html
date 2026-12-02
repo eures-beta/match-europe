@@ -19,4 +19,15 @@
   {% if evidence.offer_skills_missing %}
     <p>{% translate "The offer has no selected priority skills. Its description alone is not compared as skills." %}</p>
   {% endif %}
+  {% for row in evidence.related_occupations %}
+    <p><strong>{% translate "Occupations linked in the official catalogue: to examine" %}</strong></p>
+    <p>{{ row.declared_label }} → {{ row.expected_label }}</p>
+    <p>{{ row.explanation }}</p>
+    <p>{% translate "Shared ROME references" %}: {{ row.related_rome_codes|join:", " }}</p>
+  {% endfor %}
+  <details>
+    <summary>{% translate "Experimental points — not a compatibility rate" %}</summary>
+    <p>{{ evidence.established|floatformat:"-2" }} / 100</p>
+    <p>{% translate "These points measure established evidence with experimental weights. Unknown and non-applicable criteria earn no points. Use the compatible criteria, explicit incompatibilities and information to clarify to assess this pair." %}</p>
+  </details>
 </section>

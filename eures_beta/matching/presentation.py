@@ -60,6 +60,9 @@ KEYS = {
     'working_time': _('Full-time or part-time'),
 }
 REASONS = {
+    'occupation_related': _(
+        'The declared occupations share official ROME links. This is a lead to examine, not an equivalence or confirmed interest in this position. No occupation points are awarded.'
+    ),
     'availability_window': _(
         'Availability within the declared calendar window. An earlier start still needs confirmation; this is not a fixed earliest date.'
     ),
@@ -165,6 +168,23 @@ def present(result, language):
         elif row['key'] == 'mobility':
             reference = countries.get(reference, '')
         expected, declared = row.get('expected', ''), row.get('declared', '')
+        if row['key'] == 'occupation':
+            from eures_beta.occupations.unified import resolve_reference
+
+            def occupation_labels(values):
+                return (
+                    ', '.join(
+                        job['label']
+                        for value in values
+                        if (job := resolve_reference(value, language))
+                    )
+                    if isinstance(values, list)
+                    else values
+                )
+
+            expected, declared = occupation_labels(expected), occupation_labels(
+                declared
+            )
         if row['key'] == 'working_time':
             choices = dict(ConditionsForm.base_fields['working_time'].choices)
             expected = choices.get(expected, '')
@@ -217,6 +237,10 @@ def present(result, language):
             'offer_skills_missing': any(
                 row['key'] == 'skills' and row['state'] == 'unknown' for row in rows
             ),
+            'established': result['established'],
+            'related_occupations': [
+                row for row in rows if row['reason'] == 'occupation_related'
+            ],
         },
         'strengths': [row for row in rows if row['state'] == 'match'],
         'incompatibilities': [row for row in rows if row['state'] == 'mismatch'],

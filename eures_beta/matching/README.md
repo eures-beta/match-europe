@@ -5,7 +5,9 @@ Calcul explicable, décisions, confirmations et conversations. Les interfaces so
 La présentation distingue points établis, critères évalués, incompatibilités,
 inconnus et critères sans objet. Le composant `templates/matching/evidence.html`
 et sa feuille `static/matching/evidence.css` sont partagés avec le conseiller,
-sans modifier les calculs enregistrés ni les pondérations.
+sans modifier les calculs enregistrés ni les pondérations. Les points expérimentaux
+sont consultables à la demande ; les critères compatibles et inconnus sont prioritaires.
+Le moteur signale les liens ROME partagés entre métiers sans leur attribuer de points.
 
 [Paquet applicatif](../) · [Architecture web](../../docs/ARCHITECTURE_WEB.md)
 

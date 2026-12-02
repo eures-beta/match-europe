@@ -9,6 +9,7 @@ Ces templates communs aux conseillers et employeurs utilisent gettext et le
 - [login_email.txt](login_email.txt) — Message de connexion personnel envoyé par SMTP.
 - [README.md](README.md) — Présente ce dossier.
 - [Accès à l’import employeur](../../../docs/EMPLOYER_IMPORT_ACCESS.md) — Connexion obligatoire et reprise du parcours.
+- [adviser_matching_panel.html](adviser_matching_panel.html) — Critères du rapprochement, comparaison des déclarations et décisions ; points expérimentaux à la demande.
 - [test_accounts.html](test_accounts.html) — Choix d’un compte fictif, uniquement en local/recette explicitement activé.
 
 [Remonter au dossier parent](../).

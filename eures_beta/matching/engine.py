@@ -3,7 +3,7 @@
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-VERSION = 'availability-hours-pay-v5'
+VERSION = 'occupation-evidence-v6'
 # Experimental point budget only: neither calibrated nor used for rejection/ranking.
 WEIGHTS = {
     'occupation': 10,
@@ -44,6 +44,31 @@ def iso_date(value):
         return date.fromisoformat(str(value))
     except (TypeError, ValueError):
         return None
+
+
+def related_occupation_codes(desired, offered):
+    """Shared official ROME links are discussion evidence, never equivalence."""
+    from eures_beta.occupations.catalog import occupation_index, rome_fiches
+
+    jobs, fiches = occupation_index(), rome_fiches()
+
+    def codes(references):
+        result = set()
+        for reference in references:
+            if reference.startswith('rome:'):
+                result.add(reference[5:])
+            else:
+                for link in jobs.get(reference, {}).get('rome', []):
+                    if link.get('relation') in (
+                        'skos:exactMatch',
+                        'skos:closeMatch',
+                        'skos:broadMatch',
+                        'skos:narrowMatch',
+                    ):
+                        result.update(link.get('ficheCodes', []))
+        return result & fiches.keys()
+
+    return sorted(codes(desired) & codes(offered)) if desired and offered else []
 
 
 def number(value):
@@ -101,11 +126,20 @@ def evaluate(candidate, offer, requirements=None, facts=None, *, today):
         else set()
     )
     common_jobs = offered_jobs & desired_jobs
+    related_codes = (
+        related_occupation_codes(desired_jobs, offered_jobs) if not common_jobs else []
+    )
     add(
         'occupation',
         'occupation',
         'match' if common_jobs else 'unknown',
-        'occupation_interest' if common_jobs else 'occupation_unconfirmed',
+        (
+            'occupation_interest'
+            if common_jobs
+            else ('occupation_related' if related_codes else 'occupation_unconfirmed')
+        ),
+        expected=sorted(offered_jobs),
+        declared=sorted(desired_jobs),
         reference=next(
             iter(
                 sorted(common_jobs or (offered_jobs if len(offered_jobs) == 1 else []))
@@ -113,6 +147,7 @@ def evaluate(candidate, offer, requirements=None, facts=None, *, today):
             '',
         ),
     )
+    rows[-1]['related_rome_codes'] = related_codes
 
     occupations = {}
     for key, selection in selections.items():

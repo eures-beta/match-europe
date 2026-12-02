@@ -9482,3 +9482,18 @@ msgstr "Comparaison en équivalents horaires à partir de chaque durée hebdomad
 
 msgid "%(hours)s hours per week"
 msgstr "%(hours)s heures par semaine"
+
+msgid "The declared occupations share official ROME links. This is a lead to examine, not an equivalence or confirmed interest in this position. No occupation points are awarded."
+msgstr "Les métiers déclarés partagent des liens officiels ROME. Cette piste est à examiner : elle ne vaut ni équivalence ni intérêt confirmé pour ce poste. Aucun point métier n’est attribué."
+
+msgid "Occupations linked in the official catalogue: to examine"
+msgstr "Métiers liés dans le catalogue officiel : à examiner"
+
+msgid "Shared ROME references"
+msgstr "Références ROME communes"
+
+msgid "Experimental points — not a compatibility rate"
+msgstr "Points expérimentaux — ce n’est pas un taux de compatibilité"
+
+msgid "These points measure established evidence with experimental weights. Unknown and non-applicable criteria earn no points. Use the compatible criteria, explicit incompatibilities and information to clarify to assess this pair."
+msgstr "Ces points mesurent les éléments établis selon des poids expérimentaux. Les critères inconnus et sans objet ne rapportent aucun point. Pour examiner ce rapprochement, appuyez-vous sur les critères compatibles, les incompatibilités explicites et les informations à préciser."
