@@ -608,7 +608,8 @@ class LocalMatchingTests(TestCase):
         response = self.client.get(
             reverse('matching_detail', args=[match.pk]), {'lang': 'fr'}
         )
-        self.assertContains(response, 'Score global')
+        self.assertContains(response, 'Points établis')
+        self.assertContains(response, 'Critères évalués')
         self.assertContains(response, 'Détail du score')
         self.assertContains(response, 'Points à confirmer')
         self.assertContains(response, 'Points forts')
