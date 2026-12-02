@@ -110,9 +110,10 @@ def confirm_registration(token):
 
 def create_verified_profile(user, data, language, notice_read_at):
     answers = validated_answers(data, language)
-    for name in ('salary_amount', 'available_from'):
+    for name in ('salary_amount', 'salary_weekly_hours', 'available_from'):
         if answers.get(name) == '':
             answers[name] = None
+    answers['availability_declared_on'] = timezone.localdate(notice_read_at)
     profile, created = CandidateProfile.objects.get_or_create(
         user=user,
         defaults={
@@ -194,7 +195,9 @@ class StaleProfile(ValidationError):
 
 
 @transaction.atomic
-def update_profile(user, data, language, *, expected_updated_at=None):
+def update_profile(
+    user, data, language, *, expected_updated_at=None, availability_confirmed=False
+):
     if (
         not user.is_authenticated
         or not user.is_active
@@ -205,8 +208,13 @@ def update_profile(user, data, language, *, expected_updated_at=None):
     if expected_updated_at and profile.updated_at.isoformat() != expected_updated_at:
         raise StaleProfile('The profile changed. Review it again before updating.')
     answers = validated_answers(data, language)
+    if availability_confirmed or answers.get('availability') != profile.availability:
+        profile.availability_declared_on = timezone.localdate()
     for name, value in answers.items():
-        if name in ('salary_amount', 'available_from') and value == '':
+        if (
+            name in ('salary_amount', 'salary_weekly_hours', 'available_from')
+            and value == ''
+        ):
             value = None
         setattr(profile, name, value)
     profile.language = language

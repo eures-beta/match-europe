@@ -41,6 +41,7 @@ LABELS = {
     'work_conditions': _('Working conditions'),
     'contract': _('Contract'),
     'salary': _('Salary'),
+    'working_time': _('Full-time or part-time'),
     'working_time': _('Working time'),
 }
 ANSWERS = [
@@ -316,6 +317,16 @@ def display_rows(rows, language):
             )
         elif kind == 'skill':
             expected = skill_label(expected)
+        elif kind == 'working_time':
+            arrangement = dict(fields['working_time'].choices).get(
+                expected['arrangement'], ''
+            )
+            parts = [expected['text'], str(arrangement)]
+            if expected.get('weekly_hours'):
+                parts.append(
+                    _('%(hours)s hours per week') % {'hours': expected['weekly_hours']}
+                )
+            expected = ' · '.join(part for part in parts if part)
         elif kind == 'contract':
             from eures_beta.www.employer.workspace import OfferEditForm
 
@@ -384,6 +395,10 @@ def display_rows(rows, language):
                             ),
                         ]
                     )
+                )
+            if expected.get('weekly_hours'):
+                parts.append(
+                    _('%(hours)s hours per week') % {'hours': expected['weekly_hours']}
                 )
             expected = ' · '.join(parts).strip(' ·')
         elif kind == 'language':

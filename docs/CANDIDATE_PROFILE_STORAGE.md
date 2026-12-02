@@ -25,7 +25,7 @@ d'email, un consentement ou une validation par un conseiller.
 | Projet | `desired_occupations`, `occupation_references`, `desired_countries`, `desired_locations` |
 | Mobilité | `mobility`, `commute_time`, `transport_modes`, `transport_details` |
 | Langues/permis | `language_skills`, `licences_held`, `licence_details` |
-| Disponibilité | `availability`, `available_from` (date facultative) |
+| Disponibilité | `availability`, `available_from`, `availability_declared_on` (date de déclaration, sans remplissage historique) |
 | Contrats | `contract_types`, `contract_details`, `working_time` |
 | Horaires | `schedule_preference`, `schedule_strict`, sept colonnes `schedule_<jour>` |
 | Conditions | `working_conditions`, `condition_details` |
@@ -102,3 +102,8 @@ annuler aussi cette migration initiale reste une opération destructive explicit
 
 `make test TESTS=tests.candidates` couvre l'historique ancien et la conservation d'une fiche
 déjà présente. `make migrate` applique la correction comme les autres migrations.
+
+Le minimum salarial peut préciser `salary_weekly_hours` (0,01 à 168 heures).
+Le champ reste vide pour une réponse à discuter ou un montant horaire. Les montants
+mensuels/annuels sans durée explicite restent non comparables. Migration `0012`
+additive et réversible, sans réécriture des réponses existantes.

@@ -413,6 +413,17 @@ class ConditionsForm(GuidedForm):
         required=False,
         choices=[('', _('Choose an answer')), ('gross', _('Gross')), ('net', _('Net'))],
     )
+    salary_weekly_hours = forms.DecimalField(
+        label=_('For how many hours per week does this minimum apply?'),
+        help_text=_(
+            'For a monthly or annual minimum, enter the corresponding weekly hours so pay can be compared. Leave blank if you do not know.'
+        ),
+        required=False,
+        min_value=Decimal('0.01'),
+        max_value=168,
+        max_digits=5,
+        decimal_places=2,
+    )
     exclusive = {
         'contract_types': ('discuss',),
         'working_time': ('discuss',),
@@ -441,12 +452,16 @@ class ConditionsForm(GuidedForm):
             if self.data.get('availability') != 'date':
                 self.fields['available_from'].disabled = True
                 self.initial['available_from'] = None
+            if self.data.get('salary_period') == 'hour':
+                self.fields['salary_weekly_hours'].disabled = True
+                self.initial['salary_weekly_hours'] = None
             if self.data.get('salary_preference') != 'minimum':
                 for name in (
                     'salary_amount',
                     'salary_currency',
                     'salary_period',
                     'salary_basis',
+                    'salary_weekly_hours',
                 ):
                     self.fields[name].disabled = True
                     self.initial[name] = None
@@ -498,6 +513,11 @@ class ConditionsForm(GuidedForm):
             self.add_error('available_from', _('Choose a date.'))
         if data.get('availability') != 'date':
             data['available_from'] = None
+        if (
+            data.get('salary_preference') != 'minimum'
+            or data.get('salary_period') == 'hour'
+        ):
+            data['salary_weekly_hours'] = None
         if data.get('salary_preference') == 'minimum':
             for name in (
                 'salary_amount',

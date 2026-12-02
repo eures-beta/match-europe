@@ -35,6 +35,7 @@ FIELDS = {
         ),
     },
     'availability': {'availability', 'available_from'},
+    'working_time': {'working_time'},
     'contract': {'contract_types', 'contract_details'},
     'salary': {
         'salary_preference',
@@ -42,6 +43,7 @@ FIELDS = {
         'salary_currency',
         'salary_period',
         'salary_basis',
+        'salary_weekly_hours',
     },
     'mobility': {
         'desired_countries',

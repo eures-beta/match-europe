@@ -194,6 +194,8 @@ def workflow(request, language):
             and form.cleaned_data['language_skills']['status'] != 'unspecified'
         ):
             draft['data'].pop('language_notes', None)
+        if step == 3:
+            draft['availability_confirmed'] = True
         if step == 4:
             if draft.get('editing_user'):
                 try:
@@ -202,6 +204,9 @@ def workflow(request, language):
                         draft['data'],
                         language,
                         expected_updated_at=draft.get('source_profile_updated_at'),
+                        availability_confirmed=draft.get(
+                            'availability_confirmed', False
+                        ),
                     )
                 except registration.StaleProfile:
                     return render(
@@ -305,9 +310,14 @@ def workflow(request, language):
                             'salary_currency',
                             'salary_period',
                             'salary_basis',
+                            'salary_weekly_hours',
                         )
                     },
                 }
+                if name == 'salary_weekly_hours' and draft['data'].get(
+                    'salary_period'
+                ) not in ('month', 'year'):
+                    continue
                 if name in conditional:
                     parent, expected = conditional[name]
                     parent_value = draft['data'].get(parent, [])

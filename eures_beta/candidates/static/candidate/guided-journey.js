@@ -34,6 +34,7 @@
     salary_currency: ['salary_preference', 'minimum'],
     salary_period: ['salary_preference', 'minimum'],
     salary_basis: ['salary_preference', 'minimum'],
+    salary_weekly_hours: ['salary_preference', 'minimum'],
   };
   const update = () => {
     const schedule = document.getElementById('candidate-weekly-schedule');
@@ -49,9 +50,13 @@
     for (const [name, [parent, value]] of Object.entries(visibility)) {
       const wrapper = document.querySelector(`[data-field="${name}"]`);
       if (!wrapper) continue;
-      const active = (Array.isArray(value) ? value : [value]).some((item) =>
+      let active = (Array.isArray(value) ? value : [value]).some((item) =>
         document.querySelector(`input[name="${parent}"][value="${item}"]:checked`),
       );
+      if (name === 'salary_weekly_hours') {
+        active =
+          active && ['month', 'year'].includes(document.getElementById('id_salary_period')?.value);
+      }
       wrapper.hidden = !active;
       wrapper.querySelectorAll('input,select,textarea').forEach((input) => {
         input.disabled = !active;

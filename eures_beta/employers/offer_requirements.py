@@ -49,9 +49,18 @@ def validate_requirements(value):
         'schedule_mandatory',
         'mandatory_permits',
         'salary',
+        'working_time',
+        'weekly_hours',
     }:
         raise invalid
     if 'country' in value and value['country'] not in ('FR', 'LU', 'DE', 'BE'):
+        raise invalid
+    if 'working_time' in value and value['working_time'] not in ('full', 'part'):
+        raise invalid
+    if 'weekly_hours' in value and (
+        number(value['weekly_hours']) is None
+        or not 0 < number(value['weekly_hours']) <= 168
+    ):
         raise invalid
     for key in ('start_mandatory', 'schedule_mandatory', 'start_asap'):
         if key in value and type(value[key]) is not bool:
