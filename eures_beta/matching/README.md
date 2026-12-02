@@ -8,6 +8,8 @@ et sa feuille `static/matching/evidence.css` sont partagés avec le conseiller,
 sans modifier les calculs enregistrés ni les pondérations. Les points expérimentaux
 sont consultables à la demande ; les critères compatibles et inconnus sont prioritaires.
 Le moteur signale les liens ROME partagés entre métiers sans leur attribuer de points.
+Le choix candidat explicite « salaire à discuter » apporte les 5 points salaire,
+avec un motif distinct d’une comparaison de montants ou d’un accord salarial.
 
 [Paquet applicatif](../) · [Architecture web](../../docs/ARCHITECTURE_WEB.md)
 

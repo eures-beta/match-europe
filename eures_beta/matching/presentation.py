@@ -60,6 +60,9 @@ KEYS = {
     'working_time': _('Full-time or part-time'),
 }
 REASONS = {
+    'salary_discuss': _(
+        'The candidate explicitly chose to discuss pay: all 5 salary points are awarded. This does not mean the offered salary has been accepted.'
+    ),
     'occupation_related': _(
         'The declared occupations share official ROME links. This is a lead to examine, not an equivalence or confirmed interest in this position. No occupation points are awarded.'
     ),
@@ -194,6 +197,8 @@ def present(result, language):
         if row['key'] == 'salary':
 
             def pay_label(value):
+                if value == 'discuss':
+                    return _('To discuss')
                 if not isinstance(value, dict):
                     return value
                 periods = dict(ConditionsForm.base_fields['salary_period'].choices)

@@ -9497,3 +9497,6 @@ msgstr "Points expérimentaux — ce n’est pas un taux de compatibilité"
 
 msgid "These points measure established evidence with experimental weights. Unknown and non-applicable criteria earn no points. Use the compatible criteria, explicit incompatibilities and information to clarify to assess this pair."
 msgstr "Ces points mesurent les éléments établis selon des poids expérimentaux. Les critères inconnus et sans objet ne rapportent aucun point. Pour examiner ce rapprochement, appuyez-vous sur les critères compatibles, les incompatibilités explicites et les informations à préciser."
+
+msgid "The candidate explicitly chose to discuss pay: all 5 salary points are awarded. This does not mean the offered salary has been accepted."
+msgstr "Le candidat a explicitement choisi de discuter du salaire : les 5 points du critère salaire sont attribués. Cela ne signifie pas que le salaire proposé a été accepté."

@@ -3,7 +3,7 @@
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-VERSION = 'occupation-evidence-v6'
+VERSION = 'salary-discussion-v7'
 # Experimental point budget only: neither calibrated nor used for rejection/ranking.
 WEIGHTS = {
     'occupation': 10,
@@ -376,7 +376,26 @@ def evaluate(candidate, offer, requirements=None, facts=None, *, today):
     minimum = number(candidate.get('salary_amount'))
     maximum = number(salary.get('maximum'))
     comparison = pay_comparison(candidate, salary, requirements.get('weekly_hours'))
-    if comparison is not None:
+    if candidate.get('salary_preference') == 'discuss':
+        add(
+            'salary',
+            'salary',
+            'match',
+            'salary_discuss',
+            expected=(
+                dict(
+                    amount=str(maximum),
+                    period=salary.get('period'),
+                    basis=salary.get('basis'),
+                    weekly_hours=str(requirements.get('weekly_hours') or ''),
+                )
+                if maximum is not None
+                else ''
+            ),
+            declared='discuss',
+            reference=salary.get('currency', ''),
+        )
+    elif comparison is not None:
         add(
             'salary',
             'salary',

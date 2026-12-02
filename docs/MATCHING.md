@@ -308,3 +308,13 @@ examiner, jamais une équivalence, un intérêt confirmé, une compétence ou un
 Les codes partagés restent consultables. Aucun rapprochement lexical ni appel Albert.
 Les anciens résultats deviennent périmés et sont conservés ; recalcul explicite,
 sans modification des profils, offres, décisions ou consentements.
+
+## Salaire explicitement à discuter
+
+La version `salary-discussion-v7` attribue les 5 points salaire lorsque le candidat
+a explicitement choisi « à discuter », même si le montant employeur manque.
+Cette règle remplace l’état inconnu pour cette seule réponse ; elle ne vaut pas
+acceptation du montant proposé. Une réponse absente reste inconnue et un minimum
+explicite conserve les comparaisons de montant, devise, brut/net et durée.
+Les autres poids restent inchangés ; les anciens calculs restent conservés et
+deviennent périmés, sans recalcul global ni changement de décision humaine.
