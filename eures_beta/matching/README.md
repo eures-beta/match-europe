@@ -10,6 +10,7 @@ sont consultables à la demande ; les critères compatibles et inconnus sont pri
 Le moteur signale les liens ROME partagés entre métiers sans leur attribuer de points.
 Le choix candidat explicite « salaire à discuter » apporte les 5 points salaire,
 avec un motif distinct d’une comparaison de montants ou d’un accord salarial.
+Une durée fixe ≥ 35 h vaut temps plein sauf choix explicite contraire.
 
 [Paquet applicatif](../) · [Architecture web](../../docs/ARCHITECTURE_WEB.md)
 

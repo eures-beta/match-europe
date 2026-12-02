@@ -604,6 +604,12 @@ def update_locked(request, obj, payload):
                 clean['geo'] = geo
             # Save corrections before the API call, including if the sandbox later fails.
         obj.data = clean
+        if 'country' in payload.get('data', {}):
+            obj.structured_requirements = {
+                key: value
+                for key, value in obj.structured_requirements.items()
+                if key != 'country'
+            }
         obj.revision += 1
         obj.validated_at = None
         obj.synced_at = None

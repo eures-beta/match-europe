@@ -60,6 +60,9 @@ KEYS = {
     'working_time': _('Full-time or part-time'),
 }
 REASONS = {
+    'working_time_hours': _(
+        'The fixed weekly duration is at least 35 hours, so the offer is treated as full-time. Full-time is among the candidate’s choices.'
+    ),
     'salary_discuss': _(
         'The candidate explicitly chose to discuss pay: all 5 salary points are awarded. This does not mean the offered salary has been accepted.'
     ),

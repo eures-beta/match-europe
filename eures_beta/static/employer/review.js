@@ -22,6 +22,18 @@
     }
   };
   const field = (name) => document.getElementById('review-' + name);
+  function loadCountry(value) {
+    const select = field('country');
+    select.querySelectorAll('[data-source-country]').forEach((option) => option.remove());
+    if (value && ![...select.options].some((option) => option.value === value)) {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = t.countrySource.replace('{country}', value);
+      option.dataset.sourceCountry = 'true';
+      select.append(option);
+    }
+    select.value = value || '';
+  }
   const questionInputs = (i) => ({
     enabled: document.getElementById(`question-enabled-${i}`),
     text: document.getElementById(`question-text-${i}`),
@@ -122,7 +134,15 @@
       list.append(term, definition);
     }
     for (const [name, label] of Object.entries(t.fields))
-      row(label, name === 'contractType' ? t.contracts[values[name]] : values[name]);
+      row(
+        label,
+        name === 'contractType'
+          ? t.contracts[values[name]]
+          : name === 'country'
+            ? [...field('country').options].find((option) => option.value === values[name])
+                ?.textContent || values[name]
+            : values[name],
+      );
     if (window.meOccupation)
       row(window.meOccupation.summaryLabel, window.meOccupation.summary(values.occupation));
     if (window.meOccupationSkills)
@@ -280,6 +300,7 @@
       suggestedQuestions.clear();
       loadRequirements(values);
       for (const name of Object.keys(t.fields)) field(name).value = values[name] || '';
+      loadCountry(values.country);
       window.meOccupation?.load(
         values.occupation,
         result.kind !== 'manual' || values.extraction === 'albert_text',
@@ -346,6 +367,7 @@
             ? snapshot.workplaceLocation.city
             : snapshot[name] || ''
           : '';
+      loadCountry(usesSnapshot ? snapshot.country : '');
       if (mode === 'manual-step') field('description').value = raw.slice(0, 16000);
       window.meOccupation?.load();
       arrangeClarifications();

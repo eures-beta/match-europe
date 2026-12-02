@@ -47,7 +47,9 @@
   const field = (id, i) => move(document.getElementById(id)?.closest('.review-field'), i);
   const oldHeadings = [...form.children].filter((el) => ['H2', 'H3'].includes(el.tagName));
   oldHeadings.forEach((el) => (el.hidden = true));
-  ['title', 'companyName', 'city', 'description'].forEach((name) => field('review-' + name, 0));
+  ['title', 'companyName', 'city', 'country', 'description'].forEach((name) =>
+    field('review-' + name, 0),
+  );
   document
     .getElementById('review-title')
     .closest('.review-field')

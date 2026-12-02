@@ -1,6 +1,7 @@
 # Interface employer
 
-Import, relecture, offres et tableau de bord de l’employeur.
+Import, relecture, offres et tableau de bord de l’employeur. Le pays de travail
+est sélectionnable dans la relecture partagée et l’édition de l’offre.
 
 [Retour à la couche web](../) · [Architecture](../../../docs/ARCHITECTURE_WEB.md)
 

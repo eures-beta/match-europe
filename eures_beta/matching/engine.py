@@ -3,7 +3,7 @@
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-VERSION = 'salary-discussion-v7'
+VERSION = 'country-full-time-v8'
 # Experimental point budget only: neither calibrated nor used for rejection/ranking.
 WEIGHTS = {
     'occupation': 10,
@@ -358,13 +358,17 @@ def evaluate(candidate, offer, requirements=None, facts=None, *, today):
         add('contract', 'conditions', reason='contract_unconfirmed')
 
     working_time = requirements.get('working_time')
+    hours = number(requirements.get('weekly_hours'))
+    derived_full_time = not working_time and hours is not None and hours >= 35
+    if derived_full_time:
+        working_time = 'full'
     accepted_time = candidate.get('working_time') or []
     add(
         'working_time',
         'conditions',
         'match' if working_time and working_time in accepted_time else 'unknown',
         (
-            'working_time'
+            ('working_time_hours' if derived_full_time else 'working_time')
             if working_time and working_time in accepted_time
             else 'working_time_unconfirmed'
         ),

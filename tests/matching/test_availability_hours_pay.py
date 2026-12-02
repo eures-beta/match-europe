@@ -14,6 +14,58 @@ from eures_beta.matching.presentation import present
 
 
 class AvailabilityHoursPayTests(SimpleTestCase):
+    def test_fixed_weekly_hours_from_35_count_as_full_time(self):
+        candidate = {'working_time': ['full']}
+        for hours in ('35', '39', '35.01'):
+            with self.subTest(hours=hours):
+                row = self.row('working_time', candidate, {'weekly_hours': hours})
+                self.assertEqual(row['state'], 'match')
+                self.assertEqual(row['reason'], 'working_time_hours')
+                self.assertEqual(row['expected'], 'full')
+        for hours in ('34.99', None):
+            self.assertEqual(
+                self.row('working_time', candidate, {'weekly_hours': hours})['state'],
+                'unknown',
+            )
+        self.assertEqual(
+            self.row(
+                'working_time',
+                candidate,
+                {'weekly_hours': '39', 'working_time': 'part'},
+            )['state'],
+            'unknown',
+        )
+        self.assertEqual(
+            self.row(
+                'working_time', {'working_time': ['part']}, {'weekly_hours': '39'}
+            )['state'],
+            'unknown',
+        )
+
+    def test_old_39_hour_guided_answer_now_matches_full_time(self):
+        requirements = for_matching(
+            {
+                'clarifications': {
+                    'hours': 'Nombre d’heures fixe · 39 · Heures par semaine · Journée'
+                }
+            },
+            {},
+        )
+        row = self.row('working_time', {'working_time': ['full']}, requirements)
+        self.assertEqual(row['state'], 'match')
+        variable = for_matching(
+            {
+                'clarifications': {
+                    'hours': 'Variable weekly hours · 35–39 · Hours per week'
+                }
+            },
+            {},
+        )
+        self.assertEqual(
+            self.row('working_time', {'working_time': ['full']}, variable)['state'],
+            'unknown',
+        )
+
     def test_explicit_salary_discussion_awards_all_five_points(self):
         salary = {
             'maximum': '2600',

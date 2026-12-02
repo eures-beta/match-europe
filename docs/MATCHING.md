@@ -318,3 +318,17 @@ acceptation du montant proposé. Une réponse absente reste inconnue et un minim
 explicite conserve les comparaisons de montant, devise, brut/net et durée.
 Les autres poids restent inchangés ; les anciens calculs restent conservés et
 deviennent périmés, sans recalcul global ni changement de décision humaine.
+
+## Pays de travail et durée fixe
+
+La version `country-full-time-v8` traite une durée hebdomadaire fixe d’au moins
+35 heures comme du temps plein si aucun choix explicite plein/partiel n’est fourni.
+Un choix explicite reste prioritaire ; moins de 35 heures ne devient pas
+automatiquement du temps partiel et une plage variable ne devient pas une durée fixe.
+Le motif distingue cette règle de la déclaration explicite.
+Le pays est sélectionnable (FR/LU/BE/DE ou à préciser) dans la relecture partagée
+employeur/conseiller et l’édition employeur. Le choix est conservé dans `data.country`
+et remplace un éventuel ancien supplément pays lors d’une édition explicite.
+Sans choix, le pays reste inconnu ; aucune ville n’est convertie automatiquement.
+Les valeurs source historiques sont préservées à la relecture et restent à confirmer.
+Aucun remplissage en masse ni migration ; recalcul explicite des anciens résultats.

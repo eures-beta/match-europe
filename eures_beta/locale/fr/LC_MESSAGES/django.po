@@ -9500,3 +9500,12 @@ msgstr "Ces points mesurent les éléments établis selon des poids expérimenta
 
 msgid "The candidate explicitly chose to discuss pay: all 5 salary points are awarded. This does not mean the offered salary has been accepted."
 msgstr "Le candidat a explicitement choisi de discuter du salaire : les 5 points du critère salaire sont attribués. Cela ne signifie pas que le salaire proposé a été accepté."
+
+msgid "Workplace country"
+msgstr "Pays du lieu de travail"
+
+msgid "The fixed weekly duration is at least 35 hours, so the offer is treated as full-time. Full-time is among the candidate’s choices."
+msgstr "La durée hebdomadaire fixe est d’au moins 35 heures : l’offre est considérée à temps plein. Le candidat accepte le temps plein."
+
+msgid "{country} (please confirm)"
+msgstr "{country} (à confirmer)"
