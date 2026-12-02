@@ -43,6 +43,7 @@ def validate_requirements(value):
         'country',
         'languages',
         'latest_start',
+        'start_asap',
         'start_mandatory',
         'schedule',
         'schedule_mandatory',
@@ -52,7 +53,7 @@ def validate_requirements(value):
         raise invalid
     if 'country' in value and value['country'] not in ('FR', 'LU', 'DE', 'BE'):
         raise invalid
-    for key in ('start_mandatory', 'schedule_mandatory'):
+    for key in ('start_mandatory', 'schedule_mandatory', 'start_asap'):
         if key in value and type(value[key]) is not bool:
             raise invalid
     if 'latest_start' in value and not iso_date(value['latest_start']):

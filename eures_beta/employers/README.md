@@ -19,6 +19,7 @@ Offres, propriété par compte et lecture des sources. Les pages et endpoints so
 - [employer_ownership.py](employer_ownership.py) — Applique les règles de propriété des offres par compte employeur.
 - [eures_import.py](eures_import.py) — Règles et fonctions propres au domaine, réutilisables par ses interfaces.
 - [models.py](models.py) — Définit les données persistantes, leurs relations et contraintes.
+- [matching_requirements.py](matching_requirements.py) — Raccorde les formats exacts des choix guidés au calcul, sans inférence depuis le texte libre ni écriture en base.
 - [occupation_selection.py](occupation_selection.py) — Valide les références métiers sélectionnées pour une offre.
 - [offer_ingestion.py](offer_ingestion.py) — Lit les sources d’offres avec des limites de taille et de réseau.
 - [offer_requirements.py](offer_requirements.py) — Valide les conditions et critères structurés d’une offre.

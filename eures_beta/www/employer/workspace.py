@@ -245,6 +245,8 @@ class OfferEditForm(forms.Form):
         data.update(cleaned)
         if data.get('geo', {}).get('query') != data.get('city'):
             data.pop('geo', None)
+        if data.get('city') != self.offer.data.get('city'):
+            data.pop('country', None)
         self.offer_data = data
         return values
 

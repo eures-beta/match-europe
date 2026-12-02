@@ -31,6 +31,10 @@ def clean_data(raw):
         out[key] = value.strip()
     if out['contractType'] and out['contractType'] not in CONTRACTS:
         raise ImportFailure('invalid_data')
+    if 'country' in raw:
+        if not isinstance(raw['country'], str) or len(raw['country']) > 150:
+            raise ImportFailure('invalid_data')
+        out['country'] = raw['country'].strip()
     if 'occupation' in raw:
         from .occupation_selection import clean_selection
 

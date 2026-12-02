@@ -136,6 +136,41 @@ class WorkspaceTests(TestCase):
         self.assertEqual(self.offer.revision, 2)
         self.assertEqual(self.offer.data['title'], 'Fictional technician')
 
+    def test_country_survives_both_editors_but_not_a_workplace_change(self):
+        for editor in ('workspace', 'import'):
+            with self.subTest(editor=editor):
+                self.offer.data.update(country='FR', city='Metz')
+                self.offer.save()
+                for city in ('Metz', 'Luxembourg'):
+                    if editor == 'workspace':
+                        payload = self.payload()
+                        payload['city'] = city
+                        response = self.client.post(
+                            self.url('employer_offer_edit'), payload
+                        )
+                        self.assertEqual(response.status_code, 302)
+                    else:
+                        data = deepcopy(self.offer.data)
+                        data.pop('country', None)
+                        data['city'] = city
+                        response = self.client.post(
+                            '/api/job-offers/' + str(self.offer.pk) + '/',
+                            json.dumps(
+                                {
+                                    'action': 'save',
+                                    'revision': self.offer.revision,
+                                    'data': data,
+                                }
+                            ),
+                            content_type='application/json',
+                        )
+                        self.assertEqual(response.status_code, 200)
+                    self.offer.refresh_from_db()
+                    if city == 'Metz':
+                        self.assertEqual(self.offer.data['country'], 'FR')
+                    else:
+                        self.assertNotIn('country', self.offer.data)
+
     def test_revoked_access_and_expired_session(self):
         values = self.payload()
         self.client.force_login(self.other)

@@ -43,7 +43,9 @@ def snapshot(match, candidate, offer):
         for field in candidate._meta.fields
         if field.name not in excluded
     }
-    requirements = offer.structured_requirements
+    from eures_beta.employers.matching_requirements import for_matching
+
+    requirements = for_matching(offer.data, offer.structured_requirements)
     validation.requirements(requirements)
     validation.candidate_facts(match.candidate_facts)
     data = dict(

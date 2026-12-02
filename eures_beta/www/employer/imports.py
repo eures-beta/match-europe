@@ -563,6 +563,9 @@ def update_locked(request, obj, payload):
         if payload.get('revision') != obj.revision:
             return failure('conflict', 409)
         geo = obj.data.get('geo')
+        if clean['city'] == obj.data.get('city') and 'country' not in clean:
+            if 'country' in obj.data:
+                clean['country'] = obj.data['country']
         if not geo or geo.get('query') != clean['city']:
             geo = None
         clean['extraction'] = obj.data.get('extraction', 'manual')
