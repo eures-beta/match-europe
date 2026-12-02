@@ -12,7 +12,7 @@ LEVELS = frozenset(('A1', 'A2', 'B1', 'B2', 'C1', 'C2'))
 class LanguageSkillsField(forms.JSONField):
     def __init__(self, **kwargs):
         super().__init__(
-            label=_('Languages I can use'),
+            label=_('Languages I can work in'),
             required=False,
             widget=forms.HiddenInput,
             **kwargs,

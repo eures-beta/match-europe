@@ -99,6 +99,24 @@
                      id="candidate-language-field">
                   {{ field }}
                   {{ field.errors }}
+                  {% if language_reminder %}
+                    <section id="candidate-language-reminder"
+                             tabindex="-1"
+                             aria-labelledby="candidate-language-reminder-text">
+                      <p id="candidate-language-reminder-text">{% translate "You have not added a language. Would you like to add one, including the language you use every day?" %}</p>
+                      <input type="hidden" name="action" value="continue">
+                      <div class="journey-actions">
+                        <button type="button"
+                                class="primary-action"
+                                id="candidate-language-add"
+                                hidden>{% translate "Add a language" context "employer languages" %}</button>
+                        <button type="submit"
+                                class="nav-pill"
+                                name="language_discuss"
+                                value="on">{% translate "Specify later" %}</button>
+                      </div>
+                    </section>
+                  {% endif %}
                   {% if language_notes %}
                     <p>{% translate "Please review these previous language answers; no CEFR level has been inferred." %}</p>
                     <ul>
@@ -111,7 +129,7 @@
                     <p>{% translate "The language selector needs JavaScript. You can leave this optional section for discussion." %}</p>
                     <label>
                       <input type="checkbox" name="language_discuss" value="on">
-                      {% translate "I prefer to discuss my languages" %}
+                      {% translate "Specify later" %}
                     </label>
                   </noscript>
                 </div>

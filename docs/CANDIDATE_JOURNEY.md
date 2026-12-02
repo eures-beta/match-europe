@@ -62,6 +62,13 @@ Validation de cette version : 232 tests PostgreSQL réussis, dont 18 tests cibl�
 
 Les anciennes réponses A1–C2 sont reprises à l’identique. « Langue maternelle » et « À discuter » ne deviennent jamais un niveau CECRL supposé ; elles restent à vérifier. Libellés de langue localisés dans le navigateur et codes ISO visibles sans JavaScript au récapitulatif. La sérialisation employeur existante reste inchangée.
 
+La question porte sur les langues dans lesquelles le candidat peut travailler,
+avec rappel d'inclure la langue du quotidien. Le niveau reste autodéclaré, avec
+des descriptions concrètes. Si aucune langue n'est indiquée à la poursuite de
+l'étape, une relance propose d'en ajouter une ou de préciser plus tard. Ce dernier
+choix conserve les autres réponses et enregistre uniquement « à discuter », sans
+langue ni niveau supposé. Le rappel fonctionne aussi côté serveur sans JavaScript.
+
 Validation : 235 tests PostgreSQL réussis, dont 21 tests candidat ; vérification navigateur de recherche, ajout, choix de niveau et retrait d’une langue d’essai. Aucun enregistrement de la langue d’essai dans le brouillon utilisateur. Contrôles des traductions et de syntaxe JavaScript réussis.
 
 
