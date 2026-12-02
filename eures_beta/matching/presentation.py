@@ -169,9 +169,21 @@ def present(result, language):
                 'explanation': REASONS[row['reason']],
             }
         )
+    counts = {
+        state: sum(row['state'] == state for row in rows)
+        for state in ('match', 'mismatch', 'unknown', 'not_applicable')
+    }
     return {
         **result,
         'rows': rows,
+        'evidence': {
+            **counts,
+            'assessed': counts['match'] + counts['mismatch'],
+            'applicable': len(rows) - counts['not_applicable'],
+            'offer_skills_missing': any(
+                row['key'] == 'skills' and row['state'] == 'unknown' for row in rows
+            ),
+        },
         'strengths': [row for row in rows if row['state'] == 'match'],
         'incompatibilities': [row for row in rows if row['state'] == 'mismatch'],
         'unknowns': [row for row in rows if row['state'] == 'unknown'],

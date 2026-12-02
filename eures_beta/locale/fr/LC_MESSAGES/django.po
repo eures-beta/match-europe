@@ -9375,3 +9375,53 @@ msgstr "Préciser plus tard"
 
 msgid "You have not added a language. Would you like to add one, including the language you use every day?"
 msgstr "Tu n’as indiqué aucune langue. Souhaites-tu en ajouter une, y compris celle que tu parles au quotidien ?"
+
+# Evidence and employer priority guidance.
+
+msgid "Evidence available for this matching"
+msgstr "Informations disponibles pour ce matching"
+
+msgid "Criteria evaluated"
+msgstr "Critères évalués"
+
+msgid "criteria evaluated"
+msgstr "critères évalués"
+
+msgid "Compatible criteria"
+msgstr "Critères compatibles"
+
+msgid "Not applicable"
+msgstr "Sans objet"
+
+msgid "Partial score: missing information earns no points, but is not an incompatibility."
+msgstr "Score partiel : une information manquante ne rapporte pas de points, mais ne constitue pas une incompatibilité."
+
+msgid "Non-applicable criteria earn no points. The score is not rescaled and is not a probability of success."
+msgstr "Les critères sans objet ne rapportent pas de points. Le score n’est pas ramené à une nouvelle échelle et n’est pas une probabilité de réussite."
+
+msgid "The offer has no selected priority skills. Its description alone is not compared as skills."
+msgstr "Aucune compétence prioritaire n’est sélectionnée pour cette offre. Le texte de l’annonce seul n’est pas comparé comme une liste de compétences."
+
+msgid "Confirmed points"
+msgstr "Points établis"
+
+msgid "Which skills really matter for this position? Select up to 5 priorities per occupation from the suggested list."
+msgstr "Quelles compétences comptent vraiment pour ce poste ? Sélectionnez jusqu’à 5 priorités par métier dans la liste proposée."
+
+msgid "These priorities are compared with the candidate's declared skills. Nothing is selected automatically, and the offer description does not replace your selection."
+msgstr "Ces priorités sont comparées aux compétences déclarées par le candidat. Rien n’est sélectionné automatiquement et le texte de l’offre ne remplace pas votre sélection."
+
+msgid "Choose an occupation to select its priority skills."
+msgstr "Choisissez un métier pour sélectionner ses compétences prioritaires."
+
+msgid "At least one occupation has no selected priority skill. Add priorities, or continue with this information to clarify."
+msgstr "Au moins un métier n’a aucune compétence prioritaire sélectionnée. Ajoutez des priorités, ou poursuivez en laissant ce point à préciser."
+
+msgid "Priority skills are selected for each occupation. You can still adjust them."
+msgstr "Des compétences prioritaires sont sélectionnées pour chaque métier. Vous pouvez encore les ajuster."
+
+msgid "Specify priority skills"
+msgstr "Préciser les compétences prioritaires"
+
+msgid "Review the occupation and its priority skills"
+msgstr "Revoir le métier et ses compétences prioritaires"

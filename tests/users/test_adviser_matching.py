@@ -37,6 +37,28 @@ class AdviserMatchingTests(TestCase):
             self.detail, {'action': value, 'evaluation': self.evaluation.pk}
         )
 
+    def test_incomplete_matching_shows_evidence_without_recommending_or_rejecting(self):
+        self.match.offer.structured_requirements = {}
+        self.match.offer.data['occupationSkills'] = {}
+        self.match.offer.save()
+        services.calculate(self.match.candidate, self.match.offer)
+        for language, label in (
+            ('fr', 'Critères évalués'),
+            ('en', 'Criteria evaluated'),
+            ('de', 'Geprüfte Kriterien'),
+        ):
+            with self.subTest(language=language):
+                response = self.client.get(self.detail, {'lang': language})
+                self.assertContains(response, label)
+                matching = response.context['matching']
+                self.assertGreater(matching['evidence']['unknown'], 0)
+                self.assertTrue(matching['evidence']['offer_skills_missing'])
+                self.assertEqual(matching['rating'][0], 'amber')
+                self.assertEqual(
+                    matching['evidence']['assessed'],
+                    matching['evidence']['match'] + matching['evidence']['mismatch'],
+                )
+
     def test_validation_opens_candidate_dialogue_and_adviser_followup(self):
         page = self.client.get(self.dashboard, {'lang': 'fr'})
         self.assertContains(page, 'aria-current="page">À traiter')

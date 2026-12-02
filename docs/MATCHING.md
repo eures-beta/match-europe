@@ -209,6 +209,15 @@ forts, incompatibilités explicites et points à confirmer. Une évaluation pér
 reste signalée. La consultation n'enregistre ni calcul ni décision.
 Les poids restent expérimentaux, sans seuil automatique de rejet.
 
+Les listes et fiches distinguent les points établis des nombres de critères
+compatibles, incompatibles, à préciser et sans objet. « Critères évalués » compte
+les critères compatibles et incompatibles parmi ceux applicables, sans donner
+un pourcentage de compatibilité. Les informations manquantes ne valent pas refus ;
+les critères sans objet n'apportent toujours aucun point et la note n'est pas
+renormalisée. Le compteur est calculé à l'affichage, y compris pour les résultats
+existants, sans réécriture ni recalcul. Une offre sans priorités de compétences
+est signalée et l'employeur est guidé vers leur sélection, qui reste facultative.
+
 ## Déclenchement après enregistrement candidat
 
 La création d’un profil vérifié, par invitation ou confirmation d’inscription,

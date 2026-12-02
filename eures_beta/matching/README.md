@@ -2,6 +2,11 @@
 
 Calcul explicable, décisions, confirmations et conversations. Les interfaces sont dans [www/matching/](../www/matching/) et [www/adviser/](../www/adviser/).
 
+La présentation distingue points établis, critères évalués, incompatibilités,
+inconnus et critères sans objet. Le composant `templates/matching/evidence.html`
+et sa feuille `static/matching/evidence.css` sont partagés avec le conseiller,
+sans modifier les calculs enregistrés ni les pondérations.
+
 [Paquet applicatif](../) · [Architecture web](../../docs/ARCHITECTURE_WEB.md)
 
 ## Dossiers

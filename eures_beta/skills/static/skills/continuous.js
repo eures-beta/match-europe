@@ -7,6 +7,7 @@
   const jobs = root.querySelector('[data-occupation-skill-jobs]');
   const form = root.closest('form');
   const records = new Map();
+  const priorityStatus = role === 'employer' && root.querySelector('[data-priority-skill-status]');
   let state = {};
   try {
     state = JSON.parse(field.value || '{}') || {};
@@ -33,6 +34,15 @@
   }
   function store() {
     field.value = JSON.stringify(state);
+    if (priorityStatus) {
+      const occupations = selected();
+      const message = !occupations.length
+        ? 'empty'
+        : occupations.some((uri) => !(state[uri]?.skills || []).length)
+          ? 'missing'
+          : 'ready';
+      priorityStatus.textContent = priorityStatus.dataset[message];
+    }
   }
   function element(tag, text, parent) {
     const node = document.createElement(tag);

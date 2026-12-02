@@ -74,6 +74,21 @@ class WorkspaceTests(TestCase):
         response = self.client.get('/accounts/dashboard/?company=' + str(self.other.pk))
         self.assertNotContains(response, self.foreign.data['title'])
 
+    def test_offer_missing_priorities_has_an_explicit_action_without_blocking_save(
+        self,
+    ):
+        self.offer.data['occupationSkills'] = {'job': {'behaviours': ['behaviour']}}
+        self.offer.save()
+        response = self.client.get(self.url())
+        self.assertTrue(response.context['priority_skills_missing'])
+        self.assertContains(response, '#offer-priority-skills')
+        edit = self.client.get(self.url('employer_offer_edit'))
+        self.assertContains(edit, '?offer=' + str(self.offer.pk))
+        self.offer.search_started_at = timezone.now()
+        self.offer.save()
+        response = self.client.get(self.url())
+        self.assertNotContains(response, '#offer-priority-skills')
+
     def test_other_account_has_no_name_or_email_access(self):
         outsider = get_user_model().objects.create_user(
             kind='employer', email='contact@fiction.invalid'

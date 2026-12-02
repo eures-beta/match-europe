@@ -33,6 +33,12 @@ function harness(fetch, initial = '{}', role = 'candidate') {
   const form = new Element('form');
   const root = new Element('section');
   const jobs = new Element();
+  const priorityStatus = new Element('p');
+  priorityStatus.dataset = {
+    empty: 'Choose an occupation',
+    missing: 'Add priority skills',
+    ready: 'Priorities selected',
+  };
   const field = new Element('input');
   field.value = initial;
   const selected = [];
@@ -47,7 +53,8 @@ function harness(fetch, initial = '{}', role = 'candidate') {
     heading: 'Skills',
   };
   root.closest = () => form;
-  root.querySelector = () => jobs;
+  root.querySelector = (selector) =>
+    selector === '[data-priority-skill-status]' ? priorityStatus : jobs;
   form.querySelectorAll = () =>
     selected.map((uri) => ({
       value: uri.startsWith('rome:') ? uri : 'esco:' + uri,
@@ -94,7 +101,7 @@ function harness(fetch, initial = '{}', role = 'candidate') {
     walk(jobs);
     return out;
   };
-  return { root, jobs, field, selected, change, all, context };
+  return { root, jobs, field, selected, change, all, context, priorityStatus };
 }
 const settle = async () => {
   for (let i = 0; i < 12; i++) await Promise.resolve();
@@ -108,6 +115,30 @@ const response = {
     simulated: true,
   }),
 };
+
+test('employer guidance follows explicit priorities and never selects them automatically', async () => {
+  const h = harness(async () => response, '{}', 'employer');
+  assert.equal(h.priorityStatus.textContent, 'Choose an occupation');
+  h.selected.push('occupation');
+  h.change();
+  await settle();
+  assert.equal(h.priorityStatus.textContent, 'Add priority skills');
+  const inputs = h.all().filter((node) => node.tag === 'input');
+  assert.ok(inputs.every((input) => !input.checked));
+  inputs[0].checked = true;
+  h.all()
+    .find((node) => node.tag === 'fieldset')
+    .listeners.change();
+  assert.equal(h.priorityStatus.textContent, 'Priorities selected');
+  h.selected.push('second-occupation');
+  h.change();
+  await settle();
+  assert.equal(h.priorityStatus.textContent, 'Add priority skills');
+  assert.deepEqual(JSON.parse(h.field.value).occupation.skills, ['skill-0']);
+  h.selected.pop();
+  h.change();
+  assert.equal(h.priorityStatus.textContent, 'Priorities selected');
+});
 
 test('starts empty, persists explicit choices with cap five, and clears deselected occupations', async () => {
   const requests = [];

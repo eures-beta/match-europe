@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{% static 'employer/site.css' %}">
     <link rel="stylesheet" href="{% static 'public-brand.css' %}">
     <link rel="stylesheet" href="{% static 'matching/results.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'matching/evidence.css' %}">
   </head>
   <body>
     <a class="visually-hidden-focusable" href="#main-content">{% translate "Skip to content" %}</a>
@@ -56,6 +57,7 @@
                 <span class="result-score">
                   <strong>{% if entry.result %}{{ entry.result.established|floatformat:"-2" }}{% else %}—{% endif %}</strong>
                   <span>/ 100</span>
+                  {% if entry.result %}<small>{{ entry.result.evidence.assessed }} / {{ entry.result.evidence.applicable }} {% translate "criteria evaluated" %}</small>{% endif %}
                 </span>
                 <span class="result-tags">
                   {% if entry.result %}<span class="result-status{% if entry.result.blocked %} result-status-blocked{% endif %}">{{ entry.result.status_label }}</span>{% endif %}
@@ -74,6 +76,7 @@
                   <p class="alert alert-warning">{% translate "This evaluation is out of date. Recalculate before making a decision." %}</p>
                 {% endif %}
                 {% include "matching/dimensions.html" with result=entry.result %}
+                {% include "matching/evidence.html" with evidence=entry.result.evidence %}
                 {% include "matching/notes.html" with result=entry.result %}
               {% else %}
                 <p>{% translate "No evaluation yet." %}</p>
@@ -110,12 +113,15 @@
             {% if evaluation %}<p class="result-caption">{% translate "Calculated on" %}: {{ evaluation.created_at }}</p>{% endif %}
           </div>
           <div class="result-score result-score-large">
-            <span>{% translate "Global score" %}</span>
+            <span>{% translate "Confirmed points" %}</span>
             <strong>{% if result %}{{ result.established|floatformat:"-2" }}{% else %}—{% endif %}</strong>
             <span>/ 100</span>
             <span>{% translate "Experimental" %}</span>
           </div>
         </section>
+        {% if result %}
+          {% include "matching/evidence.html" with evidence=result.evidence %}
+        {% endif %}
         <p>{% translate "Occupation preferences are shown for discussion and do not add points." %}</p>
         <p>{{ match.candidate.get_project_mode_display }}</p>
         {% if occupation_labels %}

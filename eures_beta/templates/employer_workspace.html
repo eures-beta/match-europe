@@ -24,6 +24,13 @@
       </p>
     {% endif %}
     <div class="offer-actions">
+      {% if priority_skills_missing %}
+        <p>{% trans "The offer has no selected priority skills. Its description alone is not compared as skills." %}</p>
+        {% if not offer.search_write_blocked %}
+          <a class="primary-action"
+             href="{% url 'employer_offer_edit' offer.pk %}#offer-priority-skills">{% trans "Specify priority skills" %}</a>
+        {% endif %}
+      {% endif %}
       {% if not offer.search_write_blocked %}
         <a class="primary-action"
            href="{% url 'employer_offer_edit' offer.pk %}">{% trans "Edit offer" %}</a>
@@ -54,6 +61,7 @@
       {% endfor %}
     </dl>
   {% elif stage == "offer_edit" %}
+    <p><a href="{% url 'employer_import' %}?offer={{ offer.pk }}">{% trans "Review the occupation and its priority skills" %}</a></p>
     {% if offer.duplicated_from_id %}
       <p class="offer-status"
          role="status">{% trans "You are editing a new draft copied from another offer. The original offer is unchanged." %}</p>
