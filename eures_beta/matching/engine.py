@@ -3,7 +3,7 @@
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-VERSION = 'declared-offer-v4'
+VERSION = 'availability-hours-pay-v5'
 # Experimental point budget only: neither calibrated nor used for rejection/ranking.
 WEIGHTS = {
     'occupation': 10,
@@ -188,12 +188,24 @@ def evaluate(candidate, offer, requirements=None, facts=None, *, today):
         add('mobility', 'mobility', reason='country_unconfirmed')
 
     deadline = iso_date(requirements.get('latest_start'))
+    from .comparability import availability_bound, pay_comparison
+
+    bound = availability_bound(candidate)
     start = (
         iso_date(candidate.get('available_from'))
         if candidate.get('availability') == 'date'
         else (today if candidate.get('availability') == 'now' else None)
     )
-    if deadline and start:
+    if deadline and bound:
+        add(
+            'availability',
+            'conditions',
+            'match' if bound <= deadline else 'unknown',
+            'availability_window',
+            expected=str(deadline),
+            declared=str(bound),
+        )
+    elif deadline and start:
         conflict = start > deadline
         add(
             'availability',
@@ -310,28 +322,55 @@ def evaluate(candidate, offer, requirements=None, facts=None, *, today):
     else:
         add('contract', 'conditions', reason='contract_unconfirmed')
 
+    working_time = requirements.get('working_time')
+    accepted_time = candidate.get('working_time') or []
+    add(
+        'working_time',
+        'conditions',
+        'match' if working_time and working_time in accepted_time else 'unknown',
+        (
+            'working_time'
+            if working_time and working_time in accepted_time
+            else 'working_time_unconfirmed'
+        ),
+        expected=working_time or '',
+        declared=','.join(accepted_time),
+    )
+
     salary = requirements.get('salary') or {}
     minimum = number(candidate.get('salary_amount'))
     maximum = number(salary.get('maximum'))
-    comparable = (
-        candidate.get('salary_preference') == 'minimum'
-        and minimum is not None
-        and maximum is not None
-        and all(
-            candidate.get('salary_' + key) == salary.get(key) and salary.get(key)
-            for key in ('currency', 'period', 'basis')
-        )
-        # Monthly/yearly amounts need an explicit common working-hours basis.
-        and salary.get('period') == 'hour'
-    )
-    if comparable:
+    comparison = pay_comparison(candidate, salary, requirements.get('weekly_hours'))
+    if comparison is not None:
         add(
             'salary',
             'salary',
-            'match' if minimum <= maximum else 'mismatch',
-            'salary_comparison',
-            expected=str(maximum),
-            declared=str(minimum),
+            'match' if comparison else 'mismatch',
+            (
+                'salary_comparison'
+                if candidate.get('salary_period') == salary.get('period') == 'hour'
+                else 'salary_normalized'
+            ),
+            expected=(
+                str(maximum)
+                if candidate.get('salary_period') == salary.get('period') == 'hour'
+                else dict(
+                    amount=str(maximum),
+                    period=salary.get('period'),
+                    basis=salary.get('basis'),
+                    weekly_hours=str(requirements.get('weekly_hours') or ''),
+                )
+            ),
+            declared=(
+                str(minimum)
+                if candidate.get('salary_period') == salary.get('period') == 'hour'
+                else dict(
+                    amount=str(minimum),
+                    period=candidate.get('salary_period'),
+                    basis=candidate.get('salary_basis'),
+                    weekly_hours=str(candidate.get('salary_weekly_hours') or ''),
+                )
+            ),
             reference=salary['currency'],
         )
     else:

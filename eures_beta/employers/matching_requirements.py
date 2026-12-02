@@ -36,6 +36,11 @@ def labels():
                 ('hour', 'Per hour'),
                 ('month', 'Per month'),
                 ('year', 'Per year'),
+                ('exact', 'Fixed weekly hours'),
+                ('variable', 'Variable weekly hours'),
+                ('hours', 'Hours per week'),
+                ('full', 'Full-time'),
+                ('part', 'Part-time'),
             ):
                 conditions[str(pgettext('employer conditions', message)).casefold()] = (
                     key
@@ -118,5 +123,24 @@ def for_matching(data, explicit):
                     basis=basis,
                     period=period,
                 )
+    hours = text(clar.get('hours')).split(' · ')
+    if 'working_time' not in result and terms.get(hours[0].casefold()) in (
+        'full',
+        'part',
+    ):
+        result['working_time'] = terms[hours[0].casefold()]
+    if (
+        len(hours) in (3, 4, 5)
+        and terms.get(hours[0].casefold()) in ('exact', 'variable')
+        and terms.get(hours[2].casefold()) == 'hours'
+    ):
+        if 'weekly_hours' not in result and terms.get(hours[0].casefold()) == 'exact':
+            value = hours[1].replace(',', '.')
+            if re.fullmatch(r'\d+(?:\.\d+)?', value) and 0 < number(value) <= 168:
+                result['weekly_hours'] = value
+        if 'working_time' not in result and len(hours) >= 4:
+            kind = terms.get(hours[3].casefold())
+            if kind in ('full', 'part'):
+                result['working_time'] = kind
     validate_requirements(result)
     return result

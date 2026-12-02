@@ -134,6 +134,7 @@ def compare(request):
                 proposal['answers'],
                 proposal['language'],
                 expected_updated_at=request.POST.get('version', 'missing'),
+                availability_confirmed=True,
             )
         except ValidationError:
             return page(request, 'changed')

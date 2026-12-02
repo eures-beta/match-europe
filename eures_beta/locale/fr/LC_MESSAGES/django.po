@@ -9446,3 +9446,39 @@ msgstr "Cette offre doit comporter au moins une compétence et un savoir-être s
 
 msgid "Select skills and ways of working"
 msgstr "Sélectionner les compétences et savoir-être"
+
+msgid "For how many hours per week does this minimum apply?"
+msgstr "À combien d’heures par semaine correspond ce minimum ?"
+
+msgid "For a monthly or annual minimum, enter the corresponding weekly hours so pay can be compared. Leave blank if you do not know."
+msgstr "Pour un minimum mensuel ou annuel, indiquez la durée hebdomadaire correspondante pour comparer les salaires. Laissez vide si vous ne savez pas."
+
+msgid "Full-time or part-time"
+msgstr "Temps plein ou temps partiel"
+
+msgctxt "employer conditions"
+msgid "Full-time or part-time"
+msgstr "Temps plein ou temps partiel"
+
+msgctxt "employer conditions"
+msgid "Full-time"
+msgstr "Temps plein"
+
+msgctxt "employer conditions"
+msgid "Part-time"
+msgstr "Temps partiel"
+
+msgid "Availability within the declared calendar window. An earlier start still needs confirmation; this is not a fixed earliest date."
+msgstr "Disponibilité dans le délai calendaire déclaré. Un début plus tôt reste à confirmer ; ce délai n’est pas une date minimale de disponibilité."
+
+msgid "The offered full-time or part-time arrangement is among the candidate’s explicit choices."
+msgstr "Le temps plein ou partiel proposé figure parmi les choix explicites du candidat."
+
+msgid "Confirm interest in this full-time or part-time arrangement. An unchecked choice is not a refusal."
+msgstr "Confirmer l’intérêt pour le temps plein ou partiel proposé. Un choix non coché ne vaut pas refus."
+
+msgid "Compared as hourly equivalents using each declared weekly duration, 52 weeks per year and 12 months per year. No currency or gross/net conversion."
+msgstr "Comparaison en équivalents horaires à partir de chaque durée hebdomadaire déclarée, sur 52 semaines et 12 mois par an. Aucune conversion de devise ni entre brut et net."
+
+msgid "%(hours)s hours per week"
+msgstr "%(hours)s heures par semaine"

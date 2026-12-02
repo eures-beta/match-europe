@@ -54,6 +54,7 @@ class CandidateProfile(models.Model):
     licence_details = models.CharField(max_length=500, blank=True)
     availability = models.CharField(max_length=16)
     available_from = models.DateField(null=True, blank=True)
+    availability_declared_on = models.DateField(null=True, blank=True)
     contract_types = models.JSONField(default=list)
     contract_details = models.CharField(max_length=500, blank=True)
     working_time = models.JSONField(default=list)
@@ -75,6 +76,9 @@ class CandidateProfile(models.Model):
     salary_currency = models.CharField(max_length=3, blank=True)
     salary_period = models.CharField(max_length=8, blank=True)
     salary_basis = models.CharField(max_length=8, blank=True)
+    salary_weekly_hours = models.DecimalField(
+        max_digits=5, decimal_places=2, null=True, blank=True
+    )
 
     class Meta:
         verbose_name = _('Candidate profile')

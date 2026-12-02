@@ -54,3 +54,8 @@ anglais B1, sauvegarde et reprise ; retrait des langues bloquant la progression,
 puis réponse sans exigence autorisant la suite. Case coupure et exclusion de
 Aucune condition particulière vérifiées. Une recette locale ne constitue pas
 une validation d’exploitation ni une autorisation de déploiement.
+
+Le choix explicite temps plein/partiel est indépendant du nombre d’heures ;
+aucun seuil national n’est déduit. Une durée hebdomadaire fixe permet la
+comparaison salariale, une plage variable reste à préciser pour le salaire.
+Les anciens textes restent conservés ; seuls les formats guidés exacts sont lus.

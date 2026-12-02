@@ -45,6 +45,39 @@ class ConfirmationTests(TestCase):
             row for row in service.questions(self.review) if row['kind'] == kind
         )
 
+    def test_working_time_and_salary_duration_changes_invalidate_relevant_confirmations(
+        self,
+    ):
+        self.match.offer.structured_requirements.update(
+            working_time='part',
+            weekly_hours='20',
+            salary={
+                'maximum': '2000',
+                'currency': 'EUR',
+                'period': 'month',
+                'basis': 'gross',
+            },
+        )
+        self.match.offer.save()
+        work = self.row('working_time')
+        pay = self.row('salary')
+        self.assertTrue(work['askable'])
+        self.assertEqual(work['presented']['expected']['arrangement'], 'part')
+        self.answer(work)
+        self.answer(pay)
+        candidate = self.match.candidate
+        candidate.salary_weekly_hours = 40
+        candidate.salary_period = 'month'
+        candidate.save()
+        self.match.candidate = candidate
+        self.assertNotEqual(self.row('salary')['fingerprint'], pay['fingerprint'])
+        self.assertEqual(self.row('working_time')['fingerprint'], work['fingerprint'])
+        candidate.working_time = ['full']
+        candidate.save()
+        self.assertNotEqual(
+            self.row('working_time')['fingerprint'], work['fingerprint']
+        )
+
     def answer(self, row, value='yes', detail='', **kwargs):
         return service.answer(
             self.user,

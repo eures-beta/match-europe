@@ -104,19 +104,30 @@ Adaptation aux données existantes :
   lorsque les exigences employeur structurées existent.
 - Un pays souhaité commun établit uniquement cet alignement, pas un trajet
   réalisable ou un droit au travail. Un pays non choisi n’est pas un refus.
-- Les dates absolues et la réponse « maintenant » sont comparables ; « dans un
-  mois » n’est pas converti sans date de déclaration fiable.
+- Les dates absolues et « maintenant » sont comparables. Les délais sous un ou
+  trois mois utilisent `availability_declared_on`, sans déplacer leur origine à
+  chaque calcul. L’échéance suit les mois calendaires (dernier jour si nécessaire).
+  Une date limite après la fenêtre est compatible ; avant, le début reste à
+  préciser, sans inventer une date minimale ou une incompatibilité.
 - Les créneaux employeur des exigences structurées désignent une présence requise
   dans chacun des créneaux, pas des rotations alternatives.
 - Un permis absent d’une liste candidat reste inconnu. La preuve négative
   déclarée est explicitement valable à la date de prise de poste requise ;
   l’absence actuelle seule ne permettrait pas de conclure à cette absence future.
-- Un écart linguistique ou salarial ne bloque pas. Le salaire n’est comparé
-  que par heure, même devise et même brut/net. Les montants mensuels/annuels
-  restent à vérifier faute de durée de travail commune précise. Aucun taux
-  de change ni conversion de brut/net, aucun parsing libre.
-- Les textes employeur sur salaire, langues, dates ou horaires restent inconnus.
-  Il faut les structurer et les confirmer dans un lot suivant.
+- Le temps plein/partiel proposé est comparé aux choix explicites du candidat.
+  Un choix non coché reste inconnu. Ce critère partage le budget conditions de
+  15 points avec les critères existants ; les poids de dimensions ne changent pas.
+- Un écart linguistique ou salarial ne bloque pas. Les salaires horaires sont
+  comparables directement. Pour chaque montant mensuel/annuel, sa propre durée
+  hebdomadaire explicite est nécessaire. L’équivalent horaire utilise 52 semaines
+  et 12 mois par an, avec comparaison exacte avant arrondi, même devise et même
+  brut/net. Un minimum mensuel/annuel exige la même durée hebdomadaire côté offre :
+  aucune proratisation du revenu minimum vers une autre durée. Une durée variable
+  reste inconnue ; aucun taux de change ni conversion de brut/net. Le maximum de
+  la fourchette indique une possibilité, pas une promesse.
+- Seuls les formats exacts des choix guidés employeur sont projetés en exigences ;
+  le texte libre reste inconnu. Aucune durée légale ou qualification temps plein
+  n’est déduite d’un nombre d’heures ou d’un pays.
 
 ## Données et accès
 
@@ -267,10 +278,22 @@ Un code pays explicite est conservé ; aucune localisation n'est déduite d'une 
 Les suppléments structurés ont priorité, y compris une absence d'exigence.
 Le texte libre, ambigu ou accompagné d'une source non interprétée reste inconnu.
 Aucune compétence, équivalence métier ou contrainte obligatoire n'est inventée.
-Un début immédiat des deux côtés est compatible ; une disponibilité ultérieure
-reste à préciser, sans rejet. Les salaires mensuels/annuels restent non comparés
-tant qu'une base horaire commune n'est pas établie.
+Un début immédiat des deux côtés est compatible. Les choix guidés de durée
+hebdomadaire fixe et de temps plein/partiel sont projetés sans déduire l’un de
+l’autre. Le salaire est comparable selon les règles de durée ci-dessus.
 
 La projection est utilisée par le calcul et la revue candidat sans réécrire les
 offres, profils, décisions ou anciennes évaluations. La version invalide les
 anciens calculs ; leur actualisation reste explicite. Aucun recalcul global.
+
+## Conservation des nouvelles bases de comparaison
+
+La migration additive candidat `0012` ajoute `availability_declared_on` et
+`salary_weekly_hours`, nullable sans remplissage historique. La date de déclaration
+est fixée à la demande d’inscription confirmée ; une modification sans réponse à
+la disponibilité ne la décale pas. Une nouvelle réponse ou un changement de
+disponibilité la renouvelle. Les anciennes données sans date restent à préciser.
+Le candidat peut indiquer les heures hebdomadaires correspondant à son minimum
+mensuel/annuel ; faute de durée, aucun équivalent n’est inventé.
+La version `availability-hours-pay-v5` rend les anciens calculs périmés sans les
+écraser, recalcul global, changement de décision humaine ou transmission.

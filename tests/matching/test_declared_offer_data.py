@@ -187,7 +187,7 @@ class DeclaredOfferDataTests(SimpleTestCase):
         result = evaluate(
             candidate, offer, for_matching(offer, {}), today=date(2026, 12, 2)
         )
-        self.assertEqual(result['established'], 9)
+        self.assertEqual(result['established'], 7.5)
         states = {row['key']: row['state'] for row in result['rows']}
         for key in ('occupation', 'skills', 'language', 'mobility', 'salary'):
             self.assertEqual(states[key], 'unknown')

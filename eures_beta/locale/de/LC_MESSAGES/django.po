@@ -9446,3 +9446,39 @@ msgstr "Für dieses Angebot müssen vor dem Speichern der Änderungen mindestens
 
 msgid "Select skills and ways of working"
 msgstr "Kompetenzen und Verhaltensweisen auswählen"
+
+msgid "For how many hours per week does this minimum apply?"
+msgstr "Für wie viele Wochenstunden gilt dieser Mindestbetrag?"
+
+msgid "For a monthly or annual minimum, enter the corresponding weekly hours so pay can be compared. Leave blank if you do not know."
+msgstr "Geben Sie bei einem monatlichen oder jährlichen Mindestbetrag die entsprechende Wochenstundenzahl an, damit die Vergütung verglichen werden kann. Lassen Sie das Feld leer, wenn Sie es nicht wissen."
+
+msgid "Full-time or part-time"
+msgstr "Vollzeit oder Teilzeit"
+
+msgctxt "employer conditions"
+msgid "Full-time or part-time"
+msgstr "Vollzeit oder Teilzeit"
+
+msgctxt "employer conditions"
+msgid "Full-time"
+msgstr "Vollzeit"
+
+msgctxt "employer conditions"
+msgid "Part-time"
+msgstr "Teilzeit"
+
+msgid "Availability within the declared calendar window. An earlier start still needs confirmation; this is not a fixed earliest date."
+msgstr "Verfügbarkeit innerhalb des angegebenen Kalenderzeitraums. Ein früherer Beginn muss bestätigt werden; dies ist kein festes frühestes Startdatum."
+
+msgid "The offered full-time or part-time arrangement is among the candidate’s explicit choices."
+msgstr "Die angebotene Vollzeit- oder Teilzeitregelung gehört zu den ausdrücklich gewählten Optionen der Person."
+
+msgid "Confirm interest in this full-time or part-time arrangement. An unchecked choice is not a refusal."
+msgstr "Bestätigen Sie das Interesse an der angebotenen Vollzeit- oder Teilzeitregelung. Eine nicht ausgewählte Option ist keine Ablehnung."
+
+msgid "Compared as hourly equivalents using each declared weekly duration, 52 weeks per year and 12 months per year. No currency or gross/net conversion."
+msgstr "Vergleich als Stundenäquivalente anhand der jeweils angegebenen Wochenstunden, mit 52 Wochen und 12 Monaten pro Jahr. Keine Währungs- oder Brutto-Netto-Umrechnung."
+
+msgid "%(hours)s hours per week"
+msgstr "%(hours)s Stunden pro Woche"

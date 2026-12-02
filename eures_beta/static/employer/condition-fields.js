@@ -69,13 +69,13 @@
       for (const [key, input] of Object.entries(controls))
         if (key !== 'mode') {
           const visible =
-            key === 'notes' ||
+            ['notes', 'workType'].includes(key) ||
             (enabled &&
               !(name === 'startDate' && mode.value === 'asap') &&
               (key !== 'maximum' || mode.value === 'range' || mode.value === 'variable'));
           input.closest('.review-field').hidden = !visible;
           input.disabled = !visible;
-          input.required = visible && !['notes'].includes(key);
+          input.required = visible && !['notes', 'workType'].includes(key);
         }
       if (controls.amount)
         controls.amount.labels[0].textContent = t[mode.value === 'range' ? 'minimum' : 'amount'];
@@ -95,7 +95,13 @@
       const c = (key) => controls[key]?.value || '';
       let value = kept + (name === 'hours' && c('notes') ? ' · ' + c('notes') : '');
       if (mode.value !== 'keep') {
-        if (mode.value === 'unknown') value = name === 'hours' ? c('notes') : '';
+        if (mode.value === 'unknown')
+          value =
+            name === 'hours'
+              ? [c('workType') === 'unknown' ? '' : t[c('workType')], c('notes')]
+                  .filter(Boolean)
+                  .join(' · ')
+              : '';
         else if (name === 'salary')
           value = [
             c('amount') + (mode.value === 'range' ? '–' + c('maximum') : ''),
@@ -108,6 +114,7 @@
             t[mode.value],
             c('minimum') + (mode.value === 'variable' ? '–' + c('maximum') : ''),
             t.hours,
+            c('workType') === 'unknown' ? '' : t[c('workType')],
             c('notes'),
           ]
             .filter(Boolean)
@@ -159,8 +166,14 @@
           mode.value = kind;
           controls.minimum.value = amounts[0];
           controls.maximum.value = amounts[1] || '';
-          controls.notes.value = parts.slice(3).join(' · ');
+          const workType = ['full', 'part'].find((key) => t[key] === parts[3]);
+          controls.workType.value = workType || 'unknown';
+          controls.notes.value = parts.slice(workType ? 4 : 3).join(' · ');
         }
+      } else if (name === 'hours' && ['full', 'part'].some((key) => t[key] === parts[0])) {
+        mode.value = 'unknown';
+        controls.workType.value = ['full', 'part'].find((key) => t[key] === parts[0]);
+        controls.notes.value = parts.slice(1).join(' · ');
       } else if (name === 'startDate') {
         if (kept === t.asap) mode.value = 'asap';
         else {
@@ -195,6 +208,7 @@
     [
       ['minimum', 'hours', 'number'],
       ['maximum', 'maximum', 'number'],
+      ['workType', 'workType', '', ['unknown', 'full', 'part']],
       ['notes', 'notes', 'text'],
     ],
   );

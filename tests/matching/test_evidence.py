@@ -24,10 +24,10 @@ class MatchingEvidenceTests(SimpleTestCase):
             {
                 'match': 1,
                 'mismatch': 0,
-                'unknown': 8,
+                'unknown': 9,
                 'not_applicable': 1,
                 'assessed': 1,
-                'applicable': 9,
+                'applicable': 10,
                 'offer_skills_missing': True,
             },
         )
@@ -54,7 +54,7 @@ class MatchingEvidenceTests(SimpleTestCase):
         )
         result = present(raw, 'en')
         self.assertEqual(result['evidence']['mismatch'], 1)
-        self.assertEqual(result['evidence']['unknown'], 9)
+        self.assertEqual(result['evidence']['unknown'], 10)
         self.assertTrue(result['blocked'])
 
     def test_declared_offer_priorities_do_not_trigger_the_missing_offer_warning(self):

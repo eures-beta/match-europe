@@ -46,6 +46,66 @@ def answers(**changes):
     EMAIL_DELIVERY_ENABLED=False,
 )
 class CandidateRegistrationTests(TestCase):
+    def test_relative_availability_anchor_survives_unrelated_edits_and_reconfirmation_refreshes_it(
+        self,
+    ):
+        data = answers()
+        data.update(
+            availability='month',
+            salary_preference='minimum',
+            salary_amount='2400',
+            salary_currency='EUR',
+            salary_period='month',
+            salary_basis='gross',
+            salary_weekly_hours='35',
+        )
+        user = User.objects.create_user('anchor@sample.example', kind='candidate')
+        declared_at = timezone.now() - timedelta(days=10)
+        registration.create_verified_profile(user, data, 'fr', declared_at)
+        profile = CandidateProfile.objects.get(user=user)
+        self.assertEqual(
+            profile.availability_declared_on, timezone.localdate(declared_at)
+        )
+        data['display_name'] = 'Changed name'
+        registration.update_profile(user, data, 'fr')
+        profile.refresh_from_db()
+        self.assertEqual(
+            profile.availability_declared_on, timezone.localdate(declared_at)
+        )
+        self.assertEqual(profile.salary_weekly_hours, 35)
+        registration.update_profile(user, data, 'fr', availability_confirmed=True)
+        profile.refresh_from_db()
+        self.assertEqual(profile.availability_declared_on, timezone.localdate())
+        # A legacy profile has no invented declaration date on an unrelated edit.
+        CandidateProfile.objects.filter(pk=profile.pk).update(
+            availability_declared_on=None
+        )
+        registration.update_profile(user, data, 'fr')
+        profile.refresh_from_db()
+        self.assertIsNone(profile.availability_declared_on)
+
+    def test_salary_duration_is_optional_validated_and_cleared_for_hourly_pay(self):
+        from eures_beta.candidates.forms import ConditionsForm
+
+        data = answers()
+        data.update(
+            salary_preference='minimum',
+            salary_amount='15',
+            salary_currency='EUR',
+            salary_period='month',
+            salary_basis='gross',
+        )
+        self.assertTrue(ConditionsForm(data).is_valid())
+        for value in ('0', '-1', '169', 'NaN'):
+            form = ConditionsForm({**data, 'salary_weekly_hours': value})
+            self.assertFalse(form.is_valid())
+            self.assertIn('salary_weekly_hours', form.errors)
+        form = ConditionsForm(
+            {**data, 'salary_period': 'hour', 'salary_weekly_hours': '35'}
+        )
+        self.assertTrue(form.is_valid())
+        self.assertIsNone(form.cleaned_data['salary_weekly_hours'])
+
     def pending(self, email='candidate@example.invalid'):
         return registration.create_request(email, answers(), 'fr')
 

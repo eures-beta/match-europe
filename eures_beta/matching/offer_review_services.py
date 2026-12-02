@@ -148,7 +148,8 @@ def questions(review):
             'transport_modes',
             'transport_details',
         ),
-        'availability': ('availability', 'available_from'),
+        'availability': ('availability', 'available_from', 'availability_declared_on'),
+        'working_time': ('working_time',),
         'schedule': (
             'schedule_preference',
             'schedule_strict',
@@ -165,6 +166,7 @@ def questions(review):
             'salary_currency',
             'salary_period',
             'salary_basis',
+            'salary_weekly_hours',
         ),
     }
     clar = offer.get('clarifications') or {}
@@ -207,11 +209,18 @@ def questions(review):
                 'mandatory': requirements.get('schedule_mandatory', False),
                 'text': clar.get('hours', ''),
             }
+        elif key == 'working_time':
+            expected = {
+                'arrangement': requirements.get('working_time', ''),
+                'weekly_hours': requirements.get('weekly_hours', ''),
+                'text': clar.get('hours', ''),
+            }
         elif key == 'contract':
             expected = offer.get('contractType', '')
         elif key == 'salary':
             expected = {
                 'structured': requirements.get('salary', {}),
+                'weekly_hours': requirements.get('weekly_hours', ''),
                 'text': clar.get('salary', ''),
             }
         elif key == 'permit' and ref == 'other':
@@ -266,7 +275,7 @@ def questions(review):
                     [ref] if ref in candidate.get('learning_activities', []) else []
                 ),
             }
-        # Relative availability has no field-specific reference date: reconfirm on a new day.
+        # Immediate availability still needs a current offer-specific confirmation.
         if key == 'availability':
             presented['as_of'] = timezone.localdate().isoformat()
         presented = json.loads(json.dumps(presented, cls=DjangoJSONEncoder))
@@ -285,26 +294,6 @@ def questions(review):
                 ),
             }
         )
-    # Working hours are meaningful even though the experimental score ignores them.
-    presented = {
-        'version': VERSION,
-        'context': context,
-        'key': 'working_time',
-        'reference': '',
-        'expected': clar.get('hours', ''),
-        'declared': {'working_time': candidate.get('working_time', [])},
-        'askable': bool(clar.get('hours')),
-    }
-    rows.append(
-        dict(
-            key='working_time:',
-            kind='working_time',
-            reference='',
-            presented=presented,
-            fingerprint=digest(presented),
-            askable=presented['askable'],
-        )
-    )
     presented = {
         'version': VERSION,
         'context': context,

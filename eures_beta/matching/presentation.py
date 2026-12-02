@@ -57,8 +57,21 @@ KEYS = {
     'work_condition': _('Working condition'),
     'contract': _('Contract'),
     'salary': _('Salary'),
+    'working_time': _('Full-time or part-time'),
 }
 REASONS = {
+    'availability_window': _(
+        'Availability within the declared calendar window. An earlier start still needs confirmation; this is not a fixed earliest date.'
+    ),
+    'working_time': _(
+        'The offered full-time or part-time arrangement is among the candidate’s explicit choices.'
+    ),
+    'working_time_unconfirmed': _(
+        'Confirm interest in this full-time or part-time arrangement. An unchecked choice is not a refusal.'
+    ),
+    'salary_normalized': _(
+        'Compared as hourly equivalents using each declared weekly duration, 52 weeks per year and 12 months per year. No currency or gross/net conversion.'
+    ),
     'occupation_interest': _(
         'The occupation is among the candidate’s explicit choices. This does not establish skills.'
     ),
@@ -152,6 +165,27 @@ def present(result, language):
         elif row['key'] == 'mobility':
             reference = countries.get(reference, '')
         expected, declared = row.get('expected', ''), row.get('declared', '')
+        if row['key'] == 'working_time':
+            choices = dict(ConditionsForm.base_fields['working_time'].choices)
+            expected = choices.get(expected, '')
+            declared = ', '.join(
+                str(choices.get(key, key)) for key in declared.split(',') if key
+            )
+        if row['key'] == 'salary':
+
+            def pay_label(value):
+                if not isinstance(value, dict):
+                    return value
+                periods = dict(ConditionsForm.base_fields['salary_period'].choices)
+                bases = dict(ConditionsForm.base_fields['salary_basis'].choices)
+                label = f"{value['amount']} · {periods.get(value['period'], '')} · {bases.get(value['basis'], '')}"
+                if value.get('weekly_hours') and value['period'] != 'hour':
+                    label += ' · ' + _('%(hours)s hours per week') % {
+                        'hours': value['weekly_hours']
+                    }
+                return label
+
+            expected, declared = pay_label(expected), pay_label(declared)
         if row['key'] == 'availability' and expected == declared == 'asap':
             from django.utils.translation import pgettext
 
