@@ -3,7 +3,7 @@
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-VERSION = 'priority-skills-v3'
+VERSION = 'declared-offer-v4'
 # Experimental point budget only: neither calibrated nor used for rejection/ranking.
 WEIGHTS = {
     'occupation': 10,
@@ -203,6 +203,18 @@ def evaluate(candidate, offer, requirements=None, facts=None, *, today):
             blocking=conflict and requirements.get('start_mandatory') is True,
             expected=str(deadline),
             declared=str(start),
+        )
+    elif (
+        requirements.get('start_asap') is True
+        and candidate.get('availability') == 'now'
+    ):
+        add(
+            'availability',
+            'conditions',
+            'match',
+            'declared',
+            expected='asap',
+            declared='asap',
         )
     else:
         add('availability', 'conditions', reason='date_unconfirmed')

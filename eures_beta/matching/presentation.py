@@ -152,6 +152,10 @@ def present(result, language):
         elif row['key'] == 'mobility':
             reference = countries.get(reference, '')
         expected, declared = row.get('expected', ''), row.get('declared', '')
+        if row['key'] == 'availability' and expected == declared == 'asap':
+            from django.utils.translation import pgettext
+
+            expected = declared = pgettext('employer conditions', 'As soon as possible')
         if row['key'] == 'schedule':
             expected, declared = slots(expected), slots(declared)
         rows.append(

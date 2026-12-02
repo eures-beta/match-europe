@@ -225,7 +225,7 @@ son installation ; une nouvelle modification confirmée les fera recalculer.
 
 ## Suite de la PR #250 : priorités et intérêt métier
 
-Version du calcul : `priority-skills-v3`. Le choix d’un métier exprime un intérêt,
+Version du calcul : `declared-offer-v4`. Le choix d’un métier exprime un intérêt,
 pas la possession de toutes ses compétences. Seules les références métier
 explicitement sélectionnées sont comparées ; intitulés libres et clés historiques
 des sélections de compétences ne prouvent pas cet intérêt. Les alias exacts
@@ -246,3 +246,20 @@ Les versions et poids entrent déjà dans l’empreinte : les anciens calculs
 sont périmés, sans suppression de l’historique ou des décisions. Pas de recalcul
 global ni d’envoi déclenché par cette évolution ; droits et trois blocages explicites
 restent identiques. Aucun changement de schéma ni migration.
+
+## Raccordement des choix employeur au calcul
+
+`employers.matching_requirements.for_matching` complète les exigences explicites
+avec les formats exacts des choix guidés déjà enregistrés (FR/EN/DE) : langues
+avec niveaux, salaire avec unité/devise/brut-net, date précise ou début immédiat.
+Un code pays explicite est conservé ; aucune localisation n'est déduite d'une ville.
+Les suppléments structurés ont priorité, y compris une absence d'exigence.
+Le texte libre, ambigu ou accompagné d'une source non interprétée reste inconnu.
+Aucune compétence, équivalence métier ou contrainte obligatoire n'est inventée.
+Un début immédiat des deux côtés est compatible ; une disponibilité ultérieure
+reste à préciser, sans rejet. Les salaires mensuels/annuels restent non comparés
+tant qu'une base horaire commune n'est pas établie.
+
+La projection est utilisée par le calcul et la revue candidat sans réécrire les
+offres, profils, décisions ou anciennes évaluations. La version invalide les
+anciens calculs ; leur actualisation reste explicite. Aucun recalcul global.
