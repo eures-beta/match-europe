@@ -9425,3 +9425,24 @@ msgstr "Préciser les compétences prioritaires"
 
 msgid "Review the occupation and its priority skills"
 msgstr "Revoir le métier et ses compétences prioritaires"
+
+msgid "Choose an occupation from the list, then select at least one skill and one way of working for each occupation (up to 5 skills and 3 ways of working)."
+msgstr "Choisissez un métier dans la liste, puis sélectionnez au moins une compétence et un savoir-être par métier (jusqu’à 5 compétences et 3 savoir-être)."
+
+msgid "For each occupation, select 1 to 5 priority skills and 1 to 3 ways of working. Both selections are required."
+msgstr "Pour chaque métier, sélectionnez de 1 à 5 compétences prioritaires et de 1 à 3 savoir-être. Les deux sélections sont obligatoires."
+
+msgid "Select at least one skill and one way of working for every occupation before continuing."
+msgstr "Sélectionnez au moins une compétence et un savoir-être pour chaque métier avant de continuer."
+
+msgid "Skills and ways of working are selected for every occupation. You can still adjust them."
+msgstr "Les compétences et savoir-être sont sélectionnés pour chaque métier. Vous pouvez encore les ajuster."
+
+msgid "Enable JavaScript to select the required skills and ways of working. No choice is made automatically."
+msgstr "Activez JavaScript pour sélectionner les compétences et savoir-être obligatoires. Aucun choix n’est fait automatiquement."
+
+msgid "This offer needs at least one selected skill and one way of working for every occupation before changes can be saved."
+msgstr "Cette offre doit comporter au moins une compétence et un savoir-être sélectionnés par métier avant de pouvoir enregistrer les modifications."
+
+msgid "Select skills and ways of working"
+msgstr "Sélectionner les compétences et savoir-être"

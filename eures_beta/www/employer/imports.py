@@ -309,8 +309,12 @@ def import_response(request, id=None, *, adviser_setup=None):
                     return failure('phone_confirmation_required')
                 try:
                     confirm(obj, person, form.cleaned_data['confirmed_on'])
-                except ValidationError:
-                    return failure('required')
+                except ValidationError as exc:
+                    return failure(
+                        'priority_selection_required'
+                        if exc.code == 'priority_selection_required'
+                        else 'required'
+                    )
                 try:
                     obj = create(
                         obj,
@@ -422,7 +426,11 @@ def initial_send(obj, created=False):
         return JsonResponse({'error': exc.code, **serialize(obj)}, status=502)
 
 
-from eures_beta.employers.offer_validation import CONTRACTS, clean_data
+from eures_beta.employers.offer_validation import (
+    CONTRACTS,
+    clean_data,
+    require_priority_selection,
+)
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -582,6 +590,7 @@ def update_locked(request, obj, payload):
                 or occupation['personal']
             ):
                 raise ImportFailure('occupation_required')
+            require_priority_selection(clean)
             clean_contact({**obj.contact, 'email': obj.employer.email})
             if not obj.initial_sent_at:
                 raise ImportFailure('initial_required')

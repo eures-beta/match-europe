@@ -185,6 +185,7 @@
       return;
     }
     if (active === 0 && window.meOccupation && !window.meOccupation.validate()) return;
+    if (active === 0 && window.meOccupationSkills && !window.meOccupationSkills.validate()) return;
     show(active + 1);
   };
   form.addEventListener(
@@ -214,7 +215,7 @@
       show(0, false);
     }
   });
-  window.meReviewSteps = { arrange };
+  window.meReviewSteps = { arrange, show };
   arrange();
   show(0, false);
 })();

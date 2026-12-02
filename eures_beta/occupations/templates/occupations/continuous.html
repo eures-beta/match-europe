@@ -1,6 +1,7 @@
 {% load i18n %}
 <section data-occupation-skills
-         {% if skills_role == "employer" %}id="offer-priority-skills"{% endif %}
+         {% if skills_role == "employer" %}id="offer-priority-skills" tabindex="-1"{% endif %}
+         data-required="{% translate 'Choose an occupation from the list, then select at least one skill and one way of working for each occupation (up to 5 skills and 3 ways of working).' %}"
          data-role="{{ skills_role }}"
          data-unavailable="{% translate 'Automatic preparation is temporarily unavailable. You can choose from these reference skills.' %}"
          data-occupations="{{ skills_occupations }}"
@@ -14,13 +15,13 @@
          data-simulation="{% translate 'Simulation: no Albert call was made. This shortlist only tests the journey, not the quality of AI suggestions.' %}">
   <h2>{% translate "Skills by occupation" %}</h2>
   {% if skills_role == "employer" %}
-    <p>{% translate "Which skills really matter for this position? Select up to 5 priorities per occupation from the suggested list." %}</p>
+    <p>{% translate "For each occupation, select 1 to 5 priority skills and 1 to 3 ways of working. Both selections are required." %}</p>
     <p>{% translate "These priorities are compared with the candidate's declared skills. Nothing is selected automatically, and the offer description does not replace your selection." %}</p>
     <p data-priority-skill-status
        role="status"
        data-empty="{% translate 'Choose an occupation to select its priority skills.' %}"
-       data-missing="{% translate 'At least one occupation has no selected priority skill. Add priorities, or continue with this information to clarify.' %}"
-       data-ready="{% translate 'Priority skills are selected for each occupation. You can still adjust them.' %}">{% translate "Choose an occupation to select its priority skills." %}</p>
+       data-missing="{% translate 'Select at least one skill and one way of working for every occupation before continuing.' %}"
+       data-ready="{% translate 'Skills and ways of working are selected for every occupation. You can still adjust them.' %}">{% translate "Choose an occupation to select its priority skills." %}</p>
     <p>{% translate "This choice highlights your priorities when comparing profiles with the needs of the position. You can adjust these choices before confirming your offer. An unchecked skill is not considered a requirement for the position." %}</p>
   {% else %}
     <p>{% translate "Choose the 5 most important skills for your project and up to 3 ways of working that describe you." %}</p>
@@ -31,6 +32,10 @@
   {% endif %}
   <div data-occupation-skill-jobs></div>
   <noscript>
-    <p>{% translate "Skill suggestions for selected occupations need JavaScript. You can continue without them; no skill will be inferred." %}</p>
+    {% if skills_role == "employer" %}
+      <p>{% translate "Enable JavaScript to select the required skills and ways of working. No choice is made automatically." %}</p>
+    {% else %}
+      <p>{% translate "Skill suggestions for selected occupations need JavaScript. You can continue without them; no skill will be inferred." %}</p>
+    {% endif %}
   </noscript>
 </section>

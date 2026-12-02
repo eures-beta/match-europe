@@ -391,6 +391,9 @@
   t.errors.occupation_required = JSON.parse(
     document.getElementById('occupation-strings')?.textContent || '{}',
   ).required;
+  t.errors.priority_selection_required = document.querySelector(
+    '[data-occupation-skills]',
+  )?.dataset.required;
   async function liveAction(action) {
     if (busy || !current) return;
     if (!current.id) {

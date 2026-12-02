@@ -9425,3 +9425,24 @@ msgstr "Vorrangige Kompetenzen angeben"
 
 msgid "Review the occupation and its priority skills"
 msgstr "Beruf und vorrangige Kompetenzen prüfen"
+
+msgid "Choose an occupation from the list, then select at least one skill and one way of working for each occupation (up to 5 skills and 3 ways of working)."
+msgstr "Wählen Sie einen Beruf aus der Liste und anschließend mindestens eine Kompetenz und eine Verhaltensweise pro Beruf (bis zu 5 Kompetenzen und 3 Verhaltensweisen)."
+
+msgid "For each occupation, select 1 to 5 priority skills and 1 to 3 ways of working. Both selections are required."
+msgstr "Wählen Sie für jeden Beruf 1 bis 5 vorrangige Kompetenzen und 1 bis 3 Verhaltensweisen. Beide Auswahlen sind erforderlich."
+
+msgid "Select at least one skill and one way of working for every occupation before continuing."
+msgstr "Wählen Sie vor dem Fortfahren mindestens eine Kompetenz und eine Verhaltensweise für jeden Beruf."
+
+msgid "Skills and ways of working are selected for every occupation. You can still adjust them."
+msgstr "Für jeden Beruf sind Kompetenzen und Verhaltensweisen ausgewählt. Sie können die Auswahl noch anpassen."
+
+msgid "Enable JavaScript to select the required skills and ways of working. No choice is made automatically."
+msgstr "Aktivieren Sie JavaScript, um die erforderlichen Kompetenzen und Verhaltensweisen auszuwählen. Es wird nichts automatisch ausgewählt."
+
+msgid "This offer needs at least one selected skill and one way of working for every occupation before changes can be saved."
+msgstr "Für dieses Angebot müssen vor dem Speichern der Änderungen mindestens eine Kompetenz und eine Verhaltensweise pro Beruf ausgewählt sein."
+
+msgid "Select skills and ways of working"
+msgstr "Kompetenzen und Verhaltensweisen auswählen"

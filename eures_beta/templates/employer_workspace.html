@@ -25,10 +25,10 @@
     {% endif %}
     <div class="offer-actions">
       {% if priority_skills_missing %}
-        <p>{% trans "The offer has no selected priority skills. Its description alone is not compared as skills." %}</p>
+        <p>{% trans "This offer needs at least one selected skill and one way of working for every occupation before changes can be saved." %}</p>
         {% if not offer.search_write_blocked %}
           <a class="primary-action"
-             href="{% url 'employer_offer_edit' offer.pk %}#offer-priority-skills">{% trans "Specify priority skills" %}</a>
+             href="{% url 'employer_offer_edit' offer.pk %}#offer-priority-skills">{% trans "Select skills and ways of working" %}</a>
         {% endif %}
       {% endif %}
       {% if not offer.search_write_blocked %}

@@ -38,11 +38,24 @@
       const occupations = selected();
       const message = !occupations.length
         ? 'empty'
-        : occupations.some((uri) => !(state[uri]?.skills || []).length)
+        : occupations.some((uri) => !state[uri]?.skills?.length || !state[uri]?.behaviours?.length)
           ? 'missing'
           : 'ready';
       priorityStatus.textContent = priorityStatus.dataset[message];
     }
+  }
+  function validate() {
+    const occupations = selected();
+    const valid =
+      occupations.length > 0 &&
+      occupations.every((uri) => state[uri]?.skills?.length && state[uri]?.behaviours?.length);
+    if (!valid) {
+      window.meReviewSteps?.show(0);
+      priorityStatus.textContent = root.dataset.required;
+      priorityStatus.setAttribute('role', 'alert');
+      root.focus();
+    }
+    return valid;
   }
   function element(tag, text, parent) {
     const node = document.createElement(tag);
@@ -157,6 +170,7 @@
   if (role === 'employer') {
     window.meOccupationSkills = {
       update,
+      validate,
       collect() {
         return JSON.parse(field.value || '{}');
       },
@@ -183,6 +197,16 @@
       },
       summaryLabel: root.dataset.heading,
     };
+    form.addEventListener(
+      'submit',
+      (event) => {
+        if (!validate()) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      },
+      true,
+    );
     update();
   } else {
     form.addEventListener('change', (event) => {

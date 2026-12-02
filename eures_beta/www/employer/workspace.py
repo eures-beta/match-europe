@@ -11,7 +11,11 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from django.views.decorators.cache import never_cache
-from eures_beta.employers.offer_validation import clean_data
+from eures_beta.employers.offer_validation import (
+    clean_data,
+    require_priority_selection,
+    has_priority_selection,
+)
 from eures_beta.employers.employer_ownership import (
     identity,
     accessible_offers,
@@ -237,7 +241,14 @@ class OfferEditForm(forms.Form):
             data.pop('occupationSkills', None)
         try:
             cleaned = clean_data(data)
-        except ImportFailure:
+            require_priority_selection(cleaned)
+        except ImportFailure as exc:
+            if exc.code == 'priority_selection_required':
+                raise forms.ValidationError(
+                    _(
+                        'Choose an occupation from the list, then select at least one skill and one way of working for each occupation (up to 5 skills and 3 ways of working).'
+                    )
+                ) from None
             raise forms.ValidationError(
                 _('Choose either specific conditions or None / To discuss, not both.')
             ) from None
@@ -268,10 +279,7 @@ def detail(request, id):
             value = choices.get(value, value)
         if value:
             rows.append((field.label, value))
-    from eures_beta.skills.continuous import (
-        summary as skills_summary,
-        has_priority_skills,
-    )
+    from eures_beta.skills.continuous import summary as skills_summary
 
     skill_text = skills_summary(
         offer.data.get('occupationSkills'), translation.get_language()
@@ -285,9 +293,7 @@ def detail(request, id):
         offer=offer,
         saved=request.GET.get('saved') == '1',
         fields=rows,
-        priority_skills_missing=not has_priority_skills(
-            offer.data.get('occupationSkills')
-        ),
+        priority_skills_missing=not has_priority_selection(offer.data),
         contact=EmployerContactForm(initial=offer.contact),
         workspace=True,
     )

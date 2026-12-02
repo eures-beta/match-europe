@@ -13,6 +13,9 @@ function harness(fetch, initial = '{}', role = 'candidate') {
       this.value = '';
       this.dataset = {};
     }
+    focus() {
+      this.focused = true;
+    }
     append(node) {
       this.children.push(node);
       node.parent = this;
@@ -51,6 +54,7 @@ function harness(fetch, initial = '{}', role = 'candidate') {
     retry: 'Retry',
     simulation: 'Simulation',
     heading: 'Skills',
+    required: 'Choose a skill and a behaviour',
   };
   root.closest = () => form;
   root.querySelector = (selector) =>
@@ -117,8 +121,14 @@ const response = {
 };
 
 test('employer guidance follows explicit priorities and never selects them automatically', async () => {
-  const h = harness(async () => response, '{}', 'employer');
+  const employerResponse = {
+    ok: true,
+    json: async () => ({ ...(await response.json()), behaviours: [['behaviour-1', 'Teamwork']] }),
+  };
+  const h = harness(async () => employerResponse, '{}', 'employer');
   assert.equal(h.priorityStatus.textContent, 'Choose an occupation');
+  assert.equal(h.context.window.meOccupationSkills.validate(), false);
+  assert.equal(h.root.focused, true);
   h.selected.push('occupation');
   h.change();
   await settle();
@@ -129,6 +139,14 @@ test('employer guidance follows explicit priorities and never selects them autom
   h.all()
     .find((node) => node.tag === 'fieldset')
     .listeners.change();
+  assert.equal(h.priorityStatus.textContent, 'Add priority skills');
+  assert.equal(h.context.window.meOccupationSkills.validate(), false);
+  const behaviour = inputs.find((input) => input.value === 'behaviour-1');
+  behaviour.checked = true;
+  h.all()
+    .filter((node) => node.tag === 'fieldset')[1]
+    .listeners.change();
+  assert.equal(h.context.window.meOccupationSkills.validate(), true);
   assert.equal(h.priorityStatus.textContent, 'Priorities selected');
   h.selected.push('second-occupation');
   h.change();
