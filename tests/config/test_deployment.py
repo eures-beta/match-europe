@@ -16,12 +16,12 @@ class CollectedStaticTests(TestCase):
                 home = client.get("/")
                 self.assertEqual(home.status_code, 200)
                 css_path = re.search(
-                    r'href="([^"]+employer/site.css)"', home.content.decode()
+                    r'href="([^"]+design-system/components.css)"', home.content.decode()
                 )[1]
                 for path in (
                     css_path,
                     "/static/admin/css/base.css",
-                    "/static/employer/site.css",
+                    "/static/design-system/tokens.css",
                 ):
                     response = client.get(path)
                     self.assertEqual(response.status_code, 200, path)

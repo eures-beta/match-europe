@@ -152,6 +152,17 @@ class AdviserPlanningTests(TestCase):
             self.assertEqual(self.client.post(self.url, data).status_code, 400)
         self.assertFalse(StaffDailyAvailability.objects.exists())
 
+    def test_header_links_to_the_schedule_for_staff_only(self):
+        link = f'href="{reverse("staff_planning")}?lang=fr"'
+        account = reverse('account') + '?lang=fr'
+        self.client.force_login(self.adviser)
+        # staff links live in the "Account" menu; only "Dashboard" stays a button
+        page = self.client.get(account)
+        self.assertContains(page, link, count=1)
+        self.assertContains(page, 'ds-account-menu-staff')
+        self.client.force_login(self.non_staff)
+        self.assertNotContains(self.client.get(account), link)
+
     def test_schedule_is_translated(self):
         self.client.force_login(self.adviser)
         for language, title in (

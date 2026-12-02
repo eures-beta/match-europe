@@ -2,11 +2,11 @@
   width: 100%;
   box-sizing: border-box;
   padding: 12px;
-  border: 1px solid var(--muted);
+  border: 1px solid var(--me-color-text-muted);
   border-radius: 8px;
   font: inherit;
   background: #fff;
-  color: var(--text);
+  color: var(--me-color-text);
 }
 .occupation-picker > details {
   margin: 20px 0;
@@ -24,8 +24,8 @@
   margin: 24px 0 12px;
 }
 .occupation-picker .review-question:has(input:checked) {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--me-color-link);
+  background: var(--me-color-surface-brand);
 }
 
 .occupation-picker .occupation-change {
@@ -35,10 +35,10 @@
   min-height: 48px;
   margin: 16px 0 24px;
   padding: 14px 18px;
-  border: 2px solid var(--accent);
+  border: 2px solid var(--me-color-link);
   border-radius: 10px;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
+  background: var(--me-color-surface-brand);
+  color: var(--me-color-link-hover);
   font: inherit;
   font-weight: 700;
   text-align: left;
@@ -48,7 +48,7 @@
   background: #e4edff;
 }
 .occupation-picker .occupation-change:focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--me-color-link);
   outline-offset: 4px;
 }
 
@@ -63,7 +63,7 @@
   margin: 14px 0 24px;
   font-size: 14px;
   line-height: 1.5;
-  color: var(--muted);
+  color: var(--me-color-text-muted);
 }
 
 .occupation-picker .occupation-feedback {

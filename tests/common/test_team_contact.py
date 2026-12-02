@@ -14,7 +14,7 @@ class TeamContactTests(SimpleTestCase):
         values = {**context(request), 'step': 2}
         for template in (
             'candidates/feedback.html',
-            'employer/development_notice.html',
+            'eures/employer_notice.html',
             'data_protection.html',
             'invitations/includes/employer_invitation_help.html',
         ):

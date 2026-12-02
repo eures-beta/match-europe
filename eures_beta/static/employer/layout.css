@@ -6,7 +6,7 @@
   padding: 20px;
   margin-bottom: 24px;
   background: #fff;
-  border: 1px solid var(--line);
+  border: 1px solid var(--me-color-border);
   border-radius: 16px;
 }
 
@@ -55,9 +55,9 @@
 
 .employer-page-footer {
   margin-top: 32px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--me-color-border);
   padding: 24px 0 32px;
-  color: var(--muted);
+  color: var(--me-color-text-muted);
   font-size: 14px;
 }
 
@@ -76,7 +76,7 @@
 .employer-page-legal {
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--me-color-border);
 }
 
 .employer-page-footer p {
@@ -97,11 +97,11 @@
 }
 
 .employer-page-footer a:hover {
-  color: var(--text);
+  color: var(--me-color-text);
 }
 
 .employer-page-footer a:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--me-color-link);
   outline-offset: 4px;
 }
 

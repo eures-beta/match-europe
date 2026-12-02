@@ -1,26 +1,25 @@
-{% extends "public_base.html" %}
+{% extends "eures_base.html" %}
 {% load static i18n %}
-{% block page_title %}
+{% block title %}
   {% translate "Agent schedule" %} — Match Europe
 {% endblock %}
-{% block extra_head %}
-  {{ block.super }}
+{% block head %}
   <link rel="stylesheet" href="{% static 'planning/week.css' %}">
 {% endblock %}
-{% block public_content %}
+{% block content %}
   <section class="staff-planning" aria-labelledby="planning-title">
     <h1 id="planning-title">{% translate "Agent schedule" %}</h1>
     <p>{% translate "Select a day on your row to change your availability." %}</p>
     <nav class="planning-navigation"
          aria-label="{% translate 'Schedule week' %}">
       {% if previous_week %}
-        <a class="ghost-action"
+        <a class="btn btn-outline-primary btn-sm"
            href="?lang={{ dashboard_language }}&amp;week={{ previous_week|date:'Y-m-d' }}">{% translate "Previous week" %}</a>
       {% endif %}
-      <a class="ghost-action"
+      <a class="btn btn-outline-primary btn-sm"
          href="{% url 'staff_planning' %}?lang={{ dashboard_language }}">{% translate "Current week" %}</a>
       {% if next_week %}
-        <a class="ghost-action"
+        <a class="btn btn-outline-primary btn-sm"
            href="?lang={{ dashboard_language }}&amp;week={{ next_week|date:'Y-m-d' }}">{% translate "Next week" %}</a>
       {% endif %}
     </nav>
@@ -28,7 +27,7 @@
          role="region"
          aria-labelledby="planning-week"
          tabindex="0">
-      <table class="planning-table">
+      <table class="table planning-table">
         <caption id="planning-week">
           {% blocktranslate with first=start|date:"SHORT_DATE_FORMAT" last=end|date:"SHORT_DATE_FORMAT" %}Week from {{ first }} to {{ last }}{% endblocktranslate %}
         </caption>
