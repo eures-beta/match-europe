@@ -232,6 +232,8 @@ def matching_context(request, match, evaluation):
     result = present(evaluation.result, language)
     if stale:
         rating = ('amber', _('Score to update'))
+    elif result['unknowns'] and not result['blocked']:
+        rating = ('amber', _('Information to clarify'))
     elif result['blocked'] or result['established'] + result['unresolved'] < 50:
         rating = ('red', _('Not recommended'))
     elif result['established'] >= 70 and not result['incompatibilities']:
@@ -243,6 +245,7 @@ def matching_context(request, match, evaluation):
         evaluation=evaluation,
         rating=rating,
         dimensions=result['dimensions'],
+        evidence=result['evidence'],
         comparisons=list(comparison_rows(result['rows'])),
         criteria=[
             (_('Incompatibilities'), group_criteria(result['incompatibilities']), ''),

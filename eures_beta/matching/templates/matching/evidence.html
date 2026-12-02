@@ -1,0 +1,22 @@
+{% load i18n %}
+<section class="matching-evidence"
+         aria-label="{% translate 'Evidence available for this matching' %}">
+  <p>
+    <strong>{% translate "Criteria evaluated" %}: {{ evidence.assessed }} / {{ evidence.applicable }}</strong>
+  </p>
+  <dl>
+    <div><dt>{% translate "Compatible criteria" %}</dt><dd>{{ evidence.match }}</dd></div>
+    <div><dt>{% translate "Explicit incompatibilities" %}</dt><dd>{{ evidence.mismatch }}</dd></div>
+    <div><dt>{% translate "Information to clarify" %}</dt><dd>{{ evidence.unknown }}</dd></div>
+    <div><dt>{% translate "Not applicable" %}</dt><dd>{{ evidence.not_applicable }}</dd></div>
+  </dl>
+  {% if evidence.unknown %}
+    <p>{% translate "Partial score: missing information earns no points, but is not an incompatibility." %}</p>
+  {% endif %}
+  {% if evidence.not_applicable %}
+    <p>{% translate "Non-applicable criteria earn no points. The score is not rescaled and is not a probability of success." %}</p>
+  {% endif %}
+  {% if evidence.offer_skills_missing %}
+    <p>{% translate "The offer has no selected priority skills. Its description alone is not compared as skills." %}</p>
+  {% endif %}
+</section>

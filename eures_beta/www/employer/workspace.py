@@ -268,7 +268,10 @@ def detail(request, id):
             value = choices.get(value, value)
         if value:
             rows.append((field.label, value))
-    from eures_beta.skills.continuous import summary as skills_summary
+    from eures_beta.skills.continuous import (
+        summary as skills_summary,
+        has_priority_skills,
+    )
 
     skill_text = skills_summary(
         offer.data.get('occupationSkills'), translation.get_language()
@@ -282,6 +285,9 @@ def detail(request, id):
         offer=offer,
         saved=request.GET.get('saved') == '1',
         fields=rows,
+        priority_skills_missing=not has_priority_skills(
+            offer.data.get('occupationSkills')
+        ),
         contact=EmployerContactForm(initial=offer.contact),
         workspace=True,
     )
