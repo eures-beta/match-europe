@@ -281,7 +281,7 @@ def run(search_only=False):
             page = candidate.request('/candidate/prepare/?lang=fr')
             steps = [
                 {'desired_occupations': 'Fictional job', 'desired_countries': ['FR']},
-                {'mobility': 'discuss'},
+                {'mobility': 'discuss', 'language_discuss': 'on'},
                 {
                     'availability': 'discuss',
                     'contract_types': ['discuss'],
@@ -306,6 +306,13 @@ def run(search_only=False):
                         'action': 'finish' if step == 4 else 'continue',
                     },
                 )
+                next_field = {1: 'mobility', 2: 'availability', 3: 'display_name'}.get(
+                    step
+                )
+                if next_field:
+                    assert (
+                        f'name="{next_field}"' in page
+                    ), f'Candidate questionnaire did not advance after step {step}'
             candidate.confirm_mail(
                 'candidate@example.invalid', '/candidate/registration/confirm/'
             )
