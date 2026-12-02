@@ -62,3 +62,14 @@ passent. Contrôles Django/migrations, budgets documentaires, Black, HTML, CSS, 
 gettext réussis ; audit des 4 962 fiches source inchangé. Aucun appel Albert réel,
 fusion ni déploiement. La recette visuelle initiale n’est pas présentée comme
 un nouveau contrôle sur téléphone après adaptation.
+
+## Sélection employeur obligatoire
+
+Avant confirmation d’une offre ou enregistrement de ses modifications, chaque
+métier retenu doit comporter 1 à 5 compétences et 1 à 3 savoir-être sélectionnés
+explicitement. Un métier doit venir de la liste de référence ; aucun choix
+n’est automatique. Les validations serveur partagées couvrent l’import final,
+l’éditeur et la confirmation du conseiller pour le compte de l’employeur.
+L’import peut conserver un brouillon de préparation incomplet, sans validation.
+Les offres historiques restent lisibles ; aucune donnée existante n’est remplie
+ou effacée. Les savoir-être restent hors score, sans exclusion automatique.

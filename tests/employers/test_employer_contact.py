@@ -131,6 +131,7 @@ class EmployerContactTests(TestCase):
     def test_contact_not_sent_to_aglae_initial_or_final(self, api):
         from eures_beta.employers.offer_ingestion import empty_data
         from eures_beta.www.employer.imports import initial_send
+        from .priority_fixture import priorities
 
         data = empty_data()
         data.update(
@@ -141,6 +142,7 @@ class EmployerContactTests(TestCase):
             contractType='PERMANENT_CONTRACT',
             geo={'query': 'Testville', 'latitude': 48, 'longitude': 2},
         )
+        data.update(priorities(data['title']))
         self.obj.data = data
         self.obj.save()
         api.return_value = {'id': str(self.obj.pk), 'active': False}

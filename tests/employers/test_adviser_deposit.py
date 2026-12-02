@@ -11,6 +11,7 @@ from eures_beta.invitations.models import Invitation
 from eures_beta.invitations.services import create_invitation, invitation_token
 from eures_beta.matching import access
 from eures_beta.users.models import User
+from .priority_fixture import priorities
 
 
 class AdviserDepositTests(TestCase):
@@ -30,6 +31,7 @@ class AdviserDepositTests(TestCase):
             description='Prepare meals',
             contractType='PERMANENT_CONTRACT',
         )
+        self.data.update(priorities(self.data['title']))
         self.contact = dict(
             name='Employer Contact',
             email='contact@sample.example',
@@ -104,6 +106,7 @@ class AdviserDepositTests(TestCase):
             ).status_code,
             403,
         )
+
         self.assertEqual(
             csrf.post(reverse('adviser_offer_deposits'), {}).status_code, 403
         )
@@ -111,6 +114,17 @@ class AdviserDepositTests(TestCase):
         session['adviser_offer_setup']['at'] = 0
         session.save()
         self.assertEqual(self.deposit().status_code, 409)
+
+    def test_deposit_cannot_confirm_without_skills_and_behaviours(self):
+        self.setup_deposit()
+        for kind in ('skills', 'behaviours'):
+            data = json.loads(json.dumps(self.data))
+            next(iter(data['occupationSkills'].values()))[kind] = []
+            response = self.deposit(data=json.dumps(data))
+            self.assertEqual(response.status_code, 400)
+            self.assertEqual(response.json()['error'], 'priority_selection_required')
+            self.assertFalse(JobOffer.objects.exists())
+            self.assertEqual(User.objects.count(), 3)
 
     @override_settings(ALBERT_SIMULATED=True)
     def test_shared_source_reader_and_three_language_import(self):
@@ -212,21 +226,23 @@ class AdviserDepositTests(TestCase):
         }
         values.update(
             revision=offer.revision,
-            title='Updated cook',
+            title='Cook',
+            companyName='Updated company',
             phone_confirmed='true',
             confirmed_on=timezone.localdate().isoformat(),
         )
+        values['occupationSkills'] = json.dumps(values['occupationSkills'])
         values.update({'contact-' + key: val for key, val in self.contact.items()})
         self.assertEqual(self.client.post(url, values).status_code, 302)
         offer.refresh_from_db()
-        self.assertEqual(offer.data['title'], 'Updated cook')
+        self.assertEqual(offer.data['companyName'], 'Updated company')
         self.assertEqual(offer.revision, 2)
         self.assertEqual(offer.phone_confirmed_revision, 2)
         self.assertIn(offer, access.matchable_offers())
         response = self.client.post(url, {**values, 'title': 'Stale overwrite'})
         self.assertTrue(response.context['form'].errors)
         offer.refresh_from_db()
-        self.assertEqual(offer.data['title'], 'Updated cook')
+        self.assertEqual(offer.data['companyName'], 'Updated company')
 
     def test_deposit_has_the_same_business_rights_in_all_environments(self):
         for environment in ('local', 'preview', 'production'):

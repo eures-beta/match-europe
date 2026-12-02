@@ -28,6 +28,18 @@ def confirm(offer, adviser, date):
                 'Complete job title, company, location, description and contract type before confirming.'
             )
         )
+    from .offer_validation import require_priority_selection
+    from .offer_ingestion import ImportFailure
+
+    try:
+        require_priority_selection(offer.data)
+    except ImportFailure:
+        raise ValidationError(
+            _(
+                'Choose an occupation from the list, then select at least one skill and one way of working for each occupation (up to 5 skills and 3 ways of working).'
+            ),
+            code='priority_selection_required',
+        ) from None
     offer.phone_confirmed_on = date
     offer.phone_recorded_at = timezone.now()
     offer.phone_confirmed_revision = offer.revision

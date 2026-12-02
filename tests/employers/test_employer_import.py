@@ -4,6 +4,7 @@ from django.test import TestCase, SimpleTestCase, Client
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 from eures_beta.employers.models import JobOffer
+from .priority_fixture import priorities
 from eures_beta.employers.offer_ingestion import (
     parse_page,
     public_target,
@@ -277,6 +278,7 @@ class ImportFlowTests(TestCase):
             self.assertEqual(result.status_code, 400)
         data['occupation']['uris'] = []
         data['occupation']['rome_codes'] = []
+        data['occupationSkills'] = {}
         result = self.client.post(
             url,
             json.dumps(
@@ -314,6 +316,8 @@ class ImportFlowTests(TestCase):
             city='Testville',
             contractType='PERMANENT_CONTRACT',
         )
+        if 'occupation' not in data:
+            data.update(priorities(data['title']))
         return data
 
     def update(self, result, action='save', **kwargs):
@@ -341,6 +345,27 @@ class ImportFlowTests(TestCase):
         self.assertEqual(
             Client().get('/api/job-offers/' + obj['id'] + '/').status_code, 403
         )
+
+    @patch('eures_beta.www.employer.imports.aglae')
+    @patch('eures_beta.www.employer.imports.geocode')
+    def test_validation_requires_both_selections_without_mutating_the_draft(
+        self, geo, api
+    ):
+        obj = self.create().json()
+        original = JobOffer.objects.get(pk=obj['id']).data
+        for kind in ('skills', 'behaviours'):
+            data = self.payload(obj)
+            data.update(priorities(data['title']))
+            next(iter(data['occupationSkills'].values()))[kind] = []
+            response = self.update(obj, 'validate', data=data, confirmed=True)
+            self.assertEqual(response.status_code, 400)
+            self.assertEqual(response.json()['error'], 'priority_selection_required')
+            saved = JobOffer.objects.get(pk=obj['id'])
+            self.assertEqual(saved.data, original)
+            self.assertEqual(saved.revision, obj['revision'])
+            self.assertIsNone(saved.validated_at)
+        geo.assert_not_called()
+        api.assert_not_called()
 
     @patch('eures_beta.www.employer.imports.aglae')
     @patch('eures_beta.www.employer.imports.geocode')

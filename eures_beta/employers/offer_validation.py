@@ -13,6 +13,24 @@ CONTRACTS = {
 }
 
 
+def has_priority_selection(data):
+    """Every selected occupation needs explicit skills and ways of working."""
+    from .occupation_selection import skill_references
+
+    references = skill_references(data.get('occupation') or {})
+    selections = data.get('occupationSkills') or {}
+    return bool(references) and not any(
+        not selections.get(reference, {}).get(kind)
+        for reference in references
+        for kind in ('skills', 'behaviours')
+    )
+
+
+def require_priority_selection(data):
+    if not has_priority_selection(data):
+        raise ImportFailure('priority_selection_required')
+
+
 def clean_data(raw):
     if not isinstance(raw, dict):
         raise ImportFailure('invalid_data')

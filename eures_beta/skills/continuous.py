@@ -80,10 +80,3 @@ def summary(value, language):
         if labels:
             lines.append(job['label'] + ' : ' + ', '.join(labels))
     return '\n'.join(lines)
-
-
-def has_priority_skills(value):
-    return isinstance(value, dict) and any(
-        isinstance(selection, dict) and bool(selection.get('skills'))
-        for selection in value.values()
-    )

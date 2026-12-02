@@ -11,6 +11,7 @@ from eures_beta.employers.models import (
     JobOffer,
 )
 from eures_beta.employers.offer_ingestion import empty_data
+from .priority_fixture import priorities
 
 
 class WorkspaceTests(TestCase):
@@ -39,6 +40,7 @@ class WorkspaceTests(TestCase):
             city='Metz',
             description='Fictional description',
         )
+        data.update(priorities(title))
         return JobOffer.objects.create(
             employer=owner or self.user,
             session_key='',
@@ -74,7 +76,7 @@ class WorkspaceTests(TestCase):
         response = self.client.get('/accounts/dashboard/?company=' + str(self.other.pk))
         self.assertNotContains(response, self.foreign.data['title'])
 
-    def test_offer_missing_priorities_has_an_explicit_action_without_blocking_save(
+    def test_offer_missing_priorities_has_an_explicit_action(
         self,
     ):
         self.offer.data['occupationSkills'] = {'job': {'behaviours': ['behaviour']}}
@@ -105,6 +107,28 @@ class WorkspaceTests(TestCase):
             404,
         )
 
+    def test_edit_requires_both_explicit_selections_and_preserves_offer_on_error(self):
+        original = deepcopy(self.offer.data)
+        reference = next(iter(original['occupationSkills']))
+        for missing in ('skills', 'behaviours', 'both', 'title_change'):
+            with self.subTest(missing=missing):
+                values = self.payload()
+                selections = deepcopy(original['occupationSkills'])
+                if missing == 'both':
+                    selections = {}
+                elif missing == 'title_change':
+                    values['title'] = 'Changed title'
+                else:
+                    selections[reference][missing] = []
+                values['occupationSkills'] = json.dumps(selections)
+                response = self.client.post(self.url('employer_offer_edit'), values)
+                self.assertContains(
+                    response, 'au moins une compétence et un savoir-être'
+                )
+                self.offer.refresh_from_db()
+                self.assertEqual(self.offer.data, original)
+                self.assertEqual(self.offer.revision, 1)
+
     def test_detail_edit_preserves_metadata_and_owner(self):
         self.offer.data.update(
             extraction='pdf_text',
@@ -115,14 +139,14 @@ class WorkspaceTests(TestCase):
         self.offer.save()
         self.assertContains(self.client.get(self.url()), 'Fictional description')
         values = self.payload()
-        values['title'] = 'Updated fictional role'
+        values['title'] = self.offer.data['title']
         values['companyName'] = 'Other establishment'
         values['company'] = self.other.pk
         values['search_started_at'] = 'ignored'
         response = self.client.post(self.url('employer_offer_edit'), values)
         self.assertEqual(response.status_code, 302)
         self.offer.refresh_from_db()
-        self.assertEqual(self.offer.data['title'], 'Updated fictional role')
+        self.assertEqual(self.offer.data['title'], 'Fictional technician')
         self.assertEqual(self.offer.data['custom'], 'preserved')
         self.assertEqual(self.offer.employer, self.user)
         self.assertNotIn('email', self.offer.contact)

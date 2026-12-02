@@ -216,7 +216,9 @@ un pourcentage de compatibilité. Les informations manquantes ne valent pas refu
 les critères sans objet n'apportent toujours aucun point et la note n'est pas
 renormalisée. Le compteur est calculé à l'affichage, y compris pour les résultats
 existants, sans réécriture ni recalcul. Une offre sans priorités de compétences
-est signalée et l'employeur est guidé vers leur sélection, qui reste facultative.
+historique est signalée. Avant confirmation ou modification, l’employeur doit
+sélectionner 1 à 5 compétences et 1 à 3 savoir-être par métier. Le brouillon de
+préparation peut rester incomplet ; aucun choix n’est automatique.
 
 ## Déclenchement après enregistrement candidat
 

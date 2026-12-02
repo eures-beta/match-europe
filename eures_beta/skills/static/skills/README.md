@@ -3,7 +3,9 @@
 Ce dossier contient le JavaScript de sélection des compétences dans les vrais formulaires.
 
 `continuous.js` conserve les choix explicites et signale, côté employeur, les
-métiers sans compétence prioritaire. Le message est actualisé à chaque choix ;
-aucune suggestion n'est cochée automatiquement ni rendue obligatoire.
+métiers sans compétence ou savoir-être sélectionné. Les deux catégories sont
+obligatoires côté employeur (1–5 compétences, 1–3 savoir-être par métier).
+Le formulaire et la progression refusent une sélection incomplète ; aucune
+suggestion n'est cochée automatiquement. Le serveur applique la même règle.
 
 Voir [application skills](../../).
