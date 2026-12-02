@@ -9509,3 +9509,33 @@ msgstr "La durée hebdomadaire fixe est d’au moins 35 heures : l’offre est c
 
 msgid "{country} (please confirm)"
 msgstr "{country} (à confirmer)"
+
+msgid "Suggest from the offer description"
+msgstr "Proposer à partir du descriptif"
+
+msgid "Add duties or a desired profile before requesting suggestions."
+msgstr "Renseignez les missions ou le profil recherché avant de demander des propositions."
+
+msgid "Albert is reviewing the offer description."
+msgstr "Albert examine le descriptif de l’offre."
+
+msgid "Review the supporting excerpts. Only the proposals you explicitly add will enter your selection; existing choices are kept."
+msgstr "Relisez les extraits justificatifs. Seules les propositions que vous ajoutez entreront dans votre sélection ; vos choix existants sont conservés."
+
+msgid "No supported proposal was found. You can choose priorities manually."
+msgstr "Aucune proposition étayée n’a été trouvée. Vous pouvez choisir les priorités manuellement."
+
+msgid "The offer text has changed. Request new proposals before adding them."
+msgstr "Le texte de l’offre a changé. Demandez de nouvelles propositions avant de les ajouter."
+
+msgid "Supporting excerpt from the duties"
+msgstr "Extrait justificatif des missions"
+
+msgid "Supporting excerpt from the desired profile"
+msgstr "Extrait justificatif du profil recherché"
+
+msgid "Add the checked proposals to my selection"
+msgstr "Ajouter les propositions cochées à ma sélection"
+
+msgid "Check at least one proposal and keep the total within 5 skills and 3 professional behaviours, including existing choices."
+msgstr "Cochez au moins une proposition et ne dépassez pas 5 compétences et 3 savoir-être au total, choix existants compris."

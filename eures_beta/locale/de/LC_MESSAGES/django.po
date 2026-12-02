@@ -9509,3 +9509,33 @@ msgstr "Die feste Wochenarbeitszeit beträgt mindestens 35 Stunden. Das Angebot 
 
 msgid "{country} (please confirm)"
 msgstr "{country} (bitte bestätigen)"
+
+msgid "Suggest from the offer description"
+msgstr "Aus der Stellenbeschreibung vorschlagen"
+
+msgid "Add duties or a desired profile before requesting suggestions."
+msgstr "Geben Sie Aufgaben oder das gesuchte Profil an, bevor Sie Vorschläge anfordern."
+
+msgid "Albert is reviewing the offer description."
+msgstr "Albert prüft die Stellenbeschreibung."
+
+msgid "Review the supporting excerpts. Only the proposals you explicitly add will enter your selection; existing choices are kept."
+msgstr "Prüfen Sie die belegenden Textstellen. Nur ausdrücklich hinzugefügte Vorschläge werden übernommen; bestehende Auswahlen bleiben erhalten."
+
+msgid "No supported proposal was found. You can choose priorities manually."
+msgstr "Es wurden keine belegten Vorschläge gefunden. Sie können Prioritäten manuell auswählen."
+
+msgid "The offer text has changed. Request new proposals before adding them."
+msgstr "Der Angebotstext hat sich geändert. Fordern Sie neue Vorschläge an, bevor Sie sie hinzufügen."
+
+msgid "Supporting excerpt from the duties"
+msgstr "Belegende Textstelle aus den Aufgaben"
+
+msgid "Supporting excerpt from the desired profile"
+msgstr "Belegende Textstelle aus dem gesuchten Profil"
+
+msgid "Add the checked proposals to my selection"
+msgstr "Markierte Vorschläge zu meiner Auswahl hinzufügen"
+
+msgid "Check at least one proposal and keep the total within 5 skills and 3 professional behaviours, including existing choices."
+msgstr "Markieren Sie mindestens einen Vorschlag. Insgesamt sind höchstens 5 Kompetenzen und 3 Verhaltensweisen möglich, einschließlich bestehender Auswahlen."

@@ -67,6 +67,7 @@
     const data = record.data;
     record.box.replaceChildren();
     const heading = element('h3', data.label, record.box);
+    heading.tabIndex = -1;
     heading.lang = data.labelLanguage || document.documentElement.lang;
     if (data.unavailable) element('p', root.dataset.unavailable, record.box);
     if (data.simulated) element('p', root.dataset.simulation, record.box);
@@ -105,6 +106,10 @@
       update();
     }
     store();
+    if (role === 'employer' && root.dataset.offerSuggestions === 'true')
+      root.dispatchEvent(
+        new CustomEvent('me-skills-rendered', { detail: { occupation: uri, box: record.box } }),
+      );
   }
   async function prepare(uri, record) {
     record.box.replaceChildren();
@@ -169,6 +174,38 @@
   }
   if (role === 'employer') {
     window.meOccupationSkills = {
+      proposalTargets() {
+        return [...records]
+          .filter(([, record]) => record.data)
+          .map(([occupation, record]) => ({ occupation, box: record.box }));
+      },
+      applySuggestions(uri, proposals) {
+        const record = records.get(uri);
+        if (!record?.data || !selected().includes(uri)) return false;
+        const next = {};
+        for (const [group, maximum] of [
+          ['skills', 5],
+          ['behaviours', 3],
+        ]) {
+          next[group] = [
+            ...new Set([
+              ...(state[uri]?.[group] || []),
+              ...proposals.filter((item) => item.group === group).map((item) => item.uri),
+            ]),
+          ];
+          if (next[group].length > maximum) return false;
+        }
+        for (const item of proposals) {
+          if (!record.data[item.group].some(([key]) => key === item.uri))
+            record.data[item.group].push([item.uri, item.label]);
+          (record.data.choiceLanguages ||= {})[item.uri] = item.language;
+        }
+        state[uri] = next;
+        render(uri, record);
+        record.box.querySelector('h3')?.focus();
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        return true;
+      },
       update,
       validate,
       collect() {

@@ -6,3 +6,8 @@ Voir [l'application skills](../../eures_beta/skills/).
 
 - [test_common_labels.py](test_common_labels.py) : traductions ciblées,
   références inconnues et refus d'une archive altérée, même après le libellé demandé.
+
+- [test_offer_suggestions.py](test_offer_suggestions.py) : extraits, références, limites,
+  droits employeur/conseiller, CSRF et réutilisation des propositions confirmées.
+- [continuous.test.cjs](continuous.test.cjs) : validation explicite, choix existants
+  conservés, réponse tardive et invalidation après modification du descriptif.

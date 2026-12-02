@@ -73,3 +73,19 @@ l’éditeur et la confirmation du conseiller pour le compte de l’employeur.
 L’import peut conserver un brouillon de préparation incomplet, sans validation.
 Les offres historiques restent lisibles ; aucune donnée existante n’est remplie
 ou effacée. Les savoir-être restent hors score, sans exclusion automatique.
+
+## Propositions depuis le descriptif employeur
+
+Le bouton par métier envoie seulement missions et profil recherché au client Albert
+commun, avec une liste bornée de références du catalogue (160 compétences, 40 savoir-être).
+Le service accepte jusqu’à 5 compétences et 3 savoir-être ; chaque résultat porte un
+extrait littéral vérifié de l’un des deux champs. Identifiant, catégorie, unicité,
+bornes et présence de l’extrait sont contrôlés, sans garantie automatique du sens :
+la relecture humaine reste nécessaire. Si aucun élément n’est étayé, liste vide.
+Les propositions sont transitoires, séparées des déclarations et du cache métier.
+Un ajout explicite conserve les choix existants dans les limites 5+3. Le formulaire
+et sa validation serveur habituelle sauvegardent ensuite la sélection, sans nouvelles
+données persistantes ni migration. Une modification du texte invalide les propositions
+non ajoutées ; elle n’efface pas les choix déjà validés. Savoir-être hors score.
+L’absence du service laisse la sélection manuelle disponible ; simulation signalée.
+Le même composant sert l’employeur et le dépôt conseiller, avec CSRF et rôle actif.

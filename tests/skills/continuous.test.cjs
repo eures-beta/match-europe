@@ -12,6 +12,7 @@ function harness(fetch, initial = '{}', role = 'candidate') {
       this.listeners = {};
       this.value = '';
       this.dataset = {};
+      this.isConnected = true;
     }
     focus() {
       this.focused = true;
@@ -29,7 +30,16 @@ function harness(fetch, initial = '{}', role = 'candidate') {
     addEventListener(name, callback) {
       this.listeners[name] = callback;
     }
+    dispatchEvent(event) {
+      this.listeners[event.type]?.(event);
+    }
+    querySelector(selector) {
+      return this.children.find(
+        (node) => selector === '[data-offer-proposal-panel]' && node.dataset.offerProposalPanel,
+      );
+    }
     remove() {
+      this.isConnected = false;
       this.parent.children = this.parent.children.filter((node) => node !== this);
     }
   }
@@ -84,6 +94,11 @@ function harness(fetch, initial = '{}', role = 'candidate') {
     AbortController,
     setTimeout: () => 1,
     clearTimeout: () => {},
+    Event: class {
+      constructor(type) {
+        this.type = type;
+      }
+    },
   };
   vm.runInNewContext(
     fs.readFileSync(
@@ -105,7 +120,7 @@ function harness(fetch, initial = '{}', role = 'candidate') {
     walk(jobs);
     return out;
   };
-  return { root, jobs, field, selected, change, all, context, priorityStatus };
+  return { root, jobs, field, selected, change, all, context, priorityStatus, form };
 }
 const settle = async () => {
   for (let i = 0; i < 12; i++) await Promise.resolve();
@@ -119,6 +134,115 @@ const response = {
     simulated: true,
   }),
 };
+
+async function offerHarness(proposals, delayed = false) {
+  let finish;
+  const calls = [];
+  const h = harness(
+    async (_url, options) => {
+      const payload = JSON.parse(options.body);
+      if (!payload.offer) return response;
+      calls.push(payload);
+      if (delayed)
+        return new Promise((resolve) => {
+          finish = resolve;
+        });
+      return { ok: true, json: async () => ({ proposals, simulated: false }) };
+    },
+    '{}',
+    'employer',
+  );
+  h.selected.push('occupation');
+  h.change();
+  await settle();
+  const description = { value: 'Maintain boilers. <script>alert(1)</script>' };
+  const profile = { value: 'Customer service' };
+  h.form.querySelector = (selector) =>
+    selector.includes('desiredProfile') ? profile : description;
+  Object.assign(h.root.dataset, {
+    propose: 'Propose',
+    proposalApply: 'Apply',
+    proposalReview: 'Review excerpts',
+    proposalWait: 'Waiting',
+    proposalNone: 'No proposals',
+    proposalStale: 'Text changed',
+    proposalLimit: 'Check limits',
+  });
+  vm.runInNewContext(
+    fs.readFileSync(
+      path.join(__dirname, '../../eures_beta/skills/static/skills/offer-suggestions.js'),
+      'utf8',
+    ),
+    h.context,
+  );
+  h.root.listeners['me-skills-rendered']({
+    detail: { occupation: 'occupation', box: h.jobs.children[0] },
+  });
+  return {
+    ...h,
+    description,
+    profile,
+    calls,
+    finish: () => finish({ ok: true, json: async () => ({ proposals, simulated: false }) }),
+  };
+}
+
+const offerProposal = {
+  uri: 'skill-extra',
+  group: 'skills',
+  label: 'Maintain boilers',
+  language: 'en',
+  field: 'description',
+  quote: '<script>alert(1)</script>',
+};
+
+test('offer proposals include literal excerpts and only enter declarations after explicit application', async () => {
+  const h = await offerHarness([offerProposal]);
+  const ask = h.all().find((node) => node.tag === 'button' && node.textContent === 'Propose');
+  await ask.listeners.click();
+  assert.equal(h.calls[0].offer.description, h.description.value);
+  assert.deepEqual(JSON.parse(h.field.value).occupation.skills, []);
+  const quote = h.all().find((node) => node.tag === 'blockquote');
+  assert.equal(quote.textContent, '<script>alert(1)</script>');
+  assert.equal(quote.innerHTML, undefined);
+  h.all()
+    .find((node) => node.tag === 'button' && node.textContent === 'Apply')
+    .listeners.click();
+  assert.deepEqual(JSON.parse(h.field.value).occupation.skills, ['skill-extra']);
+});
+
+test('changed offer context invalidates pending and displayed proposals', async () => {
+  const h = await offerHarness([offerProposal], true);
+  const ask = h.all().find((node) => node.tag === 'button' && node.textContent === 'Propose');
+  const pending = ask.listeners.click();
+  h.description.value = 'Changed duties';
+  h.form.listeners.input();
+  h.finish();
+  await pending;
+  assert.equal(
+    h.all().some((node) => node.textContent === 'Apply'),
+    false,
+  );
+  assert.ok(h.all().some((node) => node.textContent === 'Text changed'));
+  assert.deepEqual(JSON.parse(h.field.value).occupation.skills, []);
+});
+
+test('applying proposals never overwrites existing priorities or exceeds their limits', async () => {
+  const h = await offerHarness([offerProposal]);
+  h.context.window.meOccupationSkills.load({
+    occupation: { skills: ['skill-0', 'skill-1', 'skill-2', 'skill-3', 'skill-4'], behaviours: [] },
+  });
+  const before = h.field.value;
+  assert.equal(
+    h.context.window.meOccupationSkills.applySuggestions('occupation', [offerProposal]),
+    false,
+  );
+  assert.equal(h.field.value, before);
+  assert.equal(
+    h.context.window.meOccupationSkills.applySuggestions('removed-occupation', [offerProposal]),
+    false,
+  );
+});
 
 test('employer guidance follows explicit priorities and never selects them automatically', async () => {
   const employerResponse = {

@@ -37,3 +37,7 @@ suggestions et composant intégré vivent dans [skills](../skills/). Le matching
 la table PostgreSQL, les identifiants, les suggestions et les permissions.
 
 - [Catalogue commun](../../docs/COMMON_OCCUPATION_SKILLS.md) : regroupements exacts et choix de compétences ESCO/ROME, sources et limites.
+
+Le composant [templates/](templates/) accueille la sélection explicite et les
+propositions contextualisées du domaine [skills](../skills/), sans attribuer
+automatiquement de compétence au candidat ni d’exigence à l’employeur.

@@ -3,6 +3,17 @@
          {% if skills_role == "employer" %}id="offer-priority-skills" tabindex="-1"{% endif %}
          data-required="{% translate 'Choose an occupation from the list, then select at least one skill and one way of working for each occupation (up to 5 skills and 3 ways of working).' %}"
          data-role="{{ skills_role }}"
+         data-offer-suggestions="{% if skills_role == 'employer' %}true{% else %}false{% endif %}"
+         data-propose="{% translate 'Suggest from the offer description' %}"
+         data-proposal-empty="{% translate 'Add duties or a desired profile before requesting suggestions.' %}"
+         data-proposal-wait="{% translate 'Albert is reviewing the offer description.' %}"
+         data-proposal-review="{% translate 'Review the supporting excerpts. Only the proposals you explicitly add will enter your selection; existing choices are kept.' %}"
+         data-proposal-none="{% translate 'No supported proposal was found. You can choose priorities manually.' %}"
+         data-proposal-stale="{% translate 'The offer text has changed. Request new proposals before adding them.' %}"
+         data-proposal-description="{% translate 'Supporting excerpt from the duties' %}"
+         data-proposal-profile="{% translate 'Supporting excerpt from the desired profile' %}"
+         data-proposal-apply="{% translate 'Add the checked proposals to my selection' %}"
+         data-proposal-limit="{% translate 'Check at least one proposal and keep the total within 5 skills and 3 professional behaviours, including existing choices.' %}"
          data-unavailable="{% translate 'Automatic preparation is temporarily unavailable. You can choose from these reference skills.' %}"
          data-occupations="{{ skills_occupations }}"
          data-occupation-only
