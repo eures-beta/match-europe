@@ -10,6 +10,7 @@ Voir [les tests](../) et [le guide](../../docs/TESTS.md).
   de démonstration puis lance le serveur avec les options métier normales.
 - [settings.py](settings.py) : configure les frontières externes du banc.
 - [fixtures.py](fixtures.py) : fournit les données fictives des parcours.
-- [journeys.py](journeys.py) : parcourt les écrans HTTPS et vérifie leurs résultats.
+- [journeys.py](journeys.py) : parcourt les écrans HTTPS, choisit explicitement
+  l’option langues à discuter et vérifie la progression de chaque étape candidat.
 - [test_journeys.py](test_journeys.py) : vérifie les helpers du client HTTP.
 - [__init__.py](__init__.py) : déclare le paquet de tests.
