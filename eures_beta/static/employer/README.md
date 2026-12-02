@@ -18,7 +18,7 @@ employeur. Les styles communs sont partagés plutôt que copiés dans les templa
 - [import-layout.css](import-layout.css) — Mise en page partagée de l'import et de la coque employeur.
 - [import.js](import.js) — Orchestration du formulaire d'import d'offre.
 - [landing-layout.css](landing-layout.css) — Variante de l'en-tête, des logos et du pied de page de l'accueil employeur.
-- [language-fields.js](language-fields.js) — Édition guidée des langues demandées.
+- [language-fields.js](language-fields.js) — Sélecteur partagé des langues employeur/candidat ; niveaux explicites et accès depuis le rappel candidat.
 - [layout.css](layout.css) — Logos, en-tête et pied de page communs à l'import et à la coque employeur.
 - [occupation-picker.css](occupation-picker.css) — Présentation du sélecteur de métiers.
 - [occupation-picker.js](occupation-picker.js) — Recherche et sélection de références métier.

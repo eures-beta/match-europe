@@ -108,6 +108,7 @@
         })
       : values + (retained ? ' | Source : ' + retained : '');
     last = input.value;
+    if (reminder) reminder.hidden = selected.size > 0 || none.checked;
     input.dispatchEvent(new Event('input', { bubbles: true }));
     validate();
   }
@@ -118,7 +119,9 @@
     row.className = 'language-row';
     const lab = document.createElement('label');
     lab.htmlFor = 'language-' + entry.code;
-    lab.textContent = entry.label;
+    lab.textContent = candidateInput
+      ? t.levelQuestion.replace('{language}', entry.label)
+      : entry.label;
     const control = document.createElement('select');
     control.id = lab.htmlFor;
     control.required = true;
@@ -193,6 +196,13 @@
     searchBox.hidden = false;
     search.focus();
   };
+  const reminder = candidateInput && document.getElementById('candidate-language-reminder');
+  const reminderAdd = candidateInput && document.getElementById('candidate-language-add');
+  if (reminder && reminderAdd) {
+    reminderAdd.hidden = false;
+    reminderAdd.addEventListener('click', () => add.onclick());
+    reminder.focus();
+  }
   search.addEventListener('input', suggest);
   search.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {

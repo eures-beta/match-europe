@@ -244,7 +244,12 @@ class OpenSkillProjectTests(TestCase):
         # The already authenticated candidate reviews before saving the profile.
         self.client.post(
             '/candidate/prepare/?step=2&lang=fr',
-            {'token': token, 'action': 'continue', 'mobility': 'discuss'},
+            {
+                'token': token,
+                'action': 'continue',
+                'mobility': 'discuss',
+                'language_discuss': 'on',
+            },
             secure=True,
         )
         data = answers()

@@ -575,7 +575,7 @@ class CandidateRegistrationTests(TestCase):
         self.client.get('/candidate/prepare/?lang=fr', secure=True)
         for step, data in (
             (1, {'desired_occupations': 'Fictional job', 'desired_countries': ['FR']}),
-            (2, {'mobility': 'discuss'}),
+            (2, {'mobility': 'discuss', 'language_discuss': 'on'}),
             (
                 3,
                 {

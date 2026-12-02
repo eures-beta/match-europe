@@ -169,10 +169,18 @@ def workflow(request, language):
         return redirect(
             f"/candidate/prepare/?step=1&lang={request.POST['target_language']}"
         )
+    language_reminder = (
+        step == 2
+        and request.method == 'POST'
+        and action == 'continue'
+        and form.is_valid()
+        and form.cleaned_data['language_skills']['status'] == 'unspecified'
+    )
     if (
         request.method == 'POST'
         and action not in ('search', 'language')
         and form.is_valid()
+        and not language_reminder
     ):
         draft['data'].update(
             {
@@ -391,6 +399,7 @@ def workflow(request, language):
             ),
             'language_declaration': draft['data'].get('language_skills', {}),
             'language_notes': draft['data'].get('language_notes', []),
+            'language_reminder': language_reminder,
             'step': step,
             'title': TITLES[step],
             'previous': max(step - 1, 1),

@@ -25,6 +25,8 @@ class CandidateJourneyTests(TestCase):
             },
             4: {'action': 'finish'},
         }
+        if step == 2 and 'language_skills' not in data:
+            defaults[2]['language_discuss'] = 'on'
         return self.client.post(
             f'/candidate/prepare/?step={step}&lang=fr',
             {
@@ -40,6 +42,74 @@ class CandidateJourneyTests(TestCase):
         self.get()
         self.post(1, occupation_references=['rome:D1102'])
         self.post(2)
+
+    def test_empty_languages_prompt_without_guessing_and_preserve_answers_when_deferred(
+        self,
+    ):
+        import json
+
+        self.get()
+        self.post(1, occupation_references=['rome:D1102'])
+        values = {
+            'language_skills': json.dumps({'status': 'unspecified', 'languages': []}),
+            'mobility': 'commute',
+            'commute_time': '1h',
+            'transport_modes': ['train'],
+        }
+        for language, reminder in (
+            ('fr', 'Tu n’as indiqué aucune langue.'),
+            ('en', 'You have not added a language.'),
+            ('de', 'Du hast keine Sprache angegeben.'),
+        ):
+            with self.subTest(language=language):
+                response = self.client.post(
+                    '/candidate/prepare/?step=2&lang=' + language,
+                    {
+                        'action': 'continue',
+                        'token': self.client.session[KEY]['token'],
+                        **values,
+                    },
+                    secure=True,
+                )
+                self.assertContains(response, reminder)
+                self.assertTrue(response.context['language_reminder'])
+                self.assertEqual(self.client.session[KEY]['unlocked'], 2)
+                self.assertEqual(response.context['form']['commute_time'].value(), '1h')
+                self.assertNotContains(response, 'value="C2" selected')
+        response = self.post(2, **values, language_discuss='on')
+        self.assertEqual(response.status_code, 302)
+        draft = self.client.session[KEY]
+        self.assertEqual(draft['unlocked'], 3)
+        self.assertEqual(
+            draft['data']['language_skills'], {'status': 'discuss', 'languages': []}
+        )
+        self.assertEqual(draft['data']['transport_modes'], ['train'])
+        self.assertEqual(draft['data']['commute_time'], '1h')
+
+    def test_explicit_language_or_discussion_never_triggers_the_empty_reminder(self):
+        import json
+
+        self.get()
+        self.post(1, occupation_references=['rome:D1102'])
+        for declaration in (
+            {'status': 'specified', 'languages': [{'code': 'fr', 'level': 'B2'}]},
+            {'status': 'discuss', 'languages': []},
+        ):
+            with self.subTest(declaration=declaration):
+                response = self.post(2, language_skills=json.dumps(declaration))
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(
+                    self.client.session[KEY]['data']['language_skills'], declaration
+                )
+
+    def test_language_hint_does_not_preselect_the_interface_language(self):
+        self.get()
+        self.post(1, occupation_references=['rome:D1102'])
+        response = self.get(2, lang='fr')
+        self.assertContains(response, 'Dans quelles langues peux-tu travailler ?')
+        self.assertContains(response, 'la langue que tu utilises tous les jours')
+        self.assertFalse(response.context['language_reminder'])
+        self.assertNotIn('language_skills', self.client.session[KEY]['data'])
 
     def test_four_steps_without_upload_or_career_history(self):
         self.advance()

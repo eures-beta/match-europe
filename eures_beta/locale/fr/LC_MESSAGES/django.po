@@ -9355,3 +9355,23 @@ msgstr "Accès refusé"
 
 msgid "This page is unavailable for this account."
 msgstr "Cette page est indisponible pour ce compte."
+
+# Candidate working languages and optional reminder.
+
+msgid "Languages I can work in"
+msgstr "Langues dans lesquelles je peux travailler"
+
+msgid "Which languages can you work in?"
+msgstr "Dans quelles langues peux-tu travailler ?"
+
+msgid "Include the language you use every day, even if it seems obvious. Choose a level for each language; the descriptions help you assess yourself and are not a language test."
+msgstr "Ajoute aussi la langue que tu utilises tous les jours, même si cela te paraît évident. Choisis un niveau pour chaque langue ; les descriptions aident à te situer, ce n’est pas un test de langue."
+
+msgid "How comfortable are you working in {language}?"
+msgstr "Comment te sens-tu pour travailler en {language} ?"
+
+msgid "Specify later"
+msgstr "Préciser plus tard"
+
+msgid "You have not added a language. Would you like to add one, including the language you use every day?"
+msgstr "Tu n’as indiqué aucune langue. Souhaites-tu en ajouter une, y compris celle que tu parles au quotidien ?"
