@@ -343,7 +343,8 @@ def display_rows(rows, language):
             )
         elif kind == 'offer_topic':
             expected = expected['label']
-        elif kind == 'working_time':
+        elif kind == 'working_time' and isinstance(expected, dict):
+            # Saved reviews also contain the earlier plain-text representation.
             arrangement = dict(fields['working_time'].choices).get(
                 expected['arrangement'], ''
             )

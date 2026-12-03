@@ -61,6 +61,10 @@ présentée et son ancien formulaire est refusé.
 
 ## Migration, transport et recette
 
+Le suivi conserve la lecture des anciens instantanés de temps de travail au
+format texte, en plus du format structuré actuel. L’affichage ne modifie ni
+l’historique ni les accords et ne fabrique pas les champs absents.
+
 Migrations additives `matching.0018–0019` : anciennes réponses, accords et identifiants
 préservés. Les anciens dossiers restent en attente ; un candidat ayant déjà
 terminé peut remettre ses réponses actuelles par une action explicite. Aucun
