@@ -18,6 +18,28 @@
     <button class="primary-action" type="submit">{% translate "Edit my profile" %}</button>
   </form>
 </section>
+{% if remembered_answers %}
+  <section class="surface-card home-section">
+    <h2>{% translate "Answers remembered for future matching" %}</h2>
+    <p>{% translate "These answers were added only with your confirmation. You can remove them without changing your replies to past offers." %}</p>
+    <ul>
+      {% for answer in remembered_answers %}
+        <li>
+          {{ answer.label }} — {{ answer.value }}
+          <form method="post" action="{% url 'candidate_profile' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="forget_answer">
+            <input type="hidden" name="answer_key" value="{{ answer.key }}">
+            <input type="hidden"
+                   name="updated_at"
+                   value="{{ profile.updated_at|date:'c' }}">
+            <button type="submit">{% translate "Stop reusing this answer" %}</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
 {% for title, rows in groups %}
   <section class="surface-card home-section">
     <h2>{{ title }}</h2>

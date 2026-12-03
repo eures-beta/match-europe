@@ -1,4 +1,4 @@
-"""Explicit offer-specific confirmations. No inference, profile writes or sending."""
+"""Offer confirmations; optional explicit reuse of general answers in the profile."""
 
 import hashlib
 import json
@@ -23,6 +23,12 @@ VERSION = 'offer-confirmation-v1'
 VALUES = {'yes', 'conditional', 'no', 'changed', 'clarify'}
 
 QUESTION_TEMPLATES = {
+    'offer_topic': _(
+        'The offer mentions “%(requirement)s”. Have you already practised this independently?'
+    ),
+    'technical_detail': _(
+        'Have you already practised this independently: %(requirement)s?'
+    ),
     'occupation': _('Could you see yourself doing this job: %(requirement)s?'),
     'employer': _(
         '%(requirement)s is recruiting. Could you see yourself working for them?'
@@ -137,6 +143,7 @@ def questions(review):
     fields = {
         'occupation': ('project_mode', 'occupation_references', 'desired_occupations'),
         'skill': ('acquired_skills', 'learning_activities', 'occupation_skills'),
+        'technical_detail': ('technical_details',),
         'skills': ('acquired_skills', 'learning_activities', 'occupation_skills'),
         'language': ('language_skills',),
         'languages': ('language_skills',),
@@ -171,7 +178,7 @@ def questions(review):
     }
     clar = offer.get('clarifications') or {}
     evidence = []
-    for item in result['rows']:
+    for item in [*result['rows'], *result.get('technical_details', [])]:
         if item['key'] == 'schedule' and requirements.get('schedule'):
             # Each required slot can be confirmed or reserved independently.
             evidence.extend(
@@ -186,6 +193,8 @@ def questions(review):
         expected = row['expected'] or ref
         if key == 'occupation':
             expected = ref or offer.get('title', '')
+        elif key == 'technical_detail':
+            expected = row['expected']
         elif key == 'skill':
             expected = ref
         elif key == 'language':
@@ -275,13 +284,28 @@ def questions(review):
                     [ref] if ref in candidate.get('learning_activities', []) else []
                 ),
             }
+        if key == 'technical_detail':
+            job = row['expected']['occupation']
+            presented['declared'] = {
+                'technical_details': (
+                    {
+                        job: {
+                            ref: candidate.get('technical_details', {})
+                            .get(job, {})
+                            .get(ref)
+                        }
+                    }
+                    if candidate.get('technical_details', {}).get(job, {}).get(ref)
+                    else {}
+                )
+            }
         # Immediate availability still needs a current offer-specific confirmation.
         if key == 'availability':
             presented['as_of'] = timezone.localdate().isoformat()
         presented = json.loads(json.dumps(presented, cls=DjangoJSONEncoder))
         rows.append(
             {
-                'key': key + ':' + ref,
+                'key': row.get('confirmation_key', key + ':' + ref),
                 'kind': key,
                 'reference': ref,
                 'presented': presented,
@@ -313,8 +337,23 @@ def questions(review):
             askable=presented['askable'],
         )
     )
+    from .description_topics import questions as description_questions
+
+    rows.extend(description_questions(match.offer, match.candidate))
     rows.sort(key=question_order)
     return rows
+
+
+def confirmed_values(review):
+    """Only current, candidate-authored answers refine this pair's evaluation."""
+    latest = {}
+    for answer in review.answers.order_by('-pk'):
+        latest.setdefault(answer.question_key, answer)
+    return {
+        row['key']: latest[row['key']].value
+        for row in questions(review)
+        if row['key'] in latest and latest[row['key']].fingerprint == row['fingerprint']
+    }
 
 
 def question_order(row):
@@ -459,7 +498,18 @@ def locked_review(user, pk):
 
 
 @transaction.atomic
-def answer(user, pk, key, fingerprint, value, detail='', previous=0, *, dialogue=None):
+def answer(
+    user,
+    pk,
+    key,
+    fingerprint,
+    value,
+    detail='',
+    previous=0,
+    *,
+    dialogue=None,
+    remember_profile=False,
+):
     review = locked_review(user, pk)
     row = next(
         (row for row in questions(review) if row['key'] == key and row['askable']),
@@ -480,12 +530,18 @@ def answer(user, pk, key, fingerprint, value, detail='', previous=0, *, dialogue
         or (value in ('conditional', 'changed', 'clarify') and not detail.strip())
     ):
         raise ValueError('Invalid confirmation')
+    if remember_profile and (
+        row['kind'] not in {'occupation', 'skill', 'technical_detail', 'offer_topic'}
+        or value not in {'yes', 'no'}
+    ):
+        raise ValueError('Only explicit reusable answers can update the profile')
     latest = review.answers.filter(question_key=key).order_by('-pk').first()
     if (
         latest
         and latest.fingerprint == fingerprint
         and latest.value == value
         and latest.detail == detail.strip()
+        and (not remember_profile or latest.dialogue.get('remembered'))
     ):
         return latest
     if (latest.pk if latest else 0) != previous:
@@ -497,12 +553,74 @@ def answer(user, pk, key, fingerprint, value, detail='', previous=0, *, dialogue
         presented=row['presented'],
         value=value,
         detail=detail.strip(),
-        dialogue=(
-            dialogue
-            if dialogue is not None
-            else {'scope': 'profile' if value == 'changed' else 'offer'}
-        ),
+        dialogue={
+            **(
+                dialogue
+                if dialogue is not None
+                else {'scope': 'profile' if value == 'changed' else 'offer'}
+            ),
+            'remembered': bool(remember_profile),
+        },
     )
+    if remember_profile:
+        profile = review.match.candidate
+        reference = row['reference']
+        from .engine import occupation_set
+        from eures_beta.skills import common_source
+
+        jobs = sorted(
+            occupation_set(
+                list(review.match.offer.data.get('occupation', {}).get('uris', []))
+                + [
+                    'rome:' + code
+                    for code in review.match.offer.data.get('occupation', {}).get(
+                        'rome_codes', []
+                    )
+                ]
+            )
+        )
+        if row['kind'] == 'offer_topic':
+            job = ''
+        elif row['kind'] == 'occupation':
+            job = reference
+        elif row['kind'] == 'technical_detail':
+            job = row['presented']['expected']['occupation']
+        else:
+            job = next(
+                (
+                    ref
+                    for ref in jobs
+                    if reference in common_source.source_for(ref)['skills']
+                ),
+                '',
+            )
+        if not job and row['kind'] != 'offer_topic':
+            raise ValueError('A source occupation is required')
+        memory_key = row['kind'] + ':' + reference
+        profile.matching_answers = {
+            **profile.matching_answers,
+            memory_key: {
+                'kind': row['kind'],
+                'reference': reference,
+                'occupation': job,
+                'value': value,
+                **(
+                    {'label': row['presented']['expected']['label']}
+                    if row['kind'] == 'offer_topic'
+                    else {}
+                ),
+            },
+        }
+        profile.save()
+        from .services import schedule_candidate_matching
+
+        schedule_candidate_matching(profile)
+    else:
+        from .services import calculate
+
+        transaction.on_commit(
+            lambda: calculate(review.match.candidate, review.match.offer), robust=True
+        )
     from . import review_workflow
 
     review_workflow.check_repeated_refusal(event)

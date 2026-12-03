@@ -55,6 +55,11 @@ def visible(request):
 
 
 class OfferEditForm(forms.Form):
+    technicalDetails = forms.JSONField(
+        label=_('Job-specific details'),
+        required=False,
+        widget=forms.HiddenInput(attrs={'id': 'id_technical_details'}),
+    )
     occupationSkills = forms.JSONField(
         label=_('Skills by occupation'),
         required=False,
@@ -68,6 +73,17 @@ class OfferEditForm(forms.Form):
         required=False,
     )
     city = forms.CharField(label=_('Workplace'), max_length=150, required=False)
+    country = forms.ChoiceField(
+        label=_('Workplace country'),
+        required=False,
+        choices=[
+            ('', _('To clarify')),
+            ('FR', _('France')),
+            ('LU', _('Luxembourg')),
+            ('BE', _('Belgium')),
+            ('DE', _('Germany')),
+        ],
+    )
     contractType = forms.ChoiceField(
         label=_('Contract'),
         required=False,
@@ -110,6 +126,17 @@ class OfferEditForm(forms.Form):
         super().__init__(
             *args, initial={**offer.data, 'revision': offer.revision}, **kwargs
         )
+        original_country = offer.data.get('country', '')
+        if original_country and original_country not in dict(
+            self.fields['country'].choices
+        ):
+            self.fields['country'].choices = [
+                *self.fields['country'].choices,
+                (
+                    original_country,
+                    _('{country} (please confirm)').format(country=original_country),
+                ),
+            ]
         labels = {
             'salary': _('Salary'),
             'hours': _('Working hours'),
@@ -184,6 +211,7 @@ class OfferEditForm(forms.Form):
                 'title',
                 'companyName',
                 'city',
+                'country',
                 'contractType',
                 'description',
                 'desiredProfile',
@@ -210,11 +238,19 @@ class OfferEditForm(forms.Form):
             )
             return values
         data = deepcopy(self.offer.data)
+        if 'country' not in self.data:
+            values['country'] = (
+                self.offer.data.get('country', '')
+                if values.get('city') == self.offer.data.get('city')
+                else ''
+            )
         data['occupationSkills'] = values.get('occupationSkills') or {}
+        data['technicalDetails'] = values.get('technicalDetails') or {}
         for key in (
             'title',
             'companyName',
             'city',
+            'country',
             'contractType',
             'description',
             'desiredProfile',
@@ -236,9 +272,20 @@ class OfferEditForm(forms.Form):
                 'aidOther',
             )
         }
-        if data.get('occupation', {}).get('title') != data['title']:
+        if self.offer.data.get('title') != data['title']:
             data.pop('occupation', None)
             data.pop('occupationSkills', None)
+            data.pop('technicalDetails', None)
+        elif data.get('occupation'):
+            # Rebuild metadata for stored historical references, never invent a reference.
+            from eures_beta.occupations.catalog import catalog
+
+            data['occupation'] = {
+                **data['occupation'],
+                'title': data['title'],
+                'version': catalog()['manifest']['version'],
+                'language': data['occupation'].get('language') or 'fr',
+            }
         try:
             cleaned = clean_data(data)
             require_priority_selection(cleaned)
@@ -256,7 +303,10 @@ class OfferEditForm(forms.Form):
         data.update(cleaned)
         if data.get('geo', {}).get('query') != data.get('city'):
             data.pop('geo', None)
-        if data.get('city') != self.offer.data.get('city'):
+        if (
+            data.get('city') != self.offer.data.get('city')
+            and 'country' not in self.data
+        ):
             data.pop('country', None)
         self.offer_data = data
         return values
@@ -337,6 +387,12 @@ def edit(request, id):
                 )
             elif valid:
                 offer.data = form.offer_data
+                if 'country' in form.data:
+                    offer.structured_requirements = {
+                        key: value
+                        for key, value in offer.structured_requirements.items()
+                        if key != 'country'
+                    }
                 offer.contact = contact.cleaned_data
                 offer.revision += 1
                 offer.validated_at = offer.synced_at = None
@@ -344,6 +400,7 @@ def edit(request, id):
                 offer.save(
                     update_fields=[
                         'data',
+                        'structured_requirements',
                         'contact',
                         'revision',
                         'validated_at',

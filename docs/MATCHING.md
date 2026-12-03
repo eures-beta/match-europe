@@ -80,7 +80,8 @@ demande d’Eric : compétences 40, métier souhaité 10, langues 15, pays souha
 disponibilité/conditions 15, salaire 5. Aucun calibrage statistique revendiqué.
 Les savoir-être restent hors score. Dans une dimension, le budget est partagé à
 parts égales entre les éléments évalués. Ce choix reste à calibrer et versionner.
-L’écran affiche les points établis et le budget inconnu, jamais un pourcentage
+L’écran privilégie les critères compatibles, incompatibilités et inconnus ; les points
+expérimentaux restent consultables à la demande, jamais comme un pourcentage
 de réussite, un classement ou un seuil de rejet. Les absences n’apportent pas
 de points et ne sont pas des preuves négatives. Les exigences explicitement
 absentes n’apportent pas de bonus ; leur budget n’est pas redistribué.
@@ -297,3 +298,83 @@ Le candidat peut indiquer les heures hebdomadaires correspondant à son minimum
 mensuel/annuel ; faute de durée, aucun équivalent n’est inventé.
 La version `availability-hours-pay-v5` rend les anciens calculs périmés sans les
 écraser, recalcul global, changement de décision humaine ou transmission.
+
+## Métiers liés à examiner
+
+La version `job-details-confirmations-v9` remplace l'absence de points de v6 :
+des liens officiels ESCO/ROME (exact, proche, large ou étroit) vers une même fiche
+ROME donnent 5/10 provisoires. Les 5 autres points restent à confirmer. Ce lien
+ne prouve aucune compétence. Un intérêt explicite confirmé vaut 10/10 ; un refus
+explicite vaut 0. Aucun rapprochement lexical ni appel Albert dans le calcul.
+Les réponses actuelles de la conversation affinent aussi les autres critères ;
+les réponses périmées sont ignorées et les décisions humaines restent conservées.
+
+## Salaire explicitement à discuter
+
+La version `salary-discussion-v7` attribue les 5 points salaire lorsque le candidat
+a explicitement choisi « à discuter », même si le montant employeur manque.
+Cette règle remplace l’état inconnu pour cette seule réponse ; elle ne vaut pas
+acceptation du montant proposé. Une réponse absente reste inconnue et un minimum
+explicite conserve les comparaisons de montant, devise, brut/net et durée.
+Les autres poids restent inchangés ; les anciens calculs restent conservés et
+deviennent périmés, sans recalcul global ni changement de décision humaine.
+
+## Pays de travail et durée fixe
+
+La version `country-full-time-v8` traite une durée hebdomadaire fixe d’au moins
+35 heures comme du temps plein si aucun choix explicite plein/partiel n’est fourni.
+Un choix explicite reste prioritaire ; moins de 35 heures ne devient pas
+automatiquement du temps partiel et une plage variable ne devient pas une durée fixe.
+Le motif distingue cette règle de la déclaration explicite.
+Le pays est sélectionnable (FR/LU/BE/DE ou à préciser) dans la relecture partagée
+employeur/conseiller et l’édition employeur. Le choix est conservé dans `data.country`
+et remplace un éventuel ancien supplément pays lors d’une édition explicite.
+Sans choix, le pays reste inconnu ; aucune ville n’est convertie automatiquement.
+Les valeurs source historiques sont préservées à la relecture et restent à confirmer.
+Aucun remplissage en masse ni migration ; recalcul explicite des anciens résultats.
+
+## Précisions métier et réponses réutilisables
+
+Les connaissances ESCO sont proposées à part des cinq compétences et trois
+savoir-être. Une extension versionnée chauffage (I1308/I1316) associe équipement
+(gaz, fioul, bûches, pellets, PAC) et intervention ; citer une énergie ne suffit
+pas à déclarer la maîtrise d'une intervention. L'offre distingue indispensable,
+un plus et formation possible ; le candidat autonomie, accompagnement, apprentissage
+et jamais pratiqué. Une absence reste inconnue. Ces précisions sont hors score
+et ne déclenchent aucun rejet automatique. Voir [le catalogue](COMMON_OCCUPATION_SKILLS.md).
+
+Albert peut proposer des choix depuis le descriptif, avec extrait justificatif et
+validation explicite. Pendant la conversation, les réponses restent liées à l'offre.
+Une case distincte autorise la conservation d'une réponse générale métier, compétence
+ou précision dans `CandidateProfile.matching_answers`, pour les prochains calculs.
+Aucun souhait sur les conditions de l'offre n'est généralisé automatiquement.
+Le candidat voit et peut retirer ces réponses dans son profil. Les confirmations
+propres à chaque offre et l'accord de transmission restent distincts.
+
+## Mentions du descriptif hors catalogue
+
+Les formulaires gardent le catalogue commun candidat/employeur. Lorsqu’une revue
+est ouverte, Albert peut extraire au plus huit mentions techniques explicites des
+missions et du profil recherché, même absentes du catalogue. Chaque libellé est un
+extrait littéral et comporte une citation vérifiée ; aucune maîtrise, exigence,
+importance ou compétence de catalogue n’en est déduite. La validation prouve la
+présence du texte, pas la pertinence sémantique du choix du modèle.
+
+Ces mentions deviennent des questions d’expérience dans le dialogue candidat et
+le formulaire guidé, avec citation et avertissement hors score. Pas de points,
+de pénalité, de rejet ou d’alerte de trois refus lié à ces mentions. Une réponse
+absente reste inconnue ; un accompagnement ou un apprentissage peut être expliqué
+dans la réponse sous conditions. Oui/non ne se conserve dans le profil qu’avec
+la case distincte de réutilisation. Une prochaine offre avec le même libellé
+littéral peut rappeler cette réponse, mais demande sa reconfirmation. Aucun
+rapprochement par synonyme, traduction, matériau ou équipement voisin.
+
+`JobOffer.conversation_topics` est un cache interne partagé, versionné et invalidé
+par les champs source, la méthode/modèle et le mode de simulation. Appels externes
+hors transactions ; un bail empêche les appels simultanés et les retours périmés.
+Échec explicite, sans invention ; nouvel essai après cinq minutes. Le calcul du
+score et la validation d’une réponse n’appellent jamais Albert. La migration
+employers.0014 ajoute seulement ce cache vide, régénérable ; offres, réponses et
+consentements historiques restent conservés. Une modification du descriptif
+invalide les confirmations des mentions concernées, sans invalider les autres
+questions inchangées. Les poids restent ceux de v9.

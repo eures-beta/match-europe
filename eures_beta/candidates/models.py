@@ -41,6 +41,8 @@ class CandidateProfile(models.Model):
     professional_behaviours = models.JSONField(default=list, blank=True)
     skill_catalogue_version = models.CharField(max_length=64, blank=True)
     occupation_skills = models.JSONField(default=dict, blank=True)
+    technical_details = models.JSONField(default=dict, blank=True)
+    matching_answers = models.JSONField(default=dict, blank=True)
     desired_occupations = models.CharField(max_length=500, blank=True)
     occupation_references = models.JSONField(default=list, blank=True)
     desired_countries = models.JSONField(default=list)
@@ -101,6 +103,14 @@ class CandidateProfile(models.Model):
 
     def clean(self):
         super().clean()
+        from eures_beta.skills.job_details import reusable
+
+        try:
+            reusable(self.matching_answers)
+        except ValueError:
+            raise ValidationError(
+                {'matching_answers': _('Check the remembered matching answers.')}
+            ) from None
         if (
             self.user_id
             and not type(self)

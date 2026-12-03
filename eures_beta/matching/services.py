@@ -58,6 +58,14 @@ def snapshot(match, candidate, offer):
         weights=engine.WEIGHTS,
         date=timezone.localdate().isoformat(),
     )
+    from .models import CandidateOfferReviewAnswer
+
+    data['review_answers'] = list(
+        CandidateOfferReviewAnswer.objects.filter(review__match_id=match.pk)
+        .order_by('question_key', '-pk')
+        .distinct('question_key')
+        .values('question_key', 'pk', 'fingerprint', 'value')
+    )
     fingerprint = hashlib.sha256(
         json.dumps(data, cls=DjangoJSONEncoder, sort_keys=True).encode()
     ).hexdigest()
@@ -75,12 +83,22 @@ def calculate(candidate, offer, *, offer_revision=None):
         latest = match.evaluations.order_by('-id').first()
         if latest and latest.fingerprint == fingerprint:
             return latest
+    from .models import CandidateOfferReview
+    from .offer_review_services import confirmed_values
+
+    review = (
+        CandidateOfferReview.objects.filter(match=match)
+        .select_related('match__candidate', 'match__offer')
+        .first()
+    )
+    confirmations = confirmed_values(review) if review else {}
     result = engine.evaluate(
         data['candidate'],
         data['offer'],
         data['requirements'],
         data['facts'],
         today=timezone.localdate(),
+        confirmations=confirmations,
     )
     evaluation = MatchEvaluation.objects.create(
         match=match,
@@ -115,7 +133,8 @@ def decide(match_id, evaluation_id, value, *, by_adviser):
     ):
         raise StaleEvaluation('Recalculate before deciding')
     if value == 'retained' and (
-        evaluation.result['blocked'] or not evaluation.result['matched']
+        evaluation.result['blocked']
+        or not (evaluation.result['matched'] or evaluation.result.get('provisional'))
     ):
         raise ValueError(
             'Unresolved blocking condition or no established correspondence'

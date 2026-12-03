@@ -183,6 +183,9 @@ class WorkspaceTests(TestCase):
                 for city in ('Metz', 'Luxembourg'):
                     if editor == 'workspace':
                         payload = self.payload()
+                        payload.pop(
+                            'country', None
+                        )  # Legacy client without a selector.
                         payload['city'] = city
                         response = self.client.post(
                             self.url('employer_offer_edit'), payload
@@ -209,6 +212,53 @@ class WorkspaceTests(TestCase):
                         self.assertEqual(self.offer.data['country'], 'FR')
                     else:
                         self.assertNotIn('country', self.offer.data)
+
+    def test_explicit_workplace_country_is_saved_and_used_by_both_editors(self):
+        from eures_beta.employers.matching_requirements import for_matching
+
+        for editor in ('workspace', 'import'):
+            with self.subTest(editor=editor):
+                self.offer.structured_requirements = {'country': 'FR'}
+                self.offer.save()
+                if editor == 'workspace':
+                    payload = self.payload()
+                    payload.update(city='Luxembourg', country='LU')
+                    response = self.client.post(
+                        self.url('employer_offer_edit'), payload
+                    )
+                    self.assertEqual(response.status_code, 302)
+                else:
+                    data = {**self.offer.data, 'country': 'LU', 'city': 'Luxembourg'}
+                    response = self.client.post(
+                        '/api/job-offers/' + str(self.offer.pk) + '/',
+                        json.dumps(
+                            {
+                                'action': 'save',
+                                'revision': self.offer.revision,
+                                'data': data,
+                            }
+                        ),
+                        content_type='application/json',
+                    )
+                    self.assertEqual(response.status_code, 200)
+                self.offer.refresh_from_db()
+                self.assertEqual(self.offer.data['country'], 'LU')
+                self.assertEqual(
+                    for_matching(self.offer.data, self.offer.structured_requirements)[
+                        'country'
+                    ],
+                    'LU',
+                )
+
+    def test_country_select_is_available_and_rejects_an_unknown_new_choice(self):
+        response = self.client.get(self.url('employer_offer_edit'))
+        self.assertContains(response, 'name="country"')
+        payload = self.payload()
+        payload['country'] = 'INVALID'
+        response = self.client.post(self.url('employer_offer_edit'), payload)
+        self.assertEqual(response.status_code, 200)
+        self.offer.refresh_from_db()
+        self.assertNotEqual(self.offer.data.get('country'), 'INVALID')
 
     def test_revoked_access_and_expired_session(self):
         values = self.payload()

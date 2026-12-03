@@ -9,8 +9,6 @@
             <p>{{ match.offer.data.companyName }}</p>
           </div>
           <p class="adviser-match-score adviser-match-score--{{ rating.0 }}">
-            <span>{% translate "Confirmed points" %}</span>
-            <strong>{{ evaluation.result.established|floatformat:"-2" }}/100</strong>
             <span>{{ rating.1 }}</span>
           </p>
         </div>
@@ -50,6 +48,8 @@
     </header>
     <div class="adviser-matching-panel-body">
       {% include "matching/evidence.html" with evidence=matching.evidence %}
+      {% include "matching/technical_details.html" with technical_details=matching.technical_details %}
+      <p><a href="{% url 'adviser_offer' match.offer.pk %}?lang={{ dashboard_language }}">{% translate "Complete and confirm this offer with the employer" %}</a></p>
       <div class="invitation-compose adviser-match-summary">
         <section class="invitation-card"
                  aria-labelledby="match-candidate-{{ match.pk }}">

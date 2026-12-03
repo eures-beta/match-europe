@@ -1,99 +1,51 @@
-# Reprise du projet
+# Reprise — mentions techniques du descriptif dans le dialogue
 
-Dépôt conseiller avec compte employeur propriétaire, précréé actif si nécessaire :
-[parcours et vérifications](docs/ADVISER_OFFER_DEPOSIT.md), confirmation téléphonique suffisante.
+Branche locale `codex/matching-evidence-occupation`, worktree
+`/Users/ericbarthelemy/Documents/EURES-beta-matching-evidence`.
+Ce lot prolonge le commit local `5ad05da` (précisions métier et confirmations v9).
+Publication directe sur `main` demandée par Eric, sans PR. Les commits métier sont
+conservés sans squash. Le push déclenche les contrôles GitHub puis, en cas de
+succès, le relais automatique de production prévu par le dépôt ; aucun déploiement
+manuel n’est lancé dans cette demande. Vérifier séparément CI et livraison effective.
 
-La consultation des offres employeur livrée par #242 inclut toutes les offres
-enregistrées et leur détail en lecture seule, indépendamment de leur éligibilité
-au matching. Voir [le contrat](docs/ADVISER_EMPLOYER_OFFERS.md).
+## Comportement actuel
 
-Vérifier GitHub, les CI et l'environnement avant toute opération : ce document
-ne prouve aucun déploiement et n'autorise aucune fusion.
+Les formulaires gardent le catalogue commun candidat/employeur et les limites 5+3.
+À l’ouverture du dialogue ou du formulaire guidé candidat, Albert peut extraire
+jusqu’à huit mentions techniques explicites, même absentes du catalogue. Libellé
+littéral et citation vérifiés, qualifications conservées ; aucun besoin employeur
+validé, compétence de catalogue, point, pénalité ou rejet n’en est déduit.
+Les mentions identiques aux priorités déjà demandées ne sont pas redemandées.
 
-## Invitation candidat
+Les réponses restent propres à l’offre. Une case distincte autorise la conservation
+d’un oui/non général dans `matching_answers` (`offer_topic`). Une autre offre avec
+le même libellé littéral peut rappeler cette réponse et demande sa reconfirmation.
+Aucun synonyme, traduction, matériau ou équipement voisin n’est assimilé. Le candidat
+peut retirer cette réponse depuis son profil ; ses réponses passées restent tracées.
 
-Objet EURES et introduction contextualisée FR/EN/DE, salutation sans prénom.
-Identité et structure du conseiller reprises du compte, replis sans identité
-inventée ; liens, notice et logos conservés. La relance reste inchangée.
+`matching/description_topics.py` prépare un cache interne par offre, versionné,
+avec bail et appel réseau hors transaction. Une modification du texte invalide
+le cache ; une citation et question inchangées gardent leur confirmation. Les
+retours périmés sont refusés. Échec explicite, nouvel essai après cinq minutes.
+Le score et les services de réponse n’appellent pas Albert.
 
-## À lire pour reprendre
+## Données et vérification
 
-- [Vue d'ensemble](docs/VUE_ENSEMBLE.md) : rôles, domaines et parcours.
-- [Décisions actuelles](docs/DECISIONS.md) : contrats validés et raisons.
-- [Retours récurrents](docs/AGENT_FEEDBACK.md) : erreurs à ne pas reproduire.
-- [Guide des agents](docs/AGENT_WORKFLOW.md) : procédures ciblées et fin de tâche.
-- [Documentation](docs/DOCUMENTATION.md) : budgets, entretien et historique Git.
+Migration additive employers.0014 : `JobOffer.conversation_topics`, JSON vide et
+régénérable, distinct des exigences de l’offre. Pas de remplissage historique.
+119 tests ciblés réussis : extraction littérale, cache, réponses, rappel sur une
+autre offre, retrait, invalidation ciblée, droits, CSRF, profil et migrations non vides.
+Les 12 cas extraction/conversation ont été revérifiés après le dernier ajustement
+d’identité littérale. Contrôles Django, absence de migration manquante, Black,
+HTML et gettext FR/DE réussis. Aucun JavaScript n’est modifié par ce lot.
 
-## Matching au dépôt du profil candidat
+Recette navigateur locale en simulation explicite : ajout de « Soudage TIG sur
+aluminium » au descriptif fictif, question avec citation et avertissement hors score,
+réponse confirmée et conservée volontairement dans le profil. Albert réel non testé.
+Aucune donnée réelle ni production modifiée.
 
-`codex/candidate-profile-matching` est empilée sur #243 : création du profil vérifié
-et modification confirmée déclenchent le calcul après commit sur les offres existantes.
-Décisions du conseiller et consentements conservés ; aucun rattrapage global des
-anciens profils. Calcul synchrone, sans relance automatique en cas d’erreur.
-
-## Travail en revue
-
-La pile contient des changements encore non fusionnés : ne pas les présenter
-comme déjà déployés. Son ordre et ses SHA sont des informations GitHub périssables,
-pas une liste à dupliquer dans ce fichier.
-
-- [#203](https://github.com/eures-beta/match-europe/pull/203) : design system Bootstrap/ECL.
-- [#209](https://github.com/eures-beta/match-europe/pull/209) : validation CI interne
-  portée par push ; les jobs pull_request ignorés ne remplacent pas cette preuve.
-- [#211](https://github.com/eures-beta/match-europe/pull/211) : CSS web externe et lint.
-- [#216](https://github.com/eures-beta/match-europe/pull/216) : noms Push neutres,
-  nouveau contexte VAPID et renouvellement des abonnements existants autorisés.
-- [#226](https://github.com/eures-beta/match-europe/pull/226) : noms des modèles,
-  relations et objets PostgreSQL, avec migrations réversibles et données conservées.
-- [#228](https://github.com/eures-beta/match-europe/pull/228) : maintenance Python ;
-  [#229](https://github.com/eures-beta/match-europe/pull/229) et
-  [#230](https://github.com/eures-beta/match-europe/pull/230) : recherches bornées
-  et outillage de triage CodeQL.
-
-- Harmonisation des modèles : 11 tables, relations, contraintes et objets SQL
-  renommés en place ; [guide et retour arrière](docs/MODEL_NAMING.md).
-  Prévoir les verrous DDL au déploiement ; conserver les migrations historiques.
-
-Retirer les entrées après intégration et mise à jour des guides concernés.
-N'ajouter ici que ce qui change concrètement la prochaine reprise.
-
-## Points à vérifier selon la tâche
-
-- Python : [maintenance hebdomadaire](docs/PYTHON_RUNTIME.md) en revue ; activation
-  sur main et autorisation GitHub Actions de créer des PR à vérifier après fusion.
-- CodeQL : [triage des alertes initiales](docs/CODEQL_TRIAGE.md), corrections
-  d'extraction et protections démontrées. Vérifier le scan de la branche ; une PR
-  non fusionnée n'est pas une résolution sur `main`.
-- Migration : données existantes, relations, ContentTypes et permissions conservés,
-  aller-retour testé quand applicable ; pas de réécriture d'une migration publiée.
-- Push : réception et reprise sur les téléphones ciblés à vérifier manuellement.
-  Le modèle garde actuellement un seul abonnement par profil.
-  Le changement de contexte VAPID change la clé ; préserver le renouvellement décrit
-  dans [le guide Push](docs/CANDIDATE_PUSH.md), pas un remplacement textuel aveugle.
-- Albert : clé et sources officielles préparées pour les appels réels ; les tests
-  utilisent une frontière simulée. Un test simulé ne prouve pas la disponibilité externe.
-- Production/recette : configuration et secrets dans les dépôts privés.
-  Vérifier le réglage effectif `DEMO_ACCOUNTS_ENABLED` et les protections de la
-  base fictive avant de promettre une recette peuplée. Une mise à jour du
-  contrôleur ne reconfigure pas automatiquement les anciennes recettes.
-- Suppression automatique selon les durées annoncées et revue juridique complète :
-  vérifier les capacités réellement implémentées dans [la notice](docs/DATA_PROTECTION.md).
-  Ne pas annoncer une purge effective sur la seule présence d'une durée dans un texte.
-
-## Historique
-
-Les anciens comptes rendus, variantes abandonnées et preuves de validation restent
-dans [l'historique Git de ce fichier](https://github.com/eures-beta/match-europe/commits/main/HANDOFF.md)
-et dans les PR citées. Aucun fichier d'archives n'est nécessaire.
-
-Catalogue métiers/compétences candidat et employeur : [contrat et validations](docs/COMMON_OCCUPATION_SKILLS.md). PR en préparation, sans fusion ni déploiement.
-
-Suite locale de #253 : clôture Albert et traitement partagé des dossiers.
-Voir [contrat et recette](docs/REVIEW_HANDOFF.md). Publication et recette 7 jours demandées.
-
-## Suite de la PR 291
-
-`codex/adviser-followup` suit désormais chaque matching dès sa création, avec
-ligne de vie, relances et embauche déclarée par l’employeur puis confirmée par
-le conseiller. Migrations additives 0028–0032 ; [contrat](docs/MATCH_FOLLOWUP.md).
-PR #292 sur #291 ; recette jetable 7 jours demandée. Aucune fusion ni livraison en production.
+Serveur local : `http://127.0.0.1:9072/`, base fictive propre au worktree.
+`.env` ignoré : e-mails désactivés et `ALBERT_SIMULATED=1`. Pour les tests :
+`make test 'MANAGE=$(LOAD_ENV) ALBERT_SIMULATED=0 REQUEST_METRICS_ENABLED=1 "$(PYTHON)" manage.py'`.
+Voir [matching](docs/MATCHING.md#mentions-du-descriptif-hors-catalogue),
+[catalogue](docs/COMMON_OCCUPATION_SKILLS.md) et [confirmations](docs/CANDIDATE_OFFER_CONFIRMATIONS.md).

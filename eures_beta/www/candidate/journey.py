@@ -339,6 +339,12 @@ def workflow(request, language):
                     value = skills_summary(value, language)
                     if not value:
                         continue
+                elif name == 'technical_details':
+                    from eures_beta.skills.job_details import summary as detail_summary
+
+                    value = detail_summary(value, language)
+                    if not value:
+                        continue
                 elif isinstance(field, forms.MultipleChoiceField):
                     value = '\n'.join(
                         str(dict(field.choices).get(item, item)) for item in value

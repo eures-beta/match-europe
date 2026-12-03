@@ -21,3 +21,8 @@
   font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
+
+[data-occupation-skills] .offer-suggestions blockquote {
+  margin-inline: 1rem;
+  overflow-wrap: anywhere;
+}

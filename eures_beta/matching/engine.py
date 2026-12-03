@@ -3,7 +3,7 @@
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-VERSION = 'availability-hours-pay-v5'
+VERSION = 'job-details-confirmations-v9'
 # Experimental point budget only: neither calibrated nor used for rejection/ranking.
 WEIGHTS = {
     'occupation': 10,
@@ -46,6 +46,31 @@ def iso_date(value):
         return None
 
 
+def related_occupation_codes(desired, offered):
+    """Shared official ROME links are discussion evidence, never equivalence."""
+    from eures_beta.occupations.catalog import occupation_index, rome_fiches
+
+    jobs, fiches = occupation_index(), rome_fiches()
+
+    def codes(references):
+        result = set()
+        for reference in references:
+            if reference.startswith('rome:'):
+                result.add(reference[5:])
+            else:
+                for link in jobs.get(reference, {}).get('rome', []):
+                    if link.get('relation') in (
+                        'skos:exactMatch',
+                        'skos:closeMatch',
+                        'skos:broadMatch',
+                        'skos:narrowMatch',
+                    ):
+                        result.update(link.get('ficheCodes', []))
+        return result & fiches.keys()
+
+    return sorted(codes(desired) & codes(offered)) if desired and offered else []
+
+
 def number(value):
     try:
         result = Decimal(str(value))
@@ -54,7 +79,9 @@ def number(value):
         return None
 
 
-def evaluate(candidate, offer, requirements=None, facts=None, *, today):
+def evaluate(
+    candidate, offer, requirements=None, facts=None, *, today, confirmations=None
+):
     """Use explicit structured declarations only; blank/unchecked is never a refusal.
 
     requirements/facts are local supplements, not inferred from free text.
@@ -101,11 +128,28 @@ def evaluate(candidate, offer, requirements=None, facts=None, *, today):
         else set()
     )
     common_jobs = offered_jobs & desired_jobs
+    remembered = {
+        key: value['value']
+        for key, value in (candidate.get('matching_answers') or {}).items()
+    }
+    remembered_jobs = {
+        ref for ref in offered_jobs if remembered.get('occupation:' + ref) == 'yes'
+    }
+    common_jobs |= remembered_jobs
+    related_codes = (
+        related_occupation_codes(desired_jobs, offered_jobs) if not common_jobs else []
+    )
     add(
         'occupation',
         'occupation',
         'match' if common_jobs else 'unknown',
-        'occupation_interest' if common_jobs else 'occupation_unconfirmed',
+        (
+            'occupation_interest'
+            if common_jobs
+            else ('occupation_related' if related_codes else 'occupation_unconfirmed')
+        ),
+        expected=sorted(offered_jobs),
+        declared=sorted(desired_jobs),
         reference=next(
             iter(
                 sorted(common_jobs or (offered_jobs if len(offered_jobs) == 1 else []))
@@ -113,6 +157,9 @@ def evaluate(candidate, offer, requirements=None, facts=None, *, today):
             '',
         ),
     )
+    rows[-1]['related_rome_codes'] = related_codes
+    if related_codes:
+        rows[-1]['credit'] = 0.5
 
     occupations = {}
     for key, selection in selections.items():
@@ -323,13 +370,17 @@ def evaluate(candidate, offer, requirements=None, facts=None, *, today):
         add('contract', 'conditions', reason='contract_unconfirmed')
 
     working_time = requirements.get('working_time')
+    hours = number(requirements.get('weekly_hours'))
+    derived_full_time = not working_time and hours is not None and hours >= 35
+    if derived_full_time:
+        working_time = 'full'
     accepted_time = candidate.get('working_time') or []
     add(
         'working_time',
         'conditions',
         'match' if working_time and working_time in accepted_time else 'unknown',
         (
-            'working_time'
+            ('working_time_hours' if derived_full_time else 'working_time')
             if working_time and working_time in accepted_time
             else 'working_time_unconfirmed'
         ),
@@ -341,7 +392,26 @@ def evaluate(candidate, offer, requirements=None, facts=None, *, today):
     minimum = number(candidate.get('salary_amount'))
     maximum = number(salary.get('maximum'))
     comparison = pay_comparison(candidate, salary, requirements.get('weekly_hours'))
-    if comparison is not None:
+    if candidate.get('salary_preference') == 'discuss':
+        add(
+            'salary',
+            'salary',
+            'match',
+            'salary_discuss',
+            expected=(
+                dict(
+                    amount=str(maximum),
+                    period=salary.get('period'),
+                    basis=salary.get('basis'),
+                    weekly_hours=str(requirements.get('weekly_hours') or ''),
+                )
+                if maximum is not None
+                else ''
+            ),
+            declared='discuss',
+            reference=salary.get('currency', ''),
+        )
+    elif comparison is not None:
         add(
             'salary',
             'salary',
@@ -376,14 +446,116 @@ def evaluate(candidate, offer, requirements=None, facts=None, *, today):
     else:
         add('salary', 'salary', reason='salary_unconfirmed')
 
+    technical_details = []
+    from eures_beta.skills.job_details import catalogue as detail_catalogue
+    from eures_beta.occupations.unified import canonical
+
+    candidate_details = {
+        canonical(ref): values
+        for ref, values in (candidate.get('technical_details') or {}).items()
+    }
+    for ref, values in (offer.get('technicalDetails') or {}).items():
+        ref = canonical(ref)
+        catalogue = detail_catalogue(ref)
+        for key, requirement in values.items():
+            if key not in catalogue:
+                continue
+            experience = candidate_details.get(ref, {}).get(key, '')
+            technical_details.append(
+                dict(
+                    key='technical_detail',
+                    reference=key,
+                    dimension='details',
+                    state=(
+                        'match'
+                        if experience == 'independent'
+                        else (
+                            'mismatch' if experience == 'not_practised' else 'unknown'
+                        )
+                    ),
+                    reason='technical_experience',
+                    blocking=False,
+                    expected={'occupation': ref, 'requirement': requirement},
+                    declared=experience,
+                )
+            )
+            technical_details[-1]['confirmation_key'] = (
+                'technical_detail:' + key + ':' + ref
+            )
+    for row in [*rows, *technical_details]:
+        key = row['key'] + ':' + row['reference']
+        confirmation_key = row.get('confirmation_key', key)
+        value = (confirmations or {}).get(confirmation_key, remembered.get(key))
+        if row['key'] == 'schedule' and required_slots:
+            slot_values = [
+                (confirmations or {}).get('schedule:' + slot) for slot in required_slots
+            ]
+            if 'no' in slot_values:
+                value = 'no'
+            elif all(item == 'yes' for item in slot_values):
+                value = 'yes'
+            elif any(slot_values):
+                value = 'clarify'
+        # A current structured detail declaration takes precedence over an older general reply.
+        if (
+            row['key'] == 'technical_detail'
+            and row['declared']
+            and confirmation_key not in (confirmations or {})
+        ):
+            continue
+        if value in ('yes', 'no'):
+            row.update(
+                state='match' if value == 'yes' else 'mismatch',
+                reason=(
+                    'confirmed_in_conversation' if value == 'yes' else 'declared_gap'
+                ),
+                credit=0,
+            )
+            if value == 'yes':
+                row['blocking'] = False
+            else:
+                row['blocking'] = bool(
+                    (
+                        row['key'] == 'availability'
+                        and requirements.get('start_mandatory')
+                    )
+                    or (
+                        row['key'] == 'schedule'
+                        and requirements.get('schedule_mandatory')
+                    )
+                    or (
+                        row['key'] == 'permit'
+                        and row['reference']
+                        in requirements.get('mandatory_permits', [])
+                    )
+                )
+        elif value in ('conditional', 'clarify', 'changed'):
+            row.update(state='unknown', reason='confirmation_needed', blocking=False)
     dimensions = []
     for dimension, weight in WEIGHTS.items():
         group = [row for row in rows if row['dimension'] == dimension]
         active = [row for row in group if row['state'] != 'not_applicable']
         # A missing or inapplicable item never earns points. No renormalisation.
         unit = Decimal(weight) / len(group)
-        low = sum((unit for row in group if row['state'] == 'match'), Decimal(0))
-        unknown = sum((unit for row in group if row['state'] == 'unknown'), Decimal(0))
+        low = sum(
+            (
+                (
+                    unit
+                    if row['state'] == 'match'
+                    else unit * Decimal(str(row.get('credit', 0)))
+                )
+                for row in group
+            ),
+            Decimal(0),
+        )
+        unknown = sum(
+            (
+                unit * (1 - Decimal(str(row.get('credit', 0))))
+                for row in group
+                if row['state'] == 'unknown'
+            ),
+            Decimal(0),
+        )
         dimensions.append(
             dict(
                 key=dimension,
@@ -398,16 +570,25 @@ def evaluate(candidate, offer, requirements=None, facts=None, *, today):
     unresolved = round(sum(x['unresolved'] for x in dimensions), 2)
     blocked = any(row['blocking'] for row in rows)
     matched = sum(row['state'] == 'match' for row in rows)
+    provisional = sum(
+        row['state'] == 'unknown' and row.get('credit', 0) > 0 for row in rows
+    )
     return dict(
         version=VERSION,
         experimental=True,
         rows=rows,
+        technical_details=technical_details,
         dimensions=dimensions,
         established=established,
         unresolved=unresolved,
         blocked=blocked,
         matched=matched,
-        status='blocked' if blocked else ('review' if matched else 'insufficient'),
+        provisional=provisional,
+        status=(
+            'blocked'
+            if blocked
+            else ('review' if matched or provisional else 'insufficient')
+        ),
         # These question codes are for later conversation tooling; no messages sent.
         questions=[
             dict(key=row['key'], reference=row['reference'], reason=row['reason'])

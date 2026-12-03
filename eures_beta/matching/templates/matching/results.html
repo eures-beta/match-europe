@@ -55,8 +55,6 @@
                   <span class="result-sub">{{ entry.match.offer.data.companyName }} · {{ entry.match.offer.data.city }}</span>
                 </span>
                 <span class="result-score">
-                  <strong>{% if entry.result %}{{ entry.result.established|floatformat:"-2" }}{% else %}—{% endif %}</strong>
-                  <span>/ 100</span>
                   {% if entry.result %}<small>{{ entry.result.evidence.assessed }} / {{ entry.result.evidence.applicable }} {% translate "criteria evaluated" %}</small>{% endif %}
                 </span>
                 <span class="result-tags">
@@ -77,6 +75,7 @@
                 {% endif %}
                 {% include "matching/dimensions.html" with result=entry.result %}
                 {% include "matching/evidence.html" with evidence=entry.result.evidence %}
+                {% include "matching/technical_details.html" with technical_details=entry.result.technical_details %}
                 {% include "matching/notes.html" with result=entry.result %}
               {% else %}
                 <p>{% translate "No evaluation yet." %}</p>
@@ -112,17 +111,11 @@
             <p>{% translate "Human decision" %}: <strong>{{ decision }}</strong></p>
             {% if evaluation %}<p class="result-caption">{% translate "Calculated on" %}: {{ evaluation.created_at }}</p>{% endif %}
           </div>
-          <div class="result-score result-score-large">
-            <span>{% translate "Confirmed points" %}</span>
-            <strong>{% if result %}{{ result.established|floatformat:"-2" }}{% else %}—{% endif %}</strong>
-            <span>/ 100</span>
-            <span>{% translate "Experimental" %}</span>
-          </div>
         </section>
         {% if result %}
           {% include "matching/evidence.html" with evidence=result.evidence %}
+          {% include "matching/technical_details.html" with technical_details=result.technical_details %}
         {% endif %}
-        <p>{% translate "Occupation preferences are shown for discussion and do not add points." %}</p>
         <p>{{ match.candidate.get_project_mode_display }}</p>
         {% if occupation_labels %}
           <ul>

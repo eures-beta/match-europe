@@ -38,6 +38,7 @@
         {% endif %}
       </details>
       {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+      {% include "matching/description_topics_status.html" %}
       {% if form.errors %}
         <p role="alert">{% translate "Review the conditions before recording your answer." %}</p>
       {% endif %}
@@ -77,6 +78,16 @@
         <form method="post" class="confirmation-form">
           {% csrf_token %}
           <input type="hidden" name="token" value="{{ proposal.token }}">
+          {% if current.kind == "occupation" or current.kind == "skill" or current.kind == "technical_detail" or current.kind == "offer_topic" %}
+            {% if proposal.value == "yes" or proposal.value == "no" %}
+              <p>
+                <label>
+                  <input type="checkbox" name="remember_profile">
+                  {% translate "Also remember this explicit answer in my profile for future matching" %}
+                </label>
+              </p>
+            {% endif %}
+          {% endif %}
           {% if proposal.patch %}
             <p>
               <label>
@@ -97,6 +108,7 @@
     {% elif current %}
       <section class="conversation-thread" aria-labelledby="question-title">
         <h2 id="question-title" class="dialogue-bubble">{{ prompt }}</h2>
+        {% include "matching/description_topic.html" %}
         {% for turn in turns %}
           <p class="dialogue-bubble{% if turn.role == "candidate" %} dialogue-bubble-reply{% endif %}">
             <strong>{% if turn.role == "candidate" %}{% translate "Your reply" %}{% else %}Albert{% endif %}</strong>
@@ -112,6 +124,12 @@
             <input type="hidden" name="fingerprint" value="{{ form.fingerprint.value }}">
             <input type="hidden" name="previous" value="{{ form.previous.value }}">
             <input type="hidden" name="action" value="quick">
+            {% if current.kind == "occupation" or current.kind == "skill" or current.kind == "technical_detail" or current.kind == "offer_topic" %}
+              <label>
+                <input type="checkbox" name="remember_profile">
+                {% translate "Also remember this explicit answer in my profile for future matching" %}
+              </label>
+            {% endif %}
             <button class="primary-action" name="value" value="yes" type="submit">{% translate "Yes" %}</button>
             <button class="primary-action" name="value" value="no" type="submit">{% translate "No" %}</button>
           </form>
@@ -136,7 +154,7 @@
       </section>
     {% elif state.declined %}
       <section class="conversation-thread" aria-labelledby="declined-title">
-        <h2 id="declined-title">{% translate "We’ll stop here for this offer. Your profile stays unchanged and nothing is sent to the employer." %}</h2>
+        <h2 id="declined-title">{% translate "We’ll stop here for this offer. Nothing is sent to the employer." %}</h2>
         <a href="?lang={{ page_language }}&amp;question={{ state.declined.key|urlencode }}">{% translate "Change this answer" %}</a>
       </section>
     {% elif shared_conversation %}

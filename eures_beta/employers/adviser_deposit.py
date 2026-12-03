@@ -41,6 +41,7 @@ def confirm(offer, adviser, date):
             code='priority_selection_required',
         ) from None
     offer.phone_confirmed_on = date
+    offer.confirmed_by_adviser = adviser
     offer.phone_recorded_at = timezone.now()
     offer.phone_confirmed_revision = offer.revision
     offer.validated_at = timezone.now()

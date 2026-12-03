@@ -5,7 +5,15 @@ Calcul explicable, décisions, confirmations et conversations. Les interfaces so
 La présentation distingue points établis, critères évalués, incompatibilités,
 inconnus et critères sans objet. Le composant `templates/matching/evidence.html`
 et sa feuille `static/matching/evidence.css` sont partagés avec le conseiller,
-sans modifier les calculs enregistrés ni les pondérations.
+sans modifier les calculs enregistrés ni les pondérations. Les points expérimentaux
+sont consultables à la demande ; les critères compatibles et inconnus sont prioritaires.
+Les liens ROME partagés donnent 5 points métier provisoires, puis la réponse
+explicite du candidat affine cette partie à 10 ou 0. Les précisions métier sont
+affichées à part, hors score. Les confirmations actuelles affinent le calcul ; une
+autorisation distincte permet de conserver les réponses générales pour les futurs matchings.
+Le choix candidat explicite « salaire à discuter » apporte les 5 points salaire,
+avec un motif distinct d’une comparaison de montants ou d’un accord salarial.
+Une durée fixe ≥ 35 h vaut temps plein sauf choix explicite contraire.
 
 [Paquet applicatif](../) · [Architecture web](../../docs/ARCHITECTURE_WEB.md)
 
@@ -55,3 +63,5 @@ La migration `0027` précise le conseiller demandeur : `requested_by_adviser`,
 avec colonne, clé étrangère, index et contrainte NOT NULL harmonisés.
 
 - [match_lifecycle.py](match_lifecycle.py) — Étapes réelles du matching, planification et conclusion employeur/conseiller.
+
+- [description_topics.py](description_topics.py) — Prépare au plus huit mentions techniques littérales du descriptif pour le dialogue candidat, hors score et hors catalogue. Cache par offre avec bail, citations vérifiées, invalidation sur changement de texte et état indisponible explicite. Aucun appel réseau dans les calculs ou sous les verrous de réponse.

@@ -603,17 +603,17 @@ class LocalMatchingTests(TestCase):
         self.assertEqual(MatchEvaluation.objects.count(), before)
         self.assertEqual(MatchDecision.objects.count(), 0)
 
-    def test_detail_score_is_visible_without_an_expand_action(self):
+    def test_detail_prioritises_evidence_and_keeps_experimental_points_available(self):
         match = self.match('unknown')
         response = self.client.get(
             reverse('matching_detail', args=[match.pk]), {'lang': 'fr'}
         )
-        self.assertContains(response, 'Points établis')
+        self.assertContains(response, 'Points expérimentaux')
         self.assertContains(response, 'Critères évalués')
         self.assertContains(response, 'Détail du score')
         self.assertContains(response, 'Points à confirmer')
         self.assertContains(response, 'Points forts')
         self.assertContains(response, 'Incompatibilités explicites')
-        self.assertNotContains(response, '<details')
+        self.assertContains(response, '<details>')
         self.assertTrue(response.context['result']['unknowns'])
         self.assertTrue(response.context['result']['strengths'])

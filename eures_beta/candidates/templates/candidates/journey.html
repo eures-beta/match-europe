@@ -1,8 +1,8 @@
 {% extends "candidates/landing.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block page_title %}{% if error_summary %}{% translate "Error" %} — {% endif %}{% blocktranslate with title=title %}Step {{ step }} of 4: {{ title }}{% endblocktranslate %} — {% translate "Candidate journey" context "candidate landing" %} — Match Europe{% endblock %}
 {% block candidate_content %}
-  <link rel="stylesheet" href="/static/skills/continuous.css">
+  <link rel="stylesheet" href="{% static 'skills/continuous.css' %}">
   <main id="main-content" class="section candidate-journey">
     <div class="shell">
       <nav aria-label="{% translate 'Your progress' %}">
@@ -279,7 +279,8 @@
   {% if step == 1 %}
     {% include "employer/occupation_strings.html" %}
     <script src="/static/candidate/skill-selection.js" defer></script>
-    <script src="/static/skills/continuous.js" defer></script>
+    <script src="{% static 'skills/continuous.js' %}?v=job-details-2" defer></script>
+    <script src="{% static 'skills/job-details.js' %}?v=job-details-2" defer></script>
     {{ reference_rows|json_script:"candidate-reference-rows" }}
   {% endif %}
   {% if step == 2 or step == 4 %}

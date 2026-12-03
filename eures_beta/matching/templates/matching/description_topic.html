@@ -1,0 +1,10 @@
+{% load i18n %}
+{% if current.kind == "offer_topic" %}
+  <p>{% translate "This technical mention comes from the offer text. It is a topic to clarify, not a validated requirement. It does not add or remove points." %}</p>
+  <blockquote>
+    {{ current.presented.expected.quote }}
+  </blockquote>
+  {% if current.remembered %}
+    <p>{% translate "You previously declared" %} : {% if current.remembered.value == "yes" %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}. {% translate "Confirm what applies to this offer; similar wording does not prove equivalent experience." %}</p>
+  {% endif %}
+{% endif %}

@@ -25,3 +25,7 @@ voir [le parcours email et espace candidat](../../../docs/CANDIDATE_OFFER_EMAIL.
 Le profil ouvert depuis un e-mail utilise toujours la page web, même si Push
 est configuré. Aucune installation PWA ni activation de notifications n’est
 proposée dans ce parcours ; les routes techniques existantes sont conservées.
+
+Le profil présente les réponses explicitement conservées pour les prochains matchings et permet leur retrait par POST propriétaire, avec CSRF et contrôle de version. Les réponses par offre restent tracées.
+
+Le profil présente et permet de retirer aussi les réponses conservées à une mention littérale de descriptif, sans transformer cette mention en choix du catalogue.

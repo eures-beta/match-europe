@@ -1,12 +1,26 @@
 {% extends "users/adviser_workspace.html" %}
-{% load i18n %}
+{% load static i18n %}
+{% block extra_head %}
+  {{ block.super }}
+  <link rel="stylesheet"
+        href="{% static 'skills/continuous.css' %}?v=job-details-2">
+  <script src="{% static 'skills/continuous.js' %}?v=job-details-2" defer></script>
+  <script src="{% static 'skills/job-details.js' %}?v=job-details-2" defer></script>
+  <script src="{% static 'skills/offer-suggestions.js' %}?v=job-details-2"
+          defer></script>
+{% endblock %}
 {% block page_title %}{{ offer.data.title }} — Match Europe{% endblock %}
 {% block adviser_content %}
   <section class="invitation-card">
     <a href="{% url 'adviser_offers' %}">{% translate "Back to my deposited offers" %}</a>
     <h1>{{ offer.data.title }}</h1>
     <p>{{ offer.data.companyName }}</p>
-    <p>{% translate "Telephone confirmation" %} : {{ offer.phone_confirmed_on|date:"SHORT_DATE_FORMAT" }} — {{ offer.adviser.get_full_name|default:offer.adviser.email }}</p>
+    {% with confirmer=offer.confirmed_by_adviser|default:offer.adviser %}
+      {% if confirmer and offer.phone_confirmed_on %}
+        <p>{% translate "Telephone confirmation" %} : {{ offer.phone_confirmed_on|date:"SHORT_DATE_FORMAT" }} — {{ confirmer.get_full_name|default:confirmer.email }}</p>
+      {% endif %}
+    {% endwith %}
+    <p>{% translate "The adviser records information confirmed with the employer. This is not a direct validation by the employer." %}</p>
     <p>{{ offer.data.city }} — {{ contract_label }}</p>
     <p>{{ offer.data.description|linebreaksbr }}</p>
     {% if offer.phone_confirmed_revision != offer.revision %}
@@ -20,6 +34,7 @@
         <form method="post">
           {% csrf_token %}
           {{ form.as_p }}
+          {% include "occupations/continuous.html" with skills_role="employer" %}
           <fieldset><legend>{% translate "Employer contact" %}</legend>{{ contact.as_p }}</fieldset>
           <fieldset><legend>{% translate "Telephone confirmation" %}</legend>{{ phone_form.as_p }}</fieldset>
           <button type="submit" class="primary-action">{% translate "Save and start matching" %}</button>

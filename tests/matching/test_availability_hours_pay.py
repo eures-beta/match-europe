@@ -14,6 +14,104 @@ from eures_beta.matching.presentation import present
 
 
 class AvailabilityHoursPayTests(SimpleTestCase):
+    def test_fixed_weekly_hours_from_35_count_as_full_time(self):
+        candidate = {'working_time': ['full']}
+        for hours in ('35', '39', '35.01'):
+            with self.subTest(hours=hours):
+                row = self.row('working_time', candidate, {'weekly_hours': hours})
+                self.assertEqual(row['state'], 'match')
+                self.assertEqual(row['reason'], 'working_time_hours')
+                self.assertEqual(row['expected'], 'full')
+        for hours in ('34.99', None):
+            self.assertEqual(
+                self.row('working_time', candidate, {'weekly_hours': hours})['state'],
+                'unknown',
+            )
+        self.assertEqual(
+            self.row(
+                'working_time',
+                candidate,
+                {'weekly_hours': '39', 'working_time': 'part'},
+            )['state'],
+            'unknown',
+        )
+        self.assertEqual(
+            self.row(
+                'working_time', {'working_time': ['part']}, {'weekly_hours': '39'}
+            )['state'],
+            'unknown',
+        )
+
+    def test_old_39_hour_guided_answer_now_matches_full_time(self):
+        requirements = for_matching(
+            {
+                'clarifications': {
+                    'hours': 'Nombre d’heures fixe · 39 · Heures par semaine · Journée'
+                }
+            },
+            {},
+        )
+        row = self.row('working_time', {'working_time': ['full']}, requirements)
+        self.assertEqual(row['state'], 'match')
+        variable = for_matching(
+            {
+                'clarifications': {
+                    'hours': 'Variable weekly hours · 35–39 · Hours per week'
+                }
+            },
+            {},
+        )
+        self.assertEqual(
+            self.row('working_time', {'working_time': ['full']}, variable)['state'],
+            'unknown',
+        )
+
+    def test_explicit_salary_discussion_awards_all_five_points(self):
+        salary = {
+            'maximum': '2600',
+            'currency': 'EUR',
+            'period': 'month',
+            'basis': 'net',
+        }
+        for requirements in ({}, {'salary': salary, 'weekly_hours': '39'}):
+            with self.subTest(requirements=requirements):
+                result = evaluate(
+                    {'salary_preference': 'discuss'},
+                    {},
+                    requirements,
+                    today=date(2026, 12, 2),
+                )
+                row = next(row for row in result['rows'] if row['key'] == 'salary')
+                self.assertEqual(
+                    (row['state'], row['reason']), ('match', 'salary_discuss')
+                )
+                self.assertEqual(
+                    next(d for d in result['dimensions'] if d['key'] == 'salary')[
+                        'established'
+                    ],
+                    5,
+                )
+                self.assertNotIn(
+                    'salary', [question['key'] for question in result['questions']]
+                )
+                for language in ('fr', 'en', 'de'):
+                    with translation.override(language):
+                        displayed = next(
+                            row
+                            for row in present(result, language)['rows']
+                            if row['key'] == 'salary'
+                        )
+                        self.assertTrue(displayed['declared_label'])
+                        self.assertIn('5', str(displayed['explanation']))
+                        if requirements:
+                            self.assertIn('2600', displayed['expected_label'])
+
+    def test_missing_salary_preference_does_not_mean_discussion(self):
+        for preference in (None, '', 'minimum'):
+            with self.subTest(preference=preference):
+                row = self.row('salary', {'salary_preference': preference}, {})
+                self.assertEqual(row['state'], 'unknown')
+
     def row(self, key, candidate, requirements):
         result = evaluate(candidate, {}, requirements, today=date(2026, 12, 2))
         return next(row for row in result['rows'] if row['key'] == key)

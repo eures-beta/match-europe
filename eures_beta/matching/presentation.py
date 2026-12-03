@@ -60,6 +60,24 @@ KEYS = {
     'working_time': _('Full-time or part-time'),
 }
 REASONS = {
+    'confirmed_in_conversation': _(
+        'Explicit answer confirmed by the candidate during the conversation.'
+    ),
+    'declared_gap': _(
+        'The candidate explicitly reported a difference. Human review is needed; no automatic rejection.'
+    ),
+    'confirmation_needed': _(
+        'The reply needs clarification and does not establish compatibility.'
+    ),
+    'working_time_hours': _(
+        'The fixed weekly duration is at least 35 hours, so the offer is treated as full-time. Full-time is among the candidate’s choices.'
+    ),
+    'salary_discuss': _(
+        'The candidate explicitly chose to discuss pay: all 5 salary points are awarded. This does not mean the offered salary has been accepted.'
+    ),
+    'occupation_related': _(
+        'The declared occupations share official ROME links: 5 provisional occupation points, pending confirmation of the candidate’s interest. This is not a skills confirmation.'
+    ),
     'availability_window': _(
         'Availability within the declared calendar window. An earlier start still needs confirmation; this is not a fixed earliest date.'
     ),
@@ -165,6 +183,23 @@ def present(result, language):
         elif row['key'] == 'mobility':
             reference = countries.get(reference, '')
         expected, declared = row.get('expected', ''), row.get('declared', '')
+        if row['key'] == 'occupation':
+            from eures_beta.occupations.unified import resolve_reference
+
+            def occupation_labels(values):
+                return (
+                    ', '.join(
+                        job['label']
+                        for value in values
+                        if (job := resolve_reference(value, language))
+                    )
+                    if isinstance(values, list)
+                    else values
+                )
+
+            expected, declared = occupation_labels(expected), occupation_labels(
+                declared
+            )
         if row['key'] == 'working_time':
             choices = dict(ConditionsForm.base_fields['working_time'].choices)
             expected = choices.get(expected, '')
@@ -174,6 +209,8 @@ def present(result, language):
         if row['key'] == 'salary':
 
             def pay_label(value):
+                if value == 'discuss':
+                    return _('To discuss')
                 if not isinstance(value, dict):
                     return value
                 periods = dict(ConditionsForm.base_fields['salary_period'].choices)
@@ -200,16 +237,53 @@ def present(result, language):
                 'expected_label': expected,
                 'declared_label': declared,
                 'state_label': STATES[row['state']],
-                'explanation': REASONS[row['reason']],
+                'explanation': (
+                    _(
+                        'The declared occupations share official ROME links. This is a lead to examine, not an equivalence or confirmed interest in this position. No occupation points are awarded.'
+                    )
+                    if row['reason'] == 'occupation_related' and not row.get('credit')
+                    else REASONS[row['reason']]
+                ),
             }
         )
     counts = {
         state: sum(row['state'] == state for row in rows)
         for state in ('match', 'mismatch', 'unknown', 'not_applicable')
     }
+    from eures_beta.skills.job_details import (
+        catalogue as detail_catalogue,
+        REQUIREMENTS,
+        EXPERIENCE,
+    )
+
+    details = []
+    for row in result.get('technical_details', []):
+        item = detail_catalogue(row['expected']['occupation'], language).get(
+            row['reference']
+        )
+        if item:
+            details.append(
+                {
+                    **row,
+                    'label': item['label'],
+                    'state_label': STATES[row['state']],
+                    'expected_label': REQUIREMENTS[row['expected']['requirement']],
+                    'declared_label': (
+                        REASONS[row['reason']]
+                        if row['reason']
+                        in (
+                            'confirmed_in_conversation',
+                            'declared_gap',
+                            'confirmation_needed',
+                        )
+                        else EXPERIENCE.get(row['declared'], _('To clarify'))
+                    ),
+                }
+            )
     return {
         **result,
         'rows': rows,
+        'technical_details': details,
         'evidence': {
             **counts,
             'assessed': counts['match'] + counts['mismatch'],
@@ -217,6 +291,10 @@ def present(result, language):
             'offer_skills_missing': any(
                 row['key'] == 'skills' and row['state'] == 'unknown' for row in rows
             ),
+            'established': result['established'],
+            'related_occupations': [
+                row for row in rows if row['reason'] == 'occupation_related'
+            ],
         },
         'strengths': [row for row in rows if row['state'] == 'match'],
         'incompatibilities': [row for row in rows if row['state'] == 'mismatch'],

@@ -235,7 +235,7 @@ def handle(
 
 
 def condition_identity(presented):
-    if presented['key'] in {'occupation', 'employer'}:
+    if presented['key'] in {'occupation', 'employer', 'offer_topic'}:
         return None
     expected = presented['expected']
     if isinstance(expected, dict):

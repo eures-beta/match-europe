@@ -53,6 +53,10 @@ class ReplyForm(forms.Form):
 
 
 class AcceptForm(forms.Form):
+    remember_profile = forms.BooleanField(
+        label=_('Also remember this explicit answer in my profile for future matching'),
+        required=False,
+    )
     token = forms.CharField(max_length=16000, widget=forms.HiddenInput)
     update_profile = forms.BooleanField(
         label=_('I confirm this change to my general profile'), required=False
@@ -72,6 +76,10 @@ def conversation(request, pk):
         pk=pk,
     )
     language = selected_language(request)
+    from eures_beta.matching import description_topics
+
+    if request.method == 'GET':
+        description_topics.prepare(obj.match.offer)
     state = offer_reviews.review_state(obj)
     rows = display_rows(state['rows'], language)
     key = request.POST.get('key') or request.GET.get('question')
@@ -155,7 +163,10 @@ def conversation(request, pk):
                 if payload['patch'] and not accepted.cleaned_data['update_profile']:
                     raise ValueError
                 event, patch = dialogue.accept(
-                    request.user, pk, accepted.cleaned_data['token']
+                    request.user,
+                    pk,
+                    accepted.cleaned_data['token'],
+                    remember_profile=accepted.cleaned_data['remember_profile'],
                 )
                 if patch:
                     profile = event.review.match.candidate
@@ -303,6 +314,7 @@ def conversation(request, pk):
             ],
             page_language=language,
             language_question=current['key'] if current else '',
+            topic_status=description_topics.current(obj.match.offer)['status'],
             **workflow_context(obj),
         ),
         status=status,

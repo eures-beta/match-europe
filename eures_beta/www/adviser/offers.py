@@ -23,6 +23,7 @@ from eures_beta.www.employer.forms import EmployerContactForm
 from eures_beta.www.employer.imports import import_response, read_source_response
 from eures_beta.www.employer.pages import render_page
 from eures_beta.www.employer.workspace import OfferEditForm
+from eures_beta.employers.occupation_selection import skill_references
 from .offer_forms import DepositSetupForm, PhoneConfirmationForm
 
 
@@ -132,8 +133,8 @@ def detail(request, id):
         offer = get_object_or_404(
             JobOffer.objects.select_for_update(),
             pk=id,
-            adviser=request.user,
             employer__kind='employer',
+            employer__is_active=True,
         )
         form = OfferEditForm(
             request.POST if request.method == 'POST' else None, offer=offer
@@ -165,6 +166,12 @@ def detail(request, id):
                 )
             else:
                 offer.data = form.offer_data
+                if 'country' in form.data:
+                    offer.structured_requirements = {
+                        key: value
+                        for key, value in offer.structured_requirements.items()
+                        if key != 'country'
+                    }
                 offer.contact = contact.cleaned_data
                 offer.revision += 1
                 try:
@@ -185,6 +192,9 @@ def detail(request, id):
             'phone_form': phone,
             'dashboard_language': selected_language(request),
             'deposit_tab': True,
+            'skills_occupations': ' '.join(
+                skill_references(offer.data.get('occupation', {}))
+            ),
             'contract_label': dict(form.fields['contractType'].choices).get(
                 offer.data.get('contractType'), ''
             ),

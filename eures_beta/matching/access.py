@@ -37,10 +37,12 @@ def matchable_offers():
     )
     for field in required:
         offer_ready &= ~Q(**{f'data__{field}': ''}) & ~Q(**{f'data__{field}': None})
-    confirmation = Q(phone_recorded_at__isnull=True) | Q(
-        adviser__isnull=False,
-        phone_confirmed_on__isnull=False,
-        phone_confirmed_revision=F('revision'),
+    confirmation = Q(phone_recorded_at__isnull=True) | (
+        (Q(confirmed_by_adviser__isnull=False) | Q(adviser__isnull=False))
+        & Q(
+            phone_confirmed_on__isnull=False,
+            phone_confirmed_revision=F('revision'),
+        )
     )
     return (
         employer_offers()

@@ -30,3 +30,8 @@ employeur. Les styles communs sont partagés plutôt que copiés dans les templa
 - [review.js](review.js) — Interactions de relecture et de validation des informations importées.
 - [site.css](site.css) — Base historique des pages employeur et de plusieurs pages communes.
 - [workspace.css](workspace.css) — Présentation des données et actions de l'espace employeur.
+
+La relecture conserve le pays choisi et les valeurs source historiques ;
+`review-steps.js` place le sélecteur pays avec le lieu de travail.
+
+La relecture conserve `technicalDetails` séparément de `occupationSkills`, avec le composant partagé skills/job-details.js.

@@ -171,6 +171,9 @@
         <a {% if section == "employers" %}class="offer-sheet-close"{% endif %}
            href="{% querystring entry=None %}#history-title">{% translate "Close details" %}</a>
       </header>
+      {% if section == "employers" and selected_entry.employer_id %}
+        <p><a href="{% url 'adviser_offer' selected_entry.pk %}?lang={{ dashboard_language }}">{% translate "Complete and confirm this offer with the employer" %}</a></p>
+      {% endif %}
       {% if section == "candidates" %}
         {% for title, rows in candidate_answers %}
           {% if rows %}

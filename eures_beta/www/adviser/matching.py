@@ -246,6 +246,7 @@ def matching_context(request, match, evaluation):
         rating=rating,
         dimensions=result['dimensions'],
         evidence=result['evidence'],
+        technical_details=result['technical_details'],
         comparisons=list(comparison_rows(result['rows'])),
         criteria=[
             (_('Incompatibilities'), group_criteria(result['incompatibilities']), ''),

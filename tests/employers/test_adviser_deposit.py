@@ -148,7 +148,7 @@ class AdviserDepositTests(TestCase):
             403,
         )
 
-    def test_changed_revision_needs_new_confirmation_and_other_adviser_cannot_edit(
+    def test_changed_revision_needs_new_confirmation_and_any_adviser_can_edit(
         self,
     ):
         self.setup_deposit()
@@ -158,7 +158,7 @@ class AdviserDepositTests(TestCase):
         self.assertNotIn(offer, access.matchable_offers())
         self.client.force_login(self.other)
         self.assertEqual(
-            self.client.get(reverse('adviser_offer', args=[offer.pk])).status_code, 404
+            self.client.get(reverse('adviser_offer', args=[offer.pk])).status_code, 200
         )
 
     def test_real_matching_is_calculated_without_an_employer_account(self):
@@ -238,11 +238,43 @@ class AdviserDepositTests(TestCase):
         self.assertEqual(offer.data['companyName'], 'Updated company')
         self.assertEqual(offer.revision, 2)
         self.assertEqual(offer.phone_confirmed_revision, 2)
+        self.assertEqual(offer.confirmed_by_adviser, self.adviser)
         self.assertIn(offer, access.matchable_offers())
         response = self.client.post(url, {**values, 'title': 'Stale overwrite'})
         self.assertTrue(response.context['form'].errors)
         offer.refresh_from_db()
         self.assertEqual(offer.data['companyName'], 'Updated company')
+
+    def test_another_adviser_can_confirm_without_changing_original_depositor_or_owner(
+        self,
+    ):
+        self.setup_deposit()
+        self.deposit()
+        offer = JobOffer.objects.get()
+        original_owner = offer.employer_id
+        self.client.force_login(self.other)
+        url = reverse('adviser_offer', args=[offer.pk])
+        page = self.client.get(url)
+        values = {
+            key: value
+            for key, value in page.context['form'].initial.items()
+            if key in page.context['form'].fields
+        }
+        values.update(
+            revision=offer.revision,
+            phone_confirmed='true',
+            confirmed_on=timezone.localdate().isoformat(),
+        )
+        for field in ('occupationSkills', 'technicalDetails'):
+            values[field] = json.dumps(values.get(field, {}))
+        values.update({'contact-' + key: val for key, val in self.contact.items()})
+        self.assertEqual(self.client.post(url, values).status_code, 302)
+        offer.refresh_from_db()
+        self.assertEqual(offer.confirmed_by_adviser, self.other)
+        self.assertEqual(offer.adviser, self.adviser)
+        self.assertEqual(offer.employer_id, original_owner)
+        self.assertEqual(offer.phone_confirmed_revision, offer.revision)
+        self.assertIn(offer, access.matchable_offers())
 
     def test_deposit_has_the_same_business_rights_in_all_environments(self):
         for environment in ('local', 'preview', 'production'):
@@ -253,6 +285,42 @@ class AdviserDepositTests(TestCase):
             ):
                 self.setup_deposit(email=environment + '@sample.example')
                 self.assertEqual(self.deposit().status_code, 201)
+
+    def test_adviser_can_complete_an_employer_offer_without_an_original_depositor(self):
+        self.data['occupation'].pop('version', None)
+        self.data['occupation'].pop('title', None)
+        offer = JobOffer.objects.create(
+            employer=self.employer,
+            session_key='fixture',
+            preparation_agreed_at=timezone.now(),
+            source_kind='manual',
+            data=self.data,
+            validated_at=timezone.now(),
+        )
+        url = reverse('adviser_offer', args=[offer.pk])
+        for language in ('fr', 'en', 'de'):
+            page = self.client.get(url, {'lang': language})
+            self.assertContains(page, 'data-job-details="true"')
+            self.assertContains(page, 'data-offer-suggestions="true"')
+        values = {
+            key: value
+            for key, value in page.context['form'].initial.items()
+            if key in page.context['form'].fields
+        }
+        values.update(
+            revision=offer.revision,
+            phone_confirmed='true',
+            confirmed_on=timezone.localdate().isoformat(),
+        )
+        for field in ('occupationSkills', 'technicalDetails'):
+            values[field] = json.dumps(values.get(field, {}))
+        values.update({'contact-' + key: val for key, val in self.contact.items()})
+        self.assertEqual(self.client.post(url, values).status_code, 302)
+        offer.refresh_from_db()
+        self.assertIsNone(offer.adviser_id)
+        self.assertEqual(offer.confirmed_by_adviser, self.adviser)
+        self.assertEqual(offer.employer, self.employer)
+        self.assertIn(offer, access.matchable_offers())
 
     def test_deposit_precreates_active_employer_and_owns_offer_without_company(self):
         self.setup_deposit()

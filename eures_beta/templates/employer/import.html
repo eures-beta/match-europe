@@ -231,6 +231,16 @@
                 <input id="review-city" name="city" required maxlength="50">
               </div>
               <div class="review-field">
+                <label for="review-country">{% translate "Workplace country" %}</label>
+                <select id="review-country" name="country">
+                  <option value="">{% translate "To clarify" %}</option>
+                  <option value="FR">{% translate "France" %}</option>
+                  <option value="LU">{% translate "Luxembourg" %}</option>
+                  <option value="BE">{% translate "Belgium" %}</option>
+                  <option value="DE">{% translate "Germany" %}</option>
+                </select>
+              </div>
+              <div class="review-field">
                 <label for="review-contractType">{% translate "Contract type" context "employer import" %}</label>
                 <select id="review-contractType" name="contractType" required>
                   <option value="">{% translate "To clarify" context "employer import" %}</option>
@@ -633,10 +643,12 @@
   "snapshot": "{% translate "Actual the preparation service response dated 15 October 2026 for the tested Moovijob offer. Location is approximate and must be confirmed. the preparation service did not generate the questions below." context "employer import" as translated_value_3 %}{{ translated_value_3|escapejs }}",
   "blank": "{% translate "Automatic reading of this source is not connected. Complete the form below; no information has been invented from your file or link." context "employer import" as translated_value_4 %}{{ translated_value_4|escapejs }}",
   "dataTitle": "{% translate "1. Your offer information" context "employer import" as translated_value_5 %}{{ translated_value_5|escapejs }}",
+  "countrySource": "{% translate "{country} (please confirm)" as country_source_label %}{{ country_source_label|escapejs }}",
   "fields": {
     "title": "{% translate "Job title" context "employer import" as translated_value_6 %}{{ translated_value_6|escapejs }}",
     "companyName": "{% translate "Company" context "employer import" as translated_value_7 %}{{ translated_value_7|escapejs }}",
     "city": "{% translate "Exact workplace location" context "employer import" as translated_value_8 %}{{ translated_value_8|escapejs }}",
+    "country": "{% translate "Workplace country" as workplace_country_label %}{{ workplace_country_label|escapejs }}",
     "contractType": "{% translate "Contract type" context "employer import" as translated_value_9 %}{{ translated_value_9|escapejs }}",
     "description": "{% translate "Duties and working conditions" context "employer import" as translated_value_10 %}{{ translated_value_10|escapejs }}",
     "desiredProfile": "{% translate "Required skills and experience" context "employer import" as translated_value_11 %}{{ translated_value_11|escapejs }}"
@@ -1009,8 +1021,12 @@
     <script src="/static/employer/contact.js" defer></script>
     {% include "employer/occupation_strings.html" %}
     <script src="/static/employer/occupation-picker.js?v=bounded-search-4" defer></script>
-    <link rel="stylesheet" href="/static/skills/continuous.css">
-    <script src="/static/skills/continuous.js" defer></script>
+    <link rel="stylesheet"
+          href="{% static 'skills/continuous.css' %}?v=job-details-2">
+    <script src="{% static 'skills/continuous.js' %}?v=job-details-2" defer></script>
+    <script src="{% static 'skills/job-details.js' %}?v=job-details-2" defer></script>
+    <script src="{% static 'skills/offer-suggestions.js' %}?v=job-details-2"
+            defer></script>
     <script src="/static/employer/review.js?v=search-spacing-4" defer></script>
     {% include "employer/condition_strings.html" %}
     <script src="/static/employer/condition-fields.js?v=conditions-1" defer></script>

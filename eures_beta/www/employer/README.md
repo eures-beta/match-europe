@@ -1,6 +1,7 @@
 # Interface employer
 
-Import, relecture, offres et tableau de bord de l’employeur.
+Import, relecture, offres et tableau de bord de l’employeur. Le pays de travail
+est sélectionnable dans la relecture partagée et l’édition de l’offre.
 
 [Retour à la couche web](../) · [Architecture](../../../docs/ARCHITECTURE_WEB.md)
 
@@ -20,3 +21,5 @@ La lecture et la validation de l’import sont aussi réutilisées par le parcou
 - [workspace.py](workspace.py) — Présente les offres et traite les actions de leur propriétaire autorisé.
 
 Les habitudes de réponse du profil employeur passent par `/api/employer/profile/`, sans modification du modèle.
+
+L’éditeur conserve les précisions métier indépendantes dans `technicalDetails`, avec validation partagée du catalogue et des niveaux d’exigence.

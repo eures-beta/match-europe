@@ -26,6 +26,8 @@ from eures_beta.matching.services import StaleEvaluation
 from eures_beta.matching.presentation import readable_date
 
 LABELS = {
+    'offer_topic': _('Technical mention in the offer — outside the score'),
+    'technical_detail': _('Job-specific experience'),
     'occupation': _('Occupation interest'),
     'employer': _('Employer interest'),
     'skill': _('Declared skill'),
@@ -54,6 +56,10 @@ ANSWERS = [
 
 
 class AnswerForm(forms.Form):
+    remember_profile = forms.BooleanField(
+        label=_('Also remember this explicit answer in my profile for future matching'),
+        required=False,
+    )
     key = forms.CharField(max_length=250, widget=forms.HiddenInput)
     fingerprint = forms.CharField(max_length=64, widget=forms.HiddenInput)
     previous = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
@@ -271,6 +277,10 @@ def display_rows(rows, language):
         )
 
     def declared(name, value):
+        if name == 'technical_details':
+            from eures_beta.skills.job_details import summary as detail_summary
+
+            return detail_summary(value, language) or str(_('To clarify'))
         if name == 'available_from' and value:
             return readable_date(str(value))
         if name == 'occupation_references':
@@ -317,6 +327,22 @@ def display_rows(rows, language):
             )
         elif kind == 'skill':
             expected = skill_label(expected)
+        elif kind == 'technical_detail':
+            from eures_beta.skills.job_details import (
+                catalogue as detail_catalogue,
+                REQUIREMENTS,
+            )
+
+            item = detail_catalogue(expected['occupation'], language).get(
+                row['reference'], {}
+            )
+            expected = (
+                str(item.get('label', _('To clarify')))
+                + ' · '
+                + str(REQUIREMENTS[row['presented']['expected']['requirement']])
+            )
+        elif kind == 'offer_topic':
+            expected = expected['label']
         elif kind == 'working_time':
             arrangement = dict(fields['working_time'].choices).get(
                 expected['arrangement'], ''
@@ -407,6 +433,8 @@ def display_rows(rows, language):
             skill_label(uri) for uri in row['presented'].get('common_skills', [])[:2]
         ]
         row['expected'] = text(expected)
+        if kind == 'offer_topic':
+            row['topic_question'] = service.question_text(row)
         row['answer_label'] = (
             dict(ANSWERS).get(row['answer'].value)
             if row['answer']
@@ -492,6 +520,10 @@ def dialogue(request, pk):
         pk=pk,
     )
     language = selected_language(request)
+    from eures_beta.matching import description_topics
+
+    if request.method == 'GET':
+        description_topics.prepare(obj.match.offer)
     state = service.review_state(obj)
     error, status = '', 200
     action = request.POST.get('action') if request.method == 'POST' else None
@@ -530,7 +562,7 @@ def dialogue(request, pk):
             )
         except ObjectDoesNotExist:
             raise Http404
-        except ValueError:
+        except (ValueError, ValidationError):
             error, status = (
                 _('Review the conditions before recording your answer.'),
                 400,
@@ -557,6 +589,13 @@ def dialogue(request, pk):
                 'detail': current['answer'].detail if current.get('answer') else '',
             }
         )
+    if not current or current['kind'] not in {
+        'occupation',
+        'skill',
+        'technical_detail',
+        'offer_topic',
+    }:
+        form.fields.pop('remember_profile', None)
     return render(
         request,
         'matching/offer_review_dialogue.html',
@@ -569,6 +608,7 @@ def dialogue(request, pk):
             agreement_form=agreement_form,
             error_forms=(form, agreement_form),
             simulated_dialogue=dialogue_services.enabled(),
+            topic_status=description_topics.current(obj.match.offer)['status'],
             live_dialogue=dialogue_services.live(),
             page_language=language,
             error=error,

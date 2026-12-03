@@ -7,12 +7,13 @@ from django.views.decorators.cache import never_cache
 from eures_beta.skills import continuous, albert_skills, common_suggestions
 from eures_beta.occupations import unified
 from eures_beta.skills.skills_pilot import choices
+from eures_beta.skills.job_details import catalogue as detail_catalogue
 
 
 @never_cache
 @require_POST
 def suggestions(request):
-    if len(request.body) > 4000:
+    if len(request.body) > 100000:
         return JsonResponse({'error': 'invalid_data'}, status=400)
     try:
         payload = json.loads(request.body)
@@ -30,7 +31,12 @@ def suggestions(request):
     if role == 'employer':
         from eures_beta.employers.employer_ownership import identity
 
-        if not identity(request):
+        adviser = (
+            request.user.is_authenticated
+            and request.user.is_active
+            and request.user.kind == 'adviser'
+        )
+        if not identity(request) and not adviser:
             return JsonResponse({'error': 'forbidden'}, status=403)
     elif role == 'candidate':
         from eures_beta.candidates.forms import KEY, TTL
@@ -48,12 +54,26 @@ def suggestions(request):
             return JsonResponse({'error': 'expired'}, status=403)
     else:
         return JsonResponse({'error': 'invalid_data'}, status=400)
+    if 'offer' in payload:
+        if role != 'employer':
+            return JsonResponse({'error': 'forbidden'}, status=403)
+        from eures_beta.skills.offer_suggestions import propose
+
+        try:
+            return JsonResponse(propose(uri, payload['offer'], language))
+        except ValueError:
+            return JsonResponse({'error': 'invalid_data'}, status=400)
+        except (albert_skills.SuggestionUnavailable, KeyError, OSError):
+            return JsonResponse({'error': 'unavailable'}, status=503)
+    if len(request.body) > 4000:
+        return JsonResponse({'error': 'invalid_data'}, status=400)
     try:
         card = common_suggestions.card(uri, selection=payload.get('selection'))
     except (albert_skills.SuggestionUnavailable, ValueError, KeyError, OSError):
         return JsonResponse({'error': 'unavailable'}, status=503)
     return JsonResponse(
         {
+            'jobDetails': list(detail_catalogue(uri, language).values()),
             'occupation': card['occupation']['uri'],
             'label': card['occupation']['labels'][language],
             'labelLanguage': unified.resolve_reference(uri, language)['labelLanguage'],

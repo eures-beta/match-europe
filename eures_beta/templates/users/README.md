@@ -9,6 +9,7 @@ Ces templates communs aux conseillers et employeurs utilisent gettext et le
 - [login_email.txt](login_email.txt) — Message de connexion personnel envoyé par SMTP.
 - [README.md](README.md) — Présente ce dossier.
 - [Accès à l’import employeur](../../../docs/EMPLOYER_IMPORT_ACCESS.md) — Connexion obligatoire et reprise du parcours.
+- [adviser_matching_panel.html](adviser_matching_panel.html) — Critères du rapprochement, comparaison des déclarations et décisions ; points expérimentaux à la demande.
 - [test_accounts.html](test_accounts.html) — Choix d’un compte fictif, uniquement en local/recette explicitement activé.
 
 [Remonter au dossier parent](../).
@@ -17,3 +18,5 @@ Ces templates communs aux conseillers et employeurs utilisent gettext et le
 - [adviser_matching_lifecycle_list.html](adviser_matching_lifecycle_list.html) — Suivi par matching.
 - [adviser_matching_lifecycle_detail.html](adviser_matching_lifecycle_detail.html) — Étape, action, date et conclusion.
 - [matching_lifeline.html](matching_lifeline.html) — Les huit étapes et leurs preuves disponibles.
+
+L’éditeur conseiller et les liens depuis historique/matching permettent de compléter et confirmer les offres employeur, en indiquant le confirmateur distinct du déposant.
