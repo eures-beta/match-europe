@@ -1,4 +1,4 @@
-from copy import copy
+from copy import copy, deepcopy
 from io import StringIO
 from unittest.mock import patch
 
@@ -95,6 +95,29 @@ class ReviewWorkflowTests(TestCase):
             self.review.workflow_version,
         )
         self.assertEqual(self.review.events.filter(action='submitted').count(), 1)
+
+    def test_followup_preserves_legacy_working_time_in_saved_history(self):
+        self.finish()
+        event = self.review.events.get(action='submitted')
+        saved = deepcopy(event.snapshot)
+        row = next(row for row in saved['answers'] if row['kind'] == 'working_time')
+        row['presented']['expected'] = 'Temps complet avec horaires variables'
+        event.snapshot = saved
+        event.save(update_fields=['snapshot'])
+
+        for language in ('fr', 'en', 'de'):
+            with self.subTest(language=language):
+                page = self.client.get(self.url, {'lang': language})
+                self.assertContains(page, 'Temps complet avec horaires variables')
+                historical = page.context['handling_events'][0].saved_rows
+                self.assertEqual(
+                    next(row for row in historical if row['kind'] == 'working_time')[
+                        'expected'
+                    ],
+                    'Temps complet avec horaires variables',
+                )
+        event.refresh_from_db()
+        self.assertEqual(event.snapshot, saved)
 
     def test_refused_permission_is_still_visible_and_cannot_validate(self):
         self.finish(False)
