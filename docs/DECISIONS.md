@@ -69,7 +69,8 @@ Une confirmation téléphonique suffit avant matching. Voir [le dépôt conseill
 Le matching produit des résultats explicables, avec critères établis/inconnus et
 blocages validés ; ne pas déduire automatiquement des pénalités des données absentes
 hors règle revue. Les liens métier valent 5/10 provisoires ; les précisions
-métier restent hors score. La réutilisation d’une réponse exige un accord distinct.
+métier restent hors score ; les mentions du descriptif alimentent le dialogue, sans
+changer les formulaires. La réutilisation d’une réponse exige un accord distinct.
 Grille et confirmations : [MATCHING.md](MATCHING.md). La décision conseiller, la réponse candidat et l'accord de
 transmission sont distincts. L'avis Albert reste une aide soumise à relecture.
 La revue par offre n'est pas la conversation réelle à trois.

@@ -76,6 +76,10 @@ def conversation(request, pk):
         pk=pk,
     )
     language = selected_language(request)
+    from eures_beta.matching import description_topics
+
+    if request.method == 'GET':
+        description_topics.prepare(obj.match.offer)
     state = offer_reviews.review_state(obj)
     rows = display_rows(state['rows'], language)
     key = request.POST.get('key') or request.GET.get('question')
@@ -310,6 +314,7 @@ def conversation(request, pk):
             ],
             page_language=language,
             language_question=current['key'] if current else '',
+            topic_status=description_topics.current(obj.match.offer)['status'],
             **workflow_context(obj),
         ),
         status=status,

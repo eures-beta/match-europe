@@ -32,3 +32,5 @@ Le dépôt conseiller rattache directement l’offre au compte employeur ; `advi
 conserve le déposant. L’email reste uniquement dans User. Voir le guide de dépôt.
 
 La migration additive 0013 distingue le conseiller confirmateur (`confirmed_by_adviser`) du déposant historique et du compte employeur propriétaire. Les précisions métier de l’offre restent dans son JSON `technicalDetails`.
+
+`conversation_topics` (migration 0014) est un cache interne de sujets tirés du descriptif, distinct du JSON des exigences et des choix de formulaire. Il ne valide aucune exigence.

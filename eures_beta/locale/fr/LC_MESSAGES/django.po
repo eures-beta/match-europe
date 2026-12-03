@@ -9713,3 +9713,24 @@ msgstr "Confirmez chaque offre. Réutiliser une réponse dans votre profil gén�
 
 msgid "We’ll stop here for this offer. Nothing is sent to the employer."
 msgstr "On s’arrête ici pour cette offre. Rien n’est envoyé à l’employeur."
+
+
+msgid "This technical mention comes from the offer text. It is a topic to clarify, not a validated requirement. It does not add or remove points."
+msgstr "Cette mention technique vient du descriptif de l’offre. C’est un point à clarifier, pas une exigence validée. Elle n’ajoute ni ne retire de points."
+
+
+msgid "Confirm what applies to this offer; similar wording does not prove equivalent experience."
+msgstr "Confirme ce qui s’applique à cette offre ; une formulation proche ne prouve pas une expérience équivalente."
+
+
+msgid "Technical mentions in the offer could not yet be prepared. You can continue with the other questions; missing experience remains unknown."
+msgstr "Les mentions techniques du descriptif n’ont pas encore pu être préparées. Tu peux continuer avec les autres questions ; une expérience non renseignée reste inconnue."
+
+
+#, python-format
+msgid "The offer mentions “%(requirement)s”. Have you already practised this independently?"
+msgstr "L’offre mentionne « %(requirement)s ». As-tu déjà pratiqué cela en autonomie ?"
+
+
+msgid "Technical mention in the offer — outside the score"
+msgstr "Mention technique du descriptif — hors score"

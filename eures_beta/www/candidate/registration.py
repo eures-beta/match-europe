@@ -210,7 +210,10 @@ def profile(request):
     language = selected_language(request)
     with translation.override(language):
         offers = candidate_entries(request.user)
-        from eures_beta.skills.job_details import catalogue as detail_catalogue
+        from eures_beta.skills.job_details import (
+            catalogue as detail_catalogue,
+            EXPERIENCE,
+        )
         from eures_beta.skills.common_source import skill_label
         from eures_beta.occupations.unified import resolve_reference
 
@@ -220,6 +223,8 @@ def profile(request):
                 label = resolve_reference(answer['reference'], language)['label']
             elif answer['kind'] == 'skill':
                 label = skill_label(answer['reference'], language)
+            elif answer['kind'] == 'offer_topic':
+                label = answer['label'] + ' — ' + str(EXPERIENCE['independent'])
             else:
                 label = detail_catalogue(answer['occupation'], language)[
                     answer['reference']

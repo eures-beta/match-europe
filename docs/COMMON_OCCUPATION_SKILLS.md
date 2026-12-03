@@ -110,3 +110,8 @@ sans rejet automatique. Les réponses explicites de la conversation sont propres
 à l'offre ; une case distincte autorise leur réutilisation générale dans le profil.
 Les migrations candidates.0013 et employers.0013 sont additives, sans remplissage
 historique : deux JSON vides et un confirmateur conseiller nullable.
+
+Les mentions techniques absentes du catalogue alimentent désormais la conversation,
+pas les listes de choix : extraction littérale depuis le descriptif, citation,
+réponse candidat explicite et hors score. Aucun identifiant ESCO/ROME ni nouvelle
+équivalence n’est inventé. Voir [le contrat](MATCHING.md#mentions-du-descriptif-hors-catalogue).

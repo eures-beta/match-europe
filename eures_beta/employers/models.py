@@ -62,6 +62,7 @@ class JobOffer(models.Model):
     structured_requirements = models.JSONField(
         default=dict, blank=True, validators=[validate_requirements]
     )
+    conversation_topics = models.JSONField(default=dict, blank=True, editable=False)
     validated_at = models.DateTimeField(null=True)
     initial_sent_at = models.DateTimeField(null=True)
     synced_at = models.DateTimeField(null=True)

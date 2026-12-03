@@ -1,0 +1,4 @@
+{% load i18n %}
+{% if topic_status and topic_status != "ready" %}
+  <p role="status">{% translate "Technical mentions in the offer could not yet be prepared. You can continue with the other questions; missing experience remains unknown." %}</p>
+{% endif %}

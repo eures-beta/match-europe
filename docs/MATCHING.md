@@ -350,3 +350,31 @@ ou précision dans `CandidateProfile.matching_answers`, pour les prochains calcu
 Aucun souhait sur les conditions de l'offre n'est généralisé automatiquement.
 Le candidat voit et peut retirer ces réponses dans son profil. Les confirmations
 propres à chaque offre et l'accord de transmission restent distincts.
+
+## Mentions du descriptif hors catalogue
+
+Les formulaires gardent le catalogue commun candidat/employeur. Lorsqu’une revue
+est ouverte, Albert peut extraire au plus huit mentions techniques explicites des
+missions et du profil recherché, même absentes du catalogue. Chaque libellé est un
+extrait littéral et comporte une citation vérifiée ; aucune maîtrise, exigence,
+importance ou compétence de catalogue n’en est déduite. La validation prouve la
+présence du texte, pas la pertinence sémantique du choix du modèle.
+
+Ces mentions deviennent des questions d’expérience dans le dialogue candidat et
+le formulaire guidé, avec citation et avertissement hors score. Pas de points,
+de pénalité, de rejet ou d’alerte de trois refus lié à ces mentions. Une réponse
+absente reste inconnue ; un accompagnement ou un apprentissage peut être expliqué
+dans la réponse sous conditions. Oui/non ne se conserve dans le profil qu’avec
+la case distincte de réutilisation. Une prochaine offre avec le même libellé
+littéral peut rappeler cette réponse, mais demande sa reconfirmation. Aucun
+rapprochement par synonyme, traduction, matériau ou équipement voisin.
+
+`JobOffer.conversation_topics` est un cache interne partagé, versionné et invalidé
+par les champs source, la méthode/modèle et le mode de simulation. Appels externes
+hors transactions ; un bail empêche les appels simultanés et les retours périmés.
+Échec explicite, sans invention ; nouvel essai après cinq minutes. Le calcul du
+score et la validation d’une réponse n’appellent jamais Albert. La migration
+employers.0014 ajoute seulement ce cache vide, régénérable ; offres, réponses et
+consentements historiques restent conservés. Une modification du descriptif
+invalide les confirmations des mentions concernées, sans invalider les autres
+questions inchangées. Les poids restent ceux de v9.

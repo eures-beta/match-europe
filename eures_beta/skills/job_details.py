@@ -2,10 +2,24 @@
 
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
+import hashlib
+import unicodedata
 from eures_beta.occupations import unified
 from . import common_source
 
 VERSION = 'job-details-v1'
+
+
+def text_topic_reference(label):
+    """Literal identity only: no inferred synonyms, translations or equivalences."""
+    if not isinstance(label, str) or not 3 <= len(label) <= 160:
+        raise ValueError('Invalid text topic')
+    if any(unicodedata.category(char).startswith('C') for char in label):
+        raise ValueError('Invalid text topic')
+    normal = ' '.join(unicodedata.normalize('NFC', label).lower().split())
+    return 'text:' + hashlib.sha256(normal.encode()).hexdigest()
+
+
 REQUIREMENTS = {
     'required': _('Essential'),
     'preferred': _('An advantage'),
@@ -111,6 +125,16 @@ def reusable(value):
     if not isinstance(value, dict) or len(value) > 250:
         raise ValueError('Invalid remembered answers')
     for key, item in value.items():
+        if isinstance(item, dict) and item.get('kind') == 'offer_topic':
+            if (
+                set(item) != {'kind', 'reference', 'occupation', 'value', 'label'}
+                or item['occupation'] != ''
+                or item['value'] not in ('yes', 'no')
+                or item['reference'] != text_topic_reference(item['label'])
+                or key != 'offer_topic:' + item['reference']
+            ):
+                raise ValueError('Invalid remembered text topic')
+            continue
         if not isinstance(item, dict) or set(item) != {
             'kind',
             'reference',

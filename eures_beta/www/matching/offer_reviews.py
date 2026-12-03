@@ -26,6 +26,7 @@ from eures_beta.matching.services import StaleEvaluation
 from eures_beta.matching.presentation import readable_date
 
 LABELS = {
+    'offer_topic': _('Technical mention in the offer — outside the score'),
     'technical_detail': _('Job-specific experience'),
     'occupation': _('Occupation interest'),
     'employer': _('Employer interest'),
@@ -340,6 +341,8 @@ def display_rows(rows, language):
                 + ' · '
                 + str(REQUIREMENTS[row['presented']['expected']['requirement']])
             )
+        elif kind == 'offer_topic':
+            expected = expected['label']
         elif kind == 'working_time':
             arrangement = dict(fields['working_time'].choices).get(
                 expected['arrangement'], ''
@@ -430,6 +433,8 @@ def display_rows(rows, language):
             skill_label(uri) for uri in row['presented'].get('common_skills', [])[:2]
         ]
         row['expected'] = text(expected)
+        if kind == 'offer_topic':
+            row['topic_question'] = service.question_text(row)
         row['answer_label'] = (
             dict(ANSWERS).get(row['answer'].value)
             if row['answer']
@@ -515,6 +520,10 @@ def dialogue(request, pk):
         pk=pk,
     )
     language = selected_language(request)
+    from eures_beta.matching import description_topics
+
+    if request.method == 'GET':
+        description_topics.prepare(obj.match.offer)
     state = service.review_state(obj)
     error, status = '', 200
     action = request.POST.get('action') if request.method == 'POST' else None
@@ -553,7 +562,7 @@ def dialogue(request, pk):
             )
         except ObjectDoesNotExist:
             raise Http404
-        except ValueError:
+        except (ValueError, ValidationError):
             error, status = (
                 _('Review the conditions before recording your answer.'),
                 400,
@@ -584,6 +593,7 @@ def dialogue(request, pk):
         'occupation',
         'skill',
         'technical_detail',
+        'offer_topic',
     }:
         form.fields.pop('remember_profile', None)
     return render(
@@ -598,6 +608,7 @@ def dialogue(request, pk):
             agreement_form=agreement_form,
             error_forms=(form, agreement_form),
             simulated_dialogue=dialogue_services.enabled(),
+            topic_status=description_topics.current(obj.match.offer)['status'],
             live_dialogue=dialogue_services.live(),
             page_language=language,
             error=error,

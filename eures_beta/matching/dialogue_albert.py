@@ -100,7 +100,12 @@ vides. changed => scope profile, pour chaque modification changes[field] contien
 la valeur proposée et evidence[field] un extrait exact du candidat. S'il faut
 modifier un champ non autorisé, demande une précision ou suggère le formulaire
 guidé. La confirmation définitive du candidat reste obligatoire après reformulation.
-Ne prétends jamais avoir enregistré ou transmis des informations.'''
+Ne prétends jamais avoir enregistré ou transmis des informations.
+Pour condition=offer_topic, expected.label et expected.quote sont des mentions littérales
+non validées du descriptif, jamais une exigence certifiée. Questionne l'expérience réelle,
+en autonomie, avec accompagnement ou à apprendre. Rien n'est déduit du métier ni d'un
+outil voisin. Ne convertis pas cette réponse en compétence de catalogue, ni en point
+ou rejet. Les changements de profil restent exclus pour cette catégorie.'''
 
 
 class Unavailable(Exception):

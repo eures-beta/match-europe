@@ -1,48 +1,48 @@
-# Reprise — précisions métier et confirmations
+# Reprise — mentions techniques du descriptif dans le dialogue
 
 Branche locale `codex/matching-evidence-occupation`, worktree
-`/Users/ericbarthelemy/Documents/EURES-beta-matching-evidence`, base main après #312.
-Aucun push, PR, fusion ni déploiement demandé pour ce lot.
+`/Users/ericbarthelemy/Documents/EURES-beta-matching-evidence`.
+Ce lot prolonge le commit local `5ad05da` (précisions métier et confirmations v9).
+Aucun push, PR, fusion ni déploiement demandé.
 
-## Comportement livré localement
+## Comportement actuel
 
-- Salaire explicitement à discuter : 5/5 ; durée fixe ≥ 35 h : temps plein sauf
-  indication contraire ; pays choisi explicitement dans la relecture et l’édition.
-- Liens officiels entre métiers : 5/10 provisoires, puis réponse candidat : 10 ou 0.
-  Les six poids restent 40/10/15/15/15/5, sans renormalisation des inconnus.
-- Précisions métier distinctes des 5 compétences et 3 savoir-être : connaissances
-  ESCO et extension chauffage I1308/I1316 (équipement + intervention, techniques).
-  Rubrique facultative repliable et filtrable, hors score et sans rejet automatique.
-- Albert propose des choix étayés par des extraits ; cases précochées dans la liste
-  de propositions puis ajout explicite, sans écrasement des choix existants.
-- La conversation affine le matching à partir des réponses actuelles. Une case
-  distincte permet de conserver une réponse générale métier/compétence/précision.
-  Le candidat peut retirer ces réponses dans son profil. Accord de partage distinct.
-- Tout conseiller actif peut compléter une offre d’employeur actif et consigner sa
-  confirmation téléphonique. Confirmateur, déposant et propriétaire sont distincts.
+Les formulaires gardent le catalogue commun candidat/employeur et les limites 5+3.
+À l’ouverture du dialogue ou du formulaire guidé candidat, Albert peut extraire
+jusqu’à huit mentions techniques explicites, même absentes du catalogue. Libellé
+littéral et citation vérifiés, qualifications conservées ; aucun besoin employeur
+validé, compétence de catalogue, point, pénalité ou rejet n’en est déduit.
+Les mentions identiques aux priorités déjà demandées ne sont pas redemandées.
 
-## Données et limites
+Les réponses restent propres à l’offre. Une case distincte autorise la conservation
+d’un oui/non général dans `matching_answers` (`offer_topic`). Une autre offre avec
+le même libellé littéral peut rappeler cette réponse et demande sa reconfirmation.
+Aucun synonyme, traduction, matériau ou équipement voisin n’est assimilé. Le candidat
+peut retirer cette réponse depuis son profil ; ses réponses passées restent tracées.
 
-Migrations additives candidates.0013 et employers.0013 : JSON `technical_details`
-et `matching_answers` vides ; `confirmed_by_adviser` nullable, rôle contrôlé.
-Aucun remplissage de données réelles ni modification du cas TEST Eric / AL Intérim.
-Catalogue chauffage pilote versionné ; les autres métiers utilisent leurs connaissances
-ESCO, sans prétendre couvrir tous leurs équipements ou techniques.
-Albert réel non sollicité : simulation explicite en navigateur, API simulée en tests.
+`matching/description_topics.py` prépare un cache interne par offre, versionné,
+avec bail et appel réseau hors transaction. Une modification du texte invalide
+le cache ; une citation et question inchangées gardent leur confirmation. Les
+retours périmés sont refusés. Échec explicite, nouvel essai après cinq minutes.
+Le score et les services de réponse n’appellent pas Albert.
 
-## Vérification
+## Données et vérification
 
-Suite PostgreSQL : 1 129 tests, 9 ignorés, sans échec ; puis 115 régressions
-ciblées réussies après les derniers ajustements. 54 tests JavaScript réussis.
-Contrôles Django, migrations, format, budgets et traductions FR/DE réussis.
-Recette candidat locale : précision entretien gaz autonome conservée après navigation.
-Recette conseiller : offre sans déposant, propositions 5+3 et entretien gaz, ajout
-explicite, France, confirmation datée et recalcul vérifiés. Recette candidat :
-réponse métier conservée volontairement puis retirée du profil, historique préservé.
+Migration additive employers.0014 : `JobOffer.conversation_topics`, JSON vide et
+régénérable, distinct des exigences de l’offre. Pas de remplissage historique.
+119 tests ciblés réussis : extraction littérale, cache, réponses, rappel sur une
+autre offre, retrait, invalidation ciblée, droits, CSRF, profil et migrations non vides.
+Les 12 cas extraction/conversation ont été revérifiés après le dernier ajustement
+d’identité littérale. Contrôles Django, absence de migration manquante, Black,
+HTML et gettext FR/DE réussis. Aucun JavaScript n’est modifié par ce lot.
 
-Serveur local sur `http://127.0.0.1:9072/`, base fictive propre au worktree.
-E-mails désactivés et `ALBERT_SIMULATED=1` dans le `.env` ignoré. Pour les tests,
-neutraliser la simulation et activer les métriques attendues par leurs tests :
+Recette navigateur locale en simulation explicite : ajout de « Soudage TIG sur
+aluminium » au descriptif fictif, question avec citation et avertissement hors score,
+réponse confirmée et conservée volontairement dans le profil. Albert réel non testé.
+Aucune donnée réelle ni production modifiée.
+
+Serveur local : `http://127.0.0.1:9072/`, base fictive propre au worktree.
+`.env` ignoré : e-mails désactivés et `ALBERT_SIMULATED=1`. Pour les tests :
 `make test 'MANAGE=$(LOAD_ENV) ALBERT_SIMULATED=0 REQUEST_METRICS_ENABLED=1 "$(PYTHON)" manage.py'`.
-Voir [matching](docs/MATCHING.md), [catalogue](docs/COMMON_OCCUPATION_SKILLS.md),
-[dépôt conseiller](docs/ADVISER_OFFER_DEPOSIT.md) et [confirmations](docs/CANDIDATE_OFFER_CONFIRMATIONS.md).
+Voir [matching](docs/MATCHING.md#mentions-du-descriptif-hors-catalogue),
+[catalogue](docs/COMMON_OCCUPATION_SKILLS.md) et [confirmations](docs/CANDIDATE_OFFER_CONFIRMATIONS.md).

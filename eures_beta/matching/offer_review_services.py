@@ -23,6 +23,9 @@ VERSION = 'offer-confirmation-v1'
 VALUES = {'yes', 'conditional', 'no', 'changed', 'clarify'}
 
 QUESTION_TEMPLATES = {
+    'offer_topic': _(
+        'The offer mentions “%(requirement)s”. Have you already practised this independently?'
+    ),
     'technical_detail': _(
         'Have you already practised this independently: %(requirement)s?'
     ),
@@ -334,6 +337,9 @@ def questions(review):
             askable=presented['askable'],
         )
     )
+    from .description_topics import questions as description_questions
+
+    rows.extend(description_questions(match.offer, match.candidate))
     rows.sort(key=question_order)
     return rows
 
@@ -525,7 +531,7 @@ def answer(
     ):
         raise ValueError('Invalid confirmation')
     if remember_profile and (
-        row['kind'] not in {'occupation', 'skill', 'technical_detail'}
+        row['kind'] not in {'occupation', 'skill', 'technical_detail', 'offer_topic'}
         or value not in {'yes', 'no'}
     ):
         raise ValueError('Only explicit reusable answers can update the profile')
@@ -573,7 +579,9 @@ def answer(
                 ]
             )
         )
-        if row['kind'] == 'occupation':
+        if row['kind'] == 'offer_topic':
+            job = ''
+        elif row['kind'] == 'occupation':
             job = reference
         elif row['kind'] == 'technical_detail':
             job = row['presented']['expected']['occupation']
@@ -586,7 +594,7 @@ def answer(
                 ),
                 '',
             )
-        if not job:
+        if not job and row['kind'] != 'offer_topic':
             raise ValueError('A source occupation is required')
         memory_key = row['kind'] + ':' + reference
         profile.matching_answers = {
@@ -596,6 +604,11 @@ def answer(
                 'reference': reference,
                 'occupation': job,
                 'value': value,
+                **(
+                    {'label': row['presented']['expected']['label']}
+                    if row['kind'] == 'offer_topic'
+                    else {}
+                ),
             },
         }
         profile.save()

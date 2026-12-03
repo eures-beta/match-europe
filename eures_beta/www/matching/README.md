@@ -34,3 +34,5 @@ Un refus, une condition à revoir ou un accord périmé bloque l’ouverture, y 
 par les anciens écrans. Les fils déjà ouverts restent consultables.
 
 Les confirmations métier/compétence/précision proposent une case distincte de réutilisation dans le profil. Les réponses actuelles recalculent le matching ; l’accord de transmission demeure séparé.
+
+À l’ouverture de la conversation ou du formulaire guidé, les mentions techniques du descriptif sont préparées hors des transactions de réponse. Les citations, leur statut hors score et les rappels volontaires sont affichés ; les accès et réponses périmées gardent les contrôles habituels.

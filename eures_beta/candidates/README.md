@@ -31,3 +31,5 @@ Profils, suggestions de vérification des préférences, validation des réponse
 - [skill_choices.py](skill_choices.py) — Définit les choix de compétences du profil candidat.
 
 Les précisions métier et les réponses générales explicitement conservées ont deux champs JSON distincts (`technical_details`, `matching_answers`), ajoutés sans remplissage par la migration 0013. La suppression volontaire d’une réponse conservée passe par le profil privé et programme un recalcul.
+
+Les réponses réutilisables de type `offer_topic` restent dans `matching_answers` : libellé littéral, identifiant dérivé, oui/non explicite. Elles n’ajoutent aucune compétence de catalogue et restent révocables dans le profil.

@@ -17,3 +17,5 @@ Cette application porte les catalogues ESCO de compétences, les suggestions par
 - [static/](static/) : composant de choix et propositions transitoires par offre.
 
 - [job_details.py](job_details.py) : connaissances et extension chauffage versionnée, valeurs distinctes candidat/employeur, validation des réponses réutilisables.
+
+`job_details.text_topic_reference` et `reusable` valident aussi les identités littérales des mentions de conversation : aucune équivalence par synonyme, traduction ou matériau voisin.
