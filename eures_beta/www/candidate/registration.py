@@ -167,14 +167,70 @@ def owned_profile(request):
 
 @never_cache
 @login_required
-@require_GET
+@require_http_methods(['GET', 'POST'])
 def profile(request):
     obj = owned_profile(request)
+    if request.method == 'POST':
+        if request.POST.get('action') != 'forget_answer':
+            raise PermissionDenied
+        with transaction.atomic():
+            obj = CandidateProfile.objects.select_for_update().get(
+                pk=obj.pk, user=request.user
+            )
+            from django.utils.dateparse import parse_datetime
+
+            try:
+                submitted_at = parse_datetime(request.POST.get('updated_at', ''))
+            except ValueError:
+                submitted_at = None
+            if submitted_at != obj.updated_at:
+                from django.http import HttpResponse
+
+                return HttpResponse(
+                    _(
+                        'Your profile changed. Reload before removing a remembered answer.'
+                    ),
+                    status=409,
+                )
+            key = request.POST.get('answer_key', '')
+            if key not in obj.matching_answers:
+                raise Http404
+            obj.matching_answers = {
+                name: value
+                for name, value in obj.matching_answers.items()
+                if name != key
+            }
+            obj.save()
+            from eures_beta.matching.services import schedule_candidate_matching
+
+            schedule_candidate_matching(obj)
+        return redirect('candidate_profile')
     from eures_beta.www.matching.offer_reviews import candidate_entries
 
     language = selected_language(request)
     with translation.override(language):
         offers = candidate_entries(request.user)
+        from eures_beta.skills.job_details import catalogue as detail_catalogue
+        from eures_beta.skills.common_source import skill_label
+        from eures_beta.occupations.unified import resolve_reference
+
+        remembered = []
+        for key, answer in obj.matching_answers.items():
+            if answer['kind'] == 'occupation':
+                label = resolve_reference(answer['reference'], language)['label']
+            elif answer['kind'] == 'skill':
+                label = skill_label(answer['reference'], language)
+            else:
+                label = detail_catalogue(answer['occupation'], language)[
+                    answer['reference']
+                ]['label']
+            remembered.append(
+                {
+                    'key': key,
+                    'label': label,
+                    'value': _('Yes') if answer['value'] == 'yes' else _('No'),
+                }
+            )
         return render(
             request,
             'candidates/profile.html',
@@ -182,6 +238,7 @@ def profile(request):
                 'profile': obj,
                 'page_language': language,
                 'groups': answer_groups(registration.profile_answers(obj), language),
+                'remembered_answers': remembered,
                 'offer_confirmations_available': bool(offers),
                 'new_offer_count': sum(entry['is_new'] for entry in offers),
                 'candidate_offers': offers,
@@ -233,6 +290,10 @@ def answer_groups(answers, language):
                 from eures_beta.skills.continuous import summary as skills_summary
 
                 value = skills_summary(value, language)
+            elif name == 'technical_details':
+                from eures_beta.skills.job_details import summary as detail_summary
+
+                value = detail_summary(value, language)
             elif name == 'language_skills':
                 value = '\n'.join(
                     row['code'] + ' — ' + row['level']

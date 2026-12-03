@@ -7,6 +7,7 @@ from django.views.decorators.cache import never_cache
 from eures_beta.skills import continuous, albert_skills, common_suggestions
 from eures_beta.occupations import unified
 from eures_beta.skills.skills_pilot import choices
+from eures_beta.skills.job_details import catalogue as detail_catalogue
 
 
 @never_cache
@@ -72,6 +73,7 @@ def suggestions(request):
         return JsonResponse({'error': 'unavailable'}, status=503)
     return JsonResponse(
         {
+            'jobDetails': list(detail_catalogue(uri, language).values()),
             'occupation': card['occupation']['uri'],
             'label': card['occupation']['labels'][language],
             'labelLanguage': unified.resolve_reference(uri, language)['labelLanguage'],

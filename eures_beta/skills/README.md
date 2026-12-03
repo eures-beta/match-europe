@@ -15,3 +15,5 @@ Cette application porte les catalogues ESCO de compétences, les suggestions par
 - [offer_suggestions.py](offer_suggestions.py) : propositions propres au descriptif,
   extraits littéraux vérifiés et validation explicite ; aucun cache partagé du texte.
 - [static/](static/) : composant de choix et propositions transitoires par offre.
+
+- [job_details.py](job_details.py) : connaissances et extension chauffage versionnée, valeurs distinctes candidat/employeur, validation des réponses réutilisables.

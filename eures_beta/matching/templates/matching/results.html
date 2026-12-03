@@ -75,6 +75,7 @@
                 {% endif %}
                 {% include "matching/dimensions.html" with result=entry.result %}
                 {% include "matching/evidence.html" with evidence=entry.result.evidence %}
+                {% include "matching/technical_details.html" with technical_details=entry.result.technical_details %}
                 {% include "matching/notes.html" with result=entry.result %}
               {% else %}
                 <p>{% translate "No evaluation yet." %}</p>
@@ -113,6 +114,7 @@
         </section>
         {% if result %}
           {% include "matching/evidence.html" with evidence=result.evidence %}
+          {% include "matching/technical_details.html" with technical_details=result.technical_details %}
         {% endif %}
         <p>{{ match.candidate.get_project_mode_display }}</p>
         {% if occupation_labels %}

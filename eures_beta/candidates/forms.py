@@ -69,6 +69,9 @@ class GuidedForm(forms.Form):
 
 
 class ProjectForm(GuidedForm):
+    technical_details = forms.JSONField(
+        label=_('Job-specific details'), required=False, widget=forms.HiddenInput
+    )
     occupation_skills = forms.JSONField(
         label=_('Skills by occupation'), required=False, widget=forms.HiddenInput
     )
@@ -176,6 +179,7 @@ class ProjectForm(GuidedForm):
 
         if data.get('project_mode') == 'open':
             data['occupation_skills'] = {}
+            data['technical_details'] = {}
         else:
             try:
                 data['occupation_skills'] = validated_selection(
@@ -190,6 +194,16 @@ class ProjectForm(GuidedForm):
                 self.add_error(
                     'occupation_skills',
                     _('Check the skills selected for each occupation.'),
+                )
+            from eures_beta.skills.job_details import clean as clean_details
+
+            try:
+                data['technical_details'] = clean_details(
+                    data.get('technical_details') or {}, selected, role='candidate'
+                )
+            except ValueError:
+                self.add_error(
+                    'technical_details', _('Check the job-specific details.')
                 )
         return data
 

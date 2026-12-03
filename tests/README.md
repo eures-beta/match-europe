@@ -58,3 +58,5 @@ la compatibilité des anciennes notifications et le refus des destinations exter
   avec l’API GitHub simulée et sans modifier d’alerte réelle.
 
 Le traitement post-Albert est couvert par `matching/test_review_workflow.py`, `matching/test_review_concurrency.py` et `matching/test_review_workflow_migration.py` : droits, notes privées, décisions, concurrence PostgreSQL, refus sur trois offres et migration non vide.
+
+Précisions métier : tests.skills.test_job_details, tests.matching.test_job_detail_confirmations et tests.candidates.test_job_details_migration couvrent le catalogue, les réponses, leur retrait et les migrations non vides.

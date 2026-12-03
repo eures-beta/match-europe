@@ -23,8 +23,12 @@ Les contrôles de rôle et l’interdiction du doublon JSON existent aussi en Po
 La confirmation téléphonique conserve sa date, l’instant de consignation et la
 révision confirmée. Le matching est programmé après commit, sans attendre une
 connexion de l’employeur. Une nouvelle révision impose une nouvelle confirmation.
-Le conseiller peut modifier ses dépôts ; les autres conseillers conservent leur
-consultation globale. Les comptes employeurs sont indépendants.
+Tout conseiller actif peut compléter et confirmer une offre rattachée à un compte
+employeur actif, y compris sans dépôt conseiller initial. `confirmed_by_adviser`
+conserve le confirmateur, distinct du déposant historique `adviser` et du propriétaire.
+Cette consignation est présentée comme une confirmation obtenue auprès de l’employeur,
+pas une validation directe par celui-ci. Une recherche déjà lancée bloque l’édition.
+Les comptes employeurs restent indépendants.
 
 ## Connexion de l’employeur
 

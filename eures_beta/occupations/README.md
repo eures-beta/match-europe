@@ -41,3 +41,5 @@ la table PostgreSQL, les identifiants, les suggestions et les permissions.
 Le composant [templates/](templates/) accueille la sélection explicite et les
 propositions contextualisées du domaine [skills](../skills/), sans attribuer
 automatiquement de compétence au candidat ni d’exigence à l’employeur.
+
+Le composant partagé expose une rubrique facultative de précisions métier, indépendante des cinq compétences et trois savoir-être ; son catalogue et sa validation sont dans skills/job_details.py.

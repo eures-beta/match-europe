@@ -53,6 +53,10 @@ class ReplyForm(forms.Form):
 
 
 class AcceptForm(forms.Form):
+    remember_profile = forms.BooleanField(
+        label=_('Also remember this explicit answer in my profile for future matching'),
+        required=False,
+    )
     token = forms.CharField(max_length=16000, widget=forms.HiddenInput)
     update_profile = forms.BooleanField(
         label=_('I confirm this change to my general profile'), required=False
@@ -155,7 +159,10 @@ def conversation(request, pk):
                 if payload['patch'] and not accepted.cleaned_data['update_profile']:
                     raise ValueError
                 event, patch = dialogue.accept(
-                    request.user, pk, accepted.cleaned_data['token']
+                    request.user,
+                    pk,
+                    accepted.cleaned_data['token'],
+                    remember_profile=accepted.cleaned_data['remember_profile'],
                 )
                 if patch:
                     profile = event.review.match.candidate

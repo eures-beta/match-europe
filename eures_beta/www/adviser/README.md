@@ -20,3 +20,5 @@
 - [lifecycle.py](lifecycle.py) — Tableau et ligne de vie par matching, dates, relances et confirmation d’embauche ; `followup.py` conserve les anciennes adresses par revue.
 
 - [Planning staff](../../planning/) — Application autonome accessible à tout compte staff actif ; seul le lien de navigation reste intégré à cet espace.
+
+Tout conseiller actif peut compléter une offre d’un employeur actif, confirmer l’échange téléphonique et sélectionner compétences, savoir-être et précisions métier. Le propriétaire et le déposant historique sont conservés.

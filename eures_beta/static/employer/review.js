@@ -187,6 +187,7 @@
     for (const name of Object.keys(t.fields)) values[name] = field(name).value.trim();
     if (window.meOccupation) values.occupation = window.meOccupation.collect();
     if (window.meOccupationSkills) values.occupationSkills = window.meOccupationSkills.collect();
+    if (window.meJobDetails) values.technicalDetails = window.meJobDetails.collect();
     values.clarifications = {};
     for (const name of Object.keys(t.clarifications))
       values.clarifications[name] = document.getElementById('clarify-' + name).value.trim();
@@ -307,6 +308,7 @@
         values.occupationQuery || '',
       );
       window.meOccupationSkills?.load(values.occupationSkills);
+      window.meJobDetails?.load(values.technicalDetails);
       for (const name of Object.keys(t.clarifications))
         document.getElementById('clarify-' + name).value = values.clarifications?.[name] || '';
       arrangeClarifications();

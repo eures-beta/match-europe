@@ -3,6 +3,19 @@
          {% if skills_role == "employer" %}id="offer-priority-skills" tabindex="-1"{% endif %}
          data-required="{% translate 'Choose an occupation from the list, then select at least one skill and one way of working for each occupation (up to 5 skills and 3 ways of working).' %}"
          data-role="{{ skills_role }}"
+         data-job-details="true"
+         data-technical_details="{% translate 'Job-specific details' %}"
+         data-detail-heading="{% translate 'Job-specific details (optional, outside the 5 priorities)' %}"
+         data-detail-help="{% translate 'Specify equipment with the intervention, knowledge or tools. Missing information stays to clarify and these details do not add points.' %}"
+         data-detail-search="{% translate 'Filter equipment, knowledge or techniques' %}"
+         data-detail-unknown="{% translate 'To clarify' %}"
+         data-detail-required="{% translate 'Essential' %}"
+         data-detail-preferred="{% translate 'An advantage' %}"
+         data-detail-training="{% translate 'Training possible' %}"
+         data-detail-independent="{% translate 'Practised independently' %}"
+         data-detail-assisted="{% translate 'Practised with support' %}"
+         data-detail-learning="{% translate 'I want to learn' %}"
+         data-detail-not_practised="{% translate 'Not yet practised' %}"
          data-offer-suggestions="{% if skills_role == 'employer' %}true{% else %}false{% endif %}"
          data-propose="{% translate 'Suggest from the offer description' %}"
          data-proposal-empty="{% translate 'Add duties or a desired profile before requesting suggestions.' %}"
@@ -40,6 +53,12 @@
   {% endif %}
   {% if skills_role == "employer" and not form.occupationSkills %}
     <input type="hidden" id="id_occupation_skills" value="{}">
+  {% endif %}
+  {% if skills_role == "employer" and not form.technicalDetails %}
+    <input type="hidden"
+           id="id_technical_details"
+           name="technicalDetails"
+           value="{}">
   {% endif %}
   <div data-occupation-skill-jobs></div>
   <noscript>

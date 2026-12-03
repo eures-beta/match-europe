@@ -11,3 +11,5 @@ Voir [l'application skills](../../eures_beta/skills/).
   droits employeur/conseiller, CSRF et réutilisation des propositions confirmées.
 - [continuous.test.cjs](continuous.test.cjs) : validation explicite, choix existants
   conservés, réponse tardive et invalidation après modification du descriptif.
+
+`test_job_details.py` vérifie les valeurs, le catalogue et l’absence de points ; `job_details.test.cjs` couvre la saisie séparée, le filtre et les propositions.

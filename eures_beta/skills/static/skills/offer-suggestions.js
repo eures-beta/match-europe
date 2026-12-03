@@ -90,7 +90,7 @@
           : root.dataset.proposalNone;
         if (data.simulated) node('p', root.dataset.simulation, result);
         const checks = [];
-        for (const group of ['skills', 'behaviours']) {
+        for (const group of ['skills', 'behaviours', 'technical_details']) {
           const proposals = data.proposals.filter((item) => item.group === group);
           if (!proposals.length) continue;
           const fieldset = node('fieldset', '', result);
@@ -102,6 +102,14 @@
             check.type = 'checkbox';
             check.checked = true;
             node('span', item.label, label).lang = item.language;
+            if (item.group === 'technical_details')
+              node(
+                'p',
+                root.dataset[
+                  'detail' + item.requirement[0].toUpperCase() + item.requirement.slice(1)
+                ],
+                fieldset,
+              );
             node(
               'p',
               root.dataset[
@@ -123,11 +131,15 @@
             return;
           }
           const proposals = checks.filter(({ check }) => check.checked).map(({ item }) => item);
+          const priorities = proposals.filter((item) => item.group !== 'technical_details');
+          const details = proposals.filter((item) => item.group === 'technical_details');
           if (
             !proposals.length ||
-            !window.meOccupationSkills.applySuggestions(occupation, proposals)
+            !window.meOccupationSkills.applySuggestions(occupation, priorities)
           ) {
             status.textContent = root.dataset.proposalLimit;
+          } else if (details.length) {
+            window.meJobDetails?.applySuggestions(occupation, details);
           }
         });
       } catch {

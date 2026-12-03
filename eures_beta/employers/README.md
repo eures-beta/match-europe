@@ -30,3 +30,5 @@ Offres, propriété par compte et lecture des sources. Les pages et endpoints so
 
 Le dépôt conseiller rattache directement l’offre au compte employeur ; `adviser`
 conserve le déposant. L’email reste uniquement dans User. Voir le guide de dépôt.
+
+La migration additive 0013 distingue le conseiller confirmateur (`confirmed_by_adviser`) du déposant historique et du compte employeur propriétaire. Les précisions métier de l’offre restent dans son JSON `technicalDetails`.

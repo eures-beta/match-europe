@@ -60,7 +60,14 @@ class PriorityMatchingTests(SimpleTestCase):
                     candidate, {'occupation': {'rome_codes': ['D1102']}}
                 )
                 self.assertEqual(self.occupation(result)['state'], 'unknown')
-                self.assertEqual(result['established'], 0)
+                self.assertEqual(
+                    result['established'],
+                    (
+                        5
+                        if candidate.get('occupation_references') == ['rome:D1108']
+                        else 0
+                    ),
+                )
                 self.assertFalse(result['blocked'])
 
     def test_duplicate_aliases_never_multiply_occupation_points(self):

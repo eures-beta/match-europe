@@ -33,3 +33,5 @@ employeur. Les styles communs sont partagés plutôt que copiés dans les templa
 
 La relecture conserve le pays choisi et les valeurs source historiques ;
 `review-steps.js` place le sélecteur pays avec le lieu de travail.
+
+La relecture conserve `technicalDetails` séparément de `occupationSkills`, avec le composant partagé skills/job-details.js.

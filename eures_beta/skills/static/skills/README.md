@@ -14,3 +14,5 @@ Voir [application skills](../../).
 extraits justificatifs. Les cases proposées sont séparées des choix déclarés :
 un clic explicite les ajoute sans écraser les choix existants. Un changement
 de texte invalide les propositions non ajoutées ; les extraits restent transitoires.
+
+`job-details.js` gère la rubrique facultative repliable et filtrable, ses valeurs indépendantes et les propositions de précisions, sans consommer les limites 5+3.

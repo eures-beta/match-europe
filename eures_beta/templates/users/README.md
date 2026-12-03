@@ -18,3 +18,5 @@ Ces templates communs aux conseillers et employeurs utilisent gettext et le
 - [adviser_matching_lifecycle_list.html](adviser_matching_lifecycle_list.html) — Suivi par matching.
 - [adviser_matching_lifecycle_detail.html](adviser_matching_lifecycle_detail.html) — Étape, action, date et conclusion.
 - [matching_lifeline.html](matching_lifeline.html) — Les huit étapes et leurs preuves disponibles.
+
+L’éditeur conseiller et les liens depuis historique/matching permettent de compléter et confirmer les offres employeur, en indiquant le confirmateur distinct du déposant.

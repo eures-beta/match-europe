@@ -20,3 +20,5 @@ dépendances, pas seulement leur numéro ; les fichiers publiés restent immuabl
 Voir le [contrat de propriété et de migration](../../../docs/EMPLOYER_OFFER_OWNERSHIP.md)
 pour les données conservées et la préparation des bases ayant appliqué l’ancienne
 branche isolée.
+
+`0013_joboffer_confirmed_by_adviser.py` ajoute le confirmateur nullable, sans attribuer rétroactivement une confirmation.

@@ -11,6 +11,7 @@ from eures_beta.skills.models import OccupationSkillSuggestion
 from eures_beta.users.models import User
 
 SOURCE = {
+    'key': 'fixture',
     'skills': {
         'technical': {
             'kind': 'skill',
@@ -45,6 +46,36 @@ VALID = {
 
 @override_settings(ALBERT_SIMULATED=False, ALBERT_API_KEY='test-only')
 class OfferProposalTests(SimpleTestCase):
+    def test_equipment_proposals_need_catalogue_requirement_and_literal_quote(self):
+        response = {
+            'skills': [],
+            'behaviours': [],
+            'details': [
+                {
+                    'uri': 'heating:gas:maintenance',
+                    'requirement': 'required',
+                    'field': 'description',
+                    'quote': 'Entretenir les chaudières gaz',
+                }
+            ],
+        }
+        with patch(
+            'eures_beta.skills.offer_suggestions.albert.complete_json',
+            return_value=response,
+        ):
+            proposals = propose('rome:I1308', OFFER, 'fr')['proposals']
+        self.assertEqual(proposals[0]['group'], 'technical_details')
+        self.assertEqual(proposals[0]['requirement'], 'required')
+        response['details'][0]['requirement'] = 'invented'
+        with (
+            patch(
+                'eures_beta.skills.offer_suggestions.albert.complete_json',
+                return_value=response,
+            ),
+            self.assertRaises(SuggestionUnavailable),
+        ):
+            propose('rome:I1308', OFFER, 'fr')
+
     def test_confirmed_catalogue_proposals_survive_normal_offer_validation(self):
         from eures_beta.skills import common_source
         from eures_beta.employers.offer_validation import (

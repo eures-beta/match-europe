@@ -56,9 +56,12 @@ validée. La perte de l’éligibilité de la paire ferme cet accès.
 
 Le candidat répond pour cette offre, y compris lorsque son profil paraît
 compatible. Les créneaux sont indépendants. Les informations manquantes côté
-employeur restent à clarifier avec l’employeur. Les réserves et les refus ne
-modifient pas le profil ni la décision de matching. Un changement général
-renvoie vers l’édition du profil, que le candidat valide séparément.
+employeur restent à clarifier avec l’employeur. Les réponses actuelles affinent le score sans modifier la décision humaine.
+Seule une confirmation distincte autorise la conservation d’une réponse générale
+métier, compétence ou précision métier pour les prochains matchings. Les réponses
+aux conditions de l’offre ne sont pas généralisées. Le candidat peut retirer les
+réponses conservées depuis son profil ; ses réponses passées aux offres restent tracées.
+Un autre changement général renvoie vers l’édition du profil, validée séparément.
 
 L’autorisation de transmission est recueillie séparément et peut être retirée.
 Elle devient périmée si les réponses ou les informations pertinentes changent.

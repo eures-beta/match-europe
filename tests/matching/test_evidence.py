@@ -15,7 +15,7 @@ class MatchingEvidenceTests(SimpleTestCase):
     )
     HVAC = 'http://data.europa.eu/esco/occupation/3ce9c89d-6f1a-48b5-942d-386e46e2fd06'
 
-    def test_related_heating_occupations_are_a_traceable_lead_without_bonus(self):
+    def test_related_heating_occupations_have_five_provisional_points(self):
         candidate = {
             'occupation_references': ['esco:' + self.HEATING],
             'availability': 'now',
@@ -33,7 +33,18 @@ class MatchingEvidenceTests(SimpleTestCase):
         }
         original = deepcopy((candidate, offer))
         raw = evaluate(candidate, offer, {'start_asap': True}, today=date(2026, 12, 2))
-        self.assertEqual(raw['established'], 7.5)
+        self.assertEqual(raw['established'], 12.5)
+        occupation = raw['rows'][0]
+        self.assertEqual(raw['dimensions'][0]['unresolved'], 5)
+        for value, points in [('yes', 10), ('no', 0)]:
+            refined = evaluate(
+                candidate,
+                offer,
+                {'start_asap': True},
+                today=date(2026, 12, 2),
+                confirmations={'occupation:' + occupation['reference']: value},
+            )
+            self.assertEqual(refined['dimensions'][0]['established'], points)
         result = present(raw, 'fr')
         self.assertEqual(result['evidence']['match'], 3)
         self.assertEqual(result['evidence']['mismatch'], 0)
@@ -61,6 +72,17 @@ class MatchingEvidenceTests(SimpleTestCase):
         )
         self.assertEqual(raw['dimensions'][0]['established'], 10)
         self.assertFalse(present(raw, 'en')['evidence']['related_occupations'])
+
+    def test_historical_related_result_does_not_claim_new_provisional_points(self):
+        raw = evaluate(
+            {'occupation_references': [self.HEATING]},
+            {'occupation': {'uris': [self.HVAC]}},
+            today=date(2026, 12, 2),
+        )
+        raw['rows'][0].pop('credit')
+        result = present(raw, 'en')
+        with translation.override('en'):
+            self.assertIn('No occupation points', str(result['rows'][0]['explanation']))
 
     def test_unknown_open_or_unrelated_projects_do_not_invent_a_link(self):
         for candidate in (
@@ -135,6 +157,24 @@ class MatchingEvidenceTests(SimpleTestCase):
         self.assertEqual(result['evidence']['mismatch'], 1)
         self.assertEqual(result['evidence']['unknown'], 10)
         self.assertTrue(result['blocked'])
+
+    def test_explicit_schedule_answer_refines_mandatory_condition(self):
+        requirements = {'schedule': ['saturday:morning'], 'schedule_mandatory': True}
+        for value, state, blocked in [
+            ('yes', 'match', False),
+            ('no', 'mismatch', True),
+            ('clarify', 'unknown', False),
+        ]:
+            result = evaluate(
+                {},
+                {},
+                requirements,
+                today=date(2026, 12, 2),
+                confirmations={'schedule:saturday:morning': value},
+            )
+            row = next(item for item in result['rows'] if item['key'] == 'schedule')
+            self.assertEqual(row['state'], state)
+            self.assertEqual(result['blocked'], blocked)
 
     def test_declared_offer_priorities_do_not_trigger_the_missing_offer_warning(self):
         raw = evaluate(

@@ -7,7 +7,10 @@ inconnus et critères sans objet. Le composant `templates/matching/evidence.html
 et sa feuille `static/matching/evidence.css` sont partagés avec le conseiller,
 sans modifier les calculs enregistrés ni les pondérations. Les points expérimentaux
 sont consultables à la demande ; les critères compatibles et inconnus sont prioritaires.
-Le moteur signale les liens ROME partagés entre métiers sans leur attribuer de points.
+Les liens ROME partagés donnent 5 points métier provisoires, puis la réponse
+explicite du candidat affine cette partie à 10 ou 0. Les précisions métier sont
+affichées à part, hors score. Les confirmations actuelles affinent le calcul ; une
+autorisation distincte permet de conserver les réponses générales pour les futurs matchings.
 Le choix candidat explicite « salaire à discuter » apporte les 5 points salaire,
 avec un motif distinct d’une comparaison de montants ou d’un accord salarial.
 Une durée fixe ≥ 35 h vaut temps plein sauf choix explicite contraire.

@@ -208,7 +208,10 @@ def detail(request, pk):
                 page_language=language,
                 decisions=match.decisions.order_by('-created_at'),
                 can_retain=bool(
-                    result and not stale and not result['blocked'] and result['matched']
+                    result
+                    and not stale
+                    and not result['blocked']
+                    and (result['matched'] or result.get('provisional'))
                 ),
             ),
             status=status,

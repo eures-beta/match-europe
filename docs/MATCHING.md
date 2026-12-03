@@ -301,13 +301,13 @@ La version `availability-hours-pay-v5` rend les anciens calculs périmés sans l
 
 ## Métiers liés à examiner
 
-La version `occupation-evidence-v6` conserve les poids et points, mais enregistre
-les métiers des deux parties dans la comparaison. Des liens officiels ESCO/ROME
-(exact, proche, large ou étroit) vers une même fiche ROME donnent une piste à
-examiner, jamais une équivalence, un intérêt confirmé, une compétence ou un bonus.
-Les codes partagés restent consultables. Aucun rapprochement lexical ni appel Albert.
-Les anciens résultats deviennent périmés et sont conservés ; recalcul explicite,
-sans modification des profils, offres, décisions ou consentements.
+La version `job-details-confirmations-v9` remplace l'absence de points de v6 :
+des liens officiels ESCO/ROME (exact, proche, large ou étroit) vers une même fiche
+ROME donnent 5/10 provisoires. Les 5 autres points restent à confirmer. Ce lien
+ne prouve aucune compétence. Un intérêt explicite confirmé vaut 10/10 ; un refus
+explicite vaut 0. Aucun rapprochement lexical ni appel Albert dans le calcul.
+Les réponses actuelles de la conversation affinent aussi les autres critères ;
+les réponses périmées sont ignorées et les décisions humaines restent conservées.
 
 ## Salaire explicitement à discuter
 
@@ -332,3 +332,21 @@ et remplace un éventuel ancien supplément pays lors d’une édition explicite
 Sans choix, le pays reste inconnu ; aucune ville n’est convertie automatiquement.
 Les valeurs source historiques sont préservées à la relecture et restent à confirmer.
 Aucun remplissage en masse ni migration ; recalcul explicite des anciens résultats.
+
+## Précisions métier et réponses réutilisables
+
+Les connaissances ESCO sont proposées à part des cinq compétences et trois
+savoir-être. Une extension versionnée chauffage (I1308/I1316) associe équipement
+(gaz, fioul, bûches, pellets, PAC) et intervention ; citer une énergie ne suffit
+pas à déclarer la maîtrise d'une intervention. L'offre distingue indispensable,
+un plus et formation possible ; le candidat autonomie, accompagnement, apprentissage
+et jamais pratiqué. Une absence reste inconnue. Ces précisions sont hors score
+et ne déclenchent aucun rejet automatique. Voir [le catalogue](COMMON_OCCUPATION_SKILLS.md).
+
+Albert peut proposer des choix depuis le descriptif, avec extrait justificatif et
+validation explicite. Pendant la conversation, les réponses restent liées à l'offre.
+Une case distincte autorise la conservation d'une réponse générale métier, compétence
+ou précision dans `CandidateProfile.matching_answers`, pour les prochains calculs.
+Aucun souhait sur les conditions de l'offre n'est généralisé automatiquement.
+Le candidat voit et peut retirer ces réponses dans son profil. Les confirmations
+propres à chaque offre et l'accord de transmission restent distincts.

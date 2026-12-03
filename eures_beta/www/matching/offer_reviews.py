@@ -26,6 +26,7 @@ from eures_beta.matching.services import StaleEvaluation
 from eures_beta.matching.presentation import readable_date
 
 LABELS = {
+    'technical_detail': _('Job-specific experience'),
     'occupation': _('Occupation interest'),
     'employer': _('Employer interest'),
     'skill': _('Declared skill'),
@@ -54,6 +55,10 @@ ANSWERS = [
 
 
 class AnswerForm(forms.Form):
+    remember_profile = forms.BooleanField(
+        label=_('Also remember this explicit answer in my profile for future matching'),
+        required=False,
+    )
     key = forms.CharField(max_length=250, widget=forms.HiddenInput)
     fingerprint = forms.CharField(max_length=64, widget=forms.HiddenInput)
     previous = forms.IntegerField(min_value=0, widget=forms.HiddenInput)
@@ -271,6 +276,10 @@ def display_rows(rows, language):
         )
 
     def declared(name, value):
+        if name == 'technical_details':
+            from eures_beta.skills.job_details import summary as detail_summary
+
+            return detail_summary(value, language) or str(_('To clarify'))
         if name == 'available_from' and value:
             return readable_date(str(value))
         if name == 'occupation_references':
@@ -317,6 +326,20 @@ def display_rows(rows, language):
             )
         elif kind == 'skill':
             expected = skill_label(expected)
+        elif kind == 'technical_detail':
+            from eures_beta.skills.job_details import (
+                catalogue as detail_catalogue,
+                REQUIREMENTS,
+            )
+
+            item = detail_catalogue(expected['occupation'], language).get(
+                row['reference'], {}
+            )
+            expected = (
+                str(item.get('label', _('To clarify')))
+                + ' · '
+                + str(REQUIREMENTS[row['presented']['expected']['requirement']])
+            )
         elif kind == 'working_time':
             arrangement = dict(fields['working_time'].choices).get(
                 expected['arrangement'], ''
@@ -557,6 +580,12 @@ def dialogue(request, pk):
                 'detail': current['answer'].detail if current.get('answer') else '',
             }
         )
+    if not current or current['kind'] not in {
+        'occupation',
+        'skill',
+        'technical_detail',
+    }:
+        form.fields.pop('remember_profile', None)
     return render(
         request,
         'matching/offer_review_dialogue.html',

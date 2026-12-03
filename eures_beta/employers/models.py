@@ -24,6 +24,15 @@ class JobOffer(models.Model):
     phone_confirmed_revision = models.PositiveIntegerField(
         null=True, blank=True, editable=False
     )
+    confirmed_by_adviser = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name='confirmed_employer_offers',
+        limit_choices_to={'kind': 'adviser'},
+        editable=False,
+    )
     duplicated_from = models.ForeignKey(
         'self',
         null=True,
@@ -68,6 +77,10 @@ class JobOffer(models.Model):
             raise ValidationError({'employer': _('An employer account is required.')})
         if self.adviser_id and self.adviser.kind != 'adviser':
             raise ValidationError({'adviser': _('An adviser account is required.')})
+        if self.confirmed_by_adviser_id and self.confirmed_by_adviser.kind != 'adviser':
+            raise ValidationError(
+                {'confirmed_by_adviser': _('An adviser account is required.')}
+            )
         self.contact = {
             key: value for key, value in self.contact.items() if key != 'email'
         }

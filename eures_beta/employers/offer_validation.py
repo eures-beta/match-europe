@@ -61,6 +61,18 @@ def clean_data(raw):
         except ValueError:
             raise ImportFailure('invalid_data') from None
     clar = raw.get('clarifications', {})
+    if 'technicalDetails' in raw:
+        from eures_beta.skills.job_details import clean as clean_details
+        from .occupation_selection import skill_references
+
+        try:
+            out['technicalDetails'] = clean_details(
+                raw['technicalDetails'],
+                skill_references(out.get('occupation') or {}),
+                role='employer',
+            )
+        except ValueError:
+            raise ImportFailure('invalid_data') from None
     if 'occupationSkills' in raw:
         from eures_beta.skills.continuous import validated_selection
 

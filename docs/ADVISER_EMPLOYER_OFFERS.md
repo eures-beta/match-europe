@@ -23,7 +23,9 @@ Les secrets de session et les réponses techniques externes ne sont pas exposés
 L’URL source est affichée comme texte avec le masquage commun des paramètres
 sensibles. Les textes employeur sont échappés. Aucun droit Django Admin n’est
 nécessaire ni accordé. Candidats, employeurs, comptes inactifs et visiteurs ne
-peuvent pas consulter cette rubrique. Aucun POST ni modification de données métier.
+peuvent pas consulter cette rubrique. La consultation ne modifie aucune donnée.
+Un lien distinct mène à l’éditeur pour compléter et confirmer avec l’employeur,
+avec contrôle de révision et confirmation téléphonique : [contrat](ADVISER_OFFER_DEPOSIT.md).
 
 Vérifications : `make test TESTS=tests.users.test_adviser_history`, puis `make test`.
 Contrôles : `make check`, `make format-check`, `make format-html-check`,

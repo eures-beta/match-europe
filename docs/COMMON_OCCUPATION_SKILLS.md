@@ -89,3 +89,24 @@ données persistantes ni migration. Une modification du texte invalide les propo
 non ajoutées ; elle n’efface pas les choix déjà validés. Savoir-être hors score.
 L’absence du service laisse la sélection manuelle disponible ; simulation signalée.
 Le même composant sert l’employeur et le dépôt conseiller, avec CSRF et rôle actif.
+
+## Précisions métier séparées
+
+`skills/job_details.py` expose les connaissances ESCO dans une rubrique facultative
+repliable, séparée des priorités 5+3. Le pilote `extension:heating-v1` pour I1308/I1316
+ajoute des couples équipement/intervention et trois techniques ; ce n'est pas une
+extension générale de tous les métiers ni une équivalence avec ESCO/ROME.
+L'employeur sélectionne indispensable/un plus/formation possible ; le candidat
+pratiqué en autonomie/avec accompagnement/à apprendre/pas encore pratiqué.
+Les valeurs sont validées dans le catalogue et stockées dans `technicalDetails`
+pour l'offre et `CandidateProfile.technical_details` pour le candidat.
+
+Les propositions Albert peuvent aussi porter sur 12 précisions au maximum,
+avec référence connue, niveau d'exigence et extrait littéral vérifié. Elles sont
+précochées dans la liste de propositions ; l'ajout explicite reste obligatoire.
+Une mention gaz ne prouve pas l'entretien gaz : le prompt demande les deux faits,
+et la relecture humaine reste nécessaire. Les précisions restent hors score et
+sans rejet automatique. Les réponses explicites de la conversation sont propres
+à l'offre ; une case distincte autorise leur réutilisation générale dans le profil.
+Les migrations candidates.0013 et employers.0013 sont additives, sans remplissage
+historique : deux JSON vides et un confirmateur conseiller nullable.

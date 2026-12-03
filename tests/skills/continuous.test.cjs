@@ -227,6 +227,37 @@ test('changed offer context invalidates pending and displayed proposals', async 
   assert.deepEqual(JSON.parse(h.field.value).occupation.skills, []);
 });
 
+test('checked technical proposals are passed separately without consuming a priority', async () => {
+  const detail = {
+    uri: 'heating:gas:maintenance',
+    group: 'technical_details',
+    label: 'Gas maintenance',
+    language: 'en',
+    field: 'description',
+    quote: 'Maintain boilers',
+    requirement: 'required',
+  };
+  const h = await offerHarness([detail]);
+  const applied = [];
+  h.context.window.meJobDetails = {
+    applySuggestions: (occupation, proposals) => {
+      applied.push({ occupation, proposals });
+      return true;
+    },
+  };
+  await h
+    .all()
+    .find((node) => node.tag === 'button' && node.textContent === 'Propose')
+    .listeners.click();
+  assert.equal(applied.length, 0);
+  h.all()
+    .find((node) => node.tag === 'button' && node.textContent === 'Apply')
+    .listeners.click();
+  assert.equal(applied.length, 1);
+  assert.equal(applied[0].proposals[0].uri, detail.uri);
+  assert.deepEqual(JSON.parse(h.field.value).occupation.skills, []);
+});
+
 test('applying proposals never overwrites existing priorities or exceeds their limits', async () => {
   const h = await offerHarness([offerProposal]);
   h.context.window.meOccupationSkills.load({

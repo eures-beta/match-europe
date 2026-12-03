@@ -1,0 +1,15 @@
+{% load i18n %}
+{% if technical_details %}
+  <section class="invitation-card">
+    <h3>{% translate "Job-specific details — outside the score" %}</h3>
+    <p>{% translate "Unknown experience remains to confirm with the candidate. These details neither add points nor cause automatic rejection." %}</p>
+    <dl>
+      {% for row in technical_details %}
+        <dt>{{ row.label }}</dt>
+        <dd>
+          {{ row.expected_label }} — {{ row.state_label }} — {{ row.declared_label }}
+        </dd>
+      {% endfor %}
+    </dl>
+  </section>
+{% endif %}

@@ -55,6 +55,11 @@ def visible(request):
 
 
 class OfferEditForm(forms.Form):
+    technicalDetails = forms.JSONField(
+        label=_('Job-specific details'),
+        required=False,
+        widget=forms.HiddenInput(attrs={'id': 'id_technical_details'}),
+    )
     occupationSkills = forms.JSONField(
         label=_('Skills by occupation'),
         required=False,
@@ -240,6 +245,7 @@ class OfferEditForm(forms.Form):
                 else ''
             )
         data['occupationSkills'] = values.get('occupationSkills') or {}
+        data['technicalDetails'] = values.get('technicalDetails') or {}
         for key in (
             'title',
             'companyName',
@@ -266,9 +272,20 @@ class OfferEditForm(forms.Form):
                 'aidOther',
             )
         }
-        if data.get('occupation', {}).get('title') != data['title']:
+        if self.offer.data.get('title') != data['title']:
             data.pop('occupation', None)
             data.pop('occupationSkills', None)
+            data.pop('technicalDetails', None)
+        elif data.get('occupation'):
+            # Rebuild metadata for stored historical references, never invent a reference.
+            from eures_beta.occupations.catalog import catalog
+
+            data['occupation'] = {
+                **data['occupation'],
+                'title': data['title'],
+                'version': catalog()['manifest']['version'],
+                'language': data['occupation'].get('language') or 'fr',
+            }
         try:
             cleaned = clean_data(data)
             require_priority_selection(cleaned)

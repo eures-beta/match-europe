@@ -77,6 +77,16 @@
         <form method="post" class="confirmation-form">
           {% csrf_token %}
           <input type="hidden" name="token" value="{{ proposal.token }}">
+          {% if current.kind == "occupation" or current.kind == "skill" or current.kind == "technical_detail" %}
+            {% if proposal.value == "yes" or proposal.value == "no" %}
+              <p>
+                <label>
+                  <input type="checkbox" name="remember_profile">
+                  {% translate "Also remember this explicit answer in my profile for future matching" %}
+                </label>
+              </p>
+            {% endif %}
+          {% endif %}
           {% if proposal.patch %}
             <p>
               <label>
@@ -112,6 +122,12 @@
             <input type="hidden" name="fingerprint" value="{{ form.fingerprint.value }}">
             <input type="hidden" name="previous" value="{{ form.previous.value }}">
             <input type="hidden" name="action" value="quick">
+            {% if current.kind == "occupation" or current.kind == "skill" or current.kind == "technical_detail" %}
+              <label>
+                <input type="checkbox" name="remember_profile">
+                {% translate "Also remember this explicit answer in my profile for future matching" %}
+              </label>
+            {% endif %}
             <button class="primary-action" name="value" value="yes" type="submit">{% translate "Yes" %}</button>
             <button class="primary-action" name="value" value="no" type="submit">{% translate "No" %}</button>
           </form>
@@ -136,7 +152,7 @@
       </section>
     {% elif state.declined %}
       <section class="conversation-thread" aria-labelledby="declined-title">
-        <h2 id="declined-title">{% translate "We’ll stop here for this offer. Your profile stays unchanged and nothing is sent to the employer." %}</h2>
+        <h2 id="declined-title">{% translate "We’ll stop here for this offer. Nothing is sent to the employer." %}</h2>
         <a href="?lang={{ page_language }}&amp;question={{ state.declined.key|urlencode }}">{% translate "Change this answer" %}</a>
       </section>
     {% elif shared_conversation %}

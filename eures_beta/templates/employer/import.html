@@ -1022,9 +1022,11 @@
     {% include "employer/occupation_strings.html" %}
     <script src="/static/employer/occupation-picker.js?v=bounded-search-4" defer></script>
     <link rel="stylesheet"
-          href="/static/skills/continuous.css?v=offer-context-1">
-    <script src="/static/skills/continuous.js?v=offer-context-1" defer></script>
-    <script src="/static/skills/offer-suggestions.js" defer></script>
+          href="{% static 'skills/continuous.css' %}?v=job-details-2">
+    <script src="{% static 'skills/continuous.js' %}?v=job-details-2" defer></script>
+    <script src="{% static 'skills/job-details.js' %}?v=job-details-2" defer></script>
+    <script src="{% static 'skills/offer-suggestions.js' %}?v=job-details-2"
+            defer></script>
     <script src="/static/employer/review.js?v=search-spacing-4" defer></script>
     {% include "employer/condition_strings.html" %}
     <script src="/static/employer/condition-fields.js?v=conditions-1" defer></script>

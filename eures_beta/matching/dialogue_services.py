@@ -202,7 +202,7 @@ def make_proposal(
 
 
 @transaction.atomic
-def accept(user, pk, token):
+def accept(user, pk, token, *, remember_profile=False):
     if not enabled():
         raise PermissionDenied
     payload = signing.loads(token, salt=SALT, max_age=MAX_AGE)
@@ -249,6 +249,7 @@ def accept(user, pk, token):
             'turns': payload.get('turns', []),
             'scope': payload['scope'],
         },
+        remember_profile=remember_profile,
     )
     return event, patch
 

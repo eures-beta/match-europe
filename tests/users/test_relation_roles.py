@@ -157,6 +157,9 @@ class RelationRoleMigrationTests(TransactionTestCase):
             if key[1].endswith('_explicit_user_relations')
         ]
         self.assertEqual(len(targets), 3)
+        # Compare the schema at this historical rename boundary. Later additive
+        # relations have their own migrations and physical objects.
+        self.migrate(targets)
         before = [
             dependency
             for key in targets

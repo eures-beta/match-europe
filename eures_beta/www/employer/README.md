@@ -21,3 +21,5 @@ La lecture et la validation de l’import sont aussi réutilisées par le parcou
 - [workspace.py](workspace.py) — Présente les offres et traite les actions de leur propriétaire autorisé.
 
 Les habitudes de réponse du profil employeur passent par `/api/employer/profile/`, sans modification du modèle.
+
+L’éditeur conserve les précisions métier indépendantes dans `technicalDetails`, avec validation partagée du catalogue et des niveaux d’exigence.

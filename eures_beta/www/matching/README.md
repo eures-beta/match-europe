@@ -32,3 +32,5 @@ Après le oui explicite de l’employeur, le conseiller relit le premier message
 et ouvre directement le fil commun. Aucun nouvel accord candidat n’est demandé.
 Un refus, une condition à revoir ou un accord périmé bloque l’ouverture, y compris
 par les anciens écrans. Les fils déjà ouverts restent consultables.
+
+Les confirmations métier/compétence/précision proposent une case distincte de réutilisation dans le profil. Les réponses actuelles recalculent le matching ; l’accord de transmission demeure séparé.

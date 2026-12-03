@@ -106,9 +106,14 @@
       update();
     }
     store();
-    if (role === 'employer' && root.dataset.offerSuggestions === 'true')
+    if (
+      root.dataset.jobDetails === 'true' ||
+      (role === 'employer' && root.dataset.offerSuggestions === 'true')
+    )
       root.dispatchEvent(
-        new CustomEvent('me-skills-rendered', { detail: { occupation: uri, box: record.box } }),
+        new CustomEvent('me-skills-rendered', {
+          detail: { occupation: uri, box: record.box, data: record.data },
+        }),
       );
   }
   async function prepare(uri, record) {
@@ -171,13 +176,18 @@
       prepare(uri, record);
     }
     store();
+    window.meJobDetails?.sync(uris);
   }
+  window.meSkillTargets = () =>
+    [...records]
+      .filter(([, record]) => record.data)
+      .map(([occupation, record]) => ({ occupation, box: record.box, data: record.data }));
   if (role === 'employer') {
     window.meOccupationSkills = {
       proposalTargets() {
         return [...records]
           .filter(([, record]) => record.data)
-          .map(([occupation, record]) => ({ occupation, box: record.box }));
+          .map(([occupation, record]) => ({ occupation, box: record.box, data: record.data }));
       },
       applySuggestions(uri, proposals) {
         const record = records.get(uri);
