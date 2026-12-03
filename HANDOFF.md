@@ -3,7 +3,10 @@
 Branche locale `codex/matching-evidence-occupation`, worktree
 `/Users/ericbarthelemy/Documents/EURES-beta-matching-evidence`.
 Ce lot prolonge le commit local `5ad05da` (précisions métier et confirmations v9).
-Aucun push, PR, fusion ni déploiement demandé.
+Publication directe sur `main` demandée par Eric, sans PR. Les commits métier sont
+conservés sans squash. Le push déclenche les contrôles GitHub puis, en cas de
+succès, le relais automatique de production prévu par le dépôt ; aucun déploiement
+manuel n’est lancé dans cette demande. Vérifier séparément CI et livraison effective.
 
 ## Comportement actuel
 
