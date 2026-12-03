@@ -2,6 +2,9 @@
 <section class="matching-evidence"
          aria-label="{% translate 'Evidence available for this matching' %}">
   <p>
+    <strong>{% translate "Score" %}: {{ evidence.established|floatformat:"-2" }} / 100</strong>
+  </p>
+  <p>
     <strong>{% translate "Criteria evaluated" %}: {{ evidence.assessed }} / {{ evidence.applicable }}</strong>
   </p>
   <dl>
@@ -27,7 +30,6 @@
   {% endfor %}
   <details>
     <summary>{% translate "Experimental points — not a compatibility rate" %}</summary>
-    <p>{{ evidence.established|floatformat:"-2" }} / 100</p>
     <p>{% translate "These points measure established evidence with experimental weights. Unknown and non-applicable criteria earn no points. Use the compatible criteria, explicit incompatibilities and information to clarify to assess this pair." %}</p>
   </details>
 </section>

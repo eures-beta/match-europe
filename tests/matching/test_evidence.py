@@ -145,6 +145,9 @@ class MatchingEvidenceTests(SimpleTestCase):
                 )
                 for word in words:
                     self.assertIn(word, html)
+                visible = html.split('<details>', 1)[0]
+                self.assertIn('15 / 100', visible)
+                self.assertLess(visible.index('15 / 100'), visible.index(words[0]))
 
     def test_conflicts_are_counted_without_becoming_missing_information(self):
         raw = evaluate(

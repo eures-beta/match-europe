@@ -9734,3 +9734,7 @@ msgstr "Das Angebot nennt „%(requirement)s“. Hast du dies bereits selbststä
 
 msgid "Technical mention in the offer — outside the score"
 msgstr "Technische Angabe im Angebot — außerhalb der Bewertung"
+
+#: eures_beta/matching/templates/matching/evidence.html:5
+msgid "Score"
+msgstr "Punktzahl"
