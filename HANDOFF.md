@@ -1,18 +1,18 @@
-# Reprise — cases à cocher et formulaire conseiller
+# Reprise — note actuelle en évidence
 
-Branche `codex/fix-adviser-checkbox-layout`, issue du `main` livré `e34ccbf`.
-La règle des champs pleine largeur dans `invitations.css` exclut désormais
-checkbox/radio et inclut les zones de texte pour éviter leur débordement mobile.
-L’espace conseiller versionne l’URL CSS afin d’écarter l’ancienne feuille en cache.
-Aucun calcul, modèle, migration ou donnée métier modifié.
+Branche `codex/emphasize-matching-header-score`, issue de `c4dadaf` livré.
+Le score conseiller revient dans l’en-tête, en grand, avec le libellé validé
+« Note actuelle » et la courte mention « Révisable après ajout d’informations. ».
+Le statut de précision reste sous la note ; le corps ne répète pas la note.
+Le composant de résultats conserve son affichage habituel sur les autres écrans.
+Aucun calcul, modèle ou migration modifié. URL CSS versionnée contre le cache.
 
-Défaut reproduit en local sur une offre fictive : case 818,8 px et texte 16,25 px.
-Après correction : case 13 px ; ligne 36,8 px de haut sur ordinateur (718 px avant).
-Contrôle navigateur FR/EN/DE, sélection et désélection au clavier sans enregistrer.
-À largeur mobile 375 px : page de 375 px et aucun champ/fieldset débordant.
-Les captures du navigateur montrent les compétences lisibles sur ordinateur/mobile.
+Le code existant déclenche le matching après sauvegarde confirmée du profil candidat
+et après sauvegarde d’une offre éligible. Une offre téléphonique modifiée exige
+sa reconfirmation pour redevenir éligible. Les réponses aux critères notés dans
+la revue d’offre déclenchent également le recalcul ; les mentions techniques restent
+hors score. Aucun rafraîchissement automatique d’une page déjà ouverte n’est promis.
 
-Contrôles Django/migrations, format et lint HTML, CSS/JS et syntaxe JS réussis.
-Aucun nouveau test ajouté pour cette correction CSS limitée ; neuf tests de
-politique des styles existants exécutés via le contrôle HTML.
-PR corrective indépendante vers main ; aucune nouvelle fusion ou livraison.
+Contrôle de rendu en FR/EN/DE, note et mention dans l’en-tête, navigateur local
+sur données fictives ; contrôles Django, migrations, Black, HTML, CSS et gettext.
+Aucune nouvelle livraison de cette correction d’affichage à ce stade.

@@ -1,9 +1,11 @@
 {% load i18n %}
 <section class="matching-evidence"
          aria-label="{% translate 'Evidence available for this matching' %}">
-  <p>
-    <strong>{% translate "Score" %}: {{ evidence.established|floatformat:"-2" }} / 100</strong>
-  </p>
+  {% if not hide_score %}
+    <p>
+      <strong>{% translate "Score" %}: {{ evidence.established|floatformat:"-2" }} / 100</strong>
+    </p>
+  {% endif %}
   <p>
     <strong>{% translate "Criteria evaluated" %}: {{ evidence.assessed }} / {{ evidence.applicable }}</strong>
   </p>

@@ -42,14 +42,17 @@ class AdviserMatchingTests(TestCase):
         self.match.offer.data['occupationSkills'] = {}
         self.match.offer.save()
         services.calculate(self.match.candidate, self.match.offer)
-        for language, label in (
-            ('fr', 'Critères évalués'),
-            ('en', 'Criteria evaluated'),
-            ('de', 'Geprüfte Kriterien'),
+        for language, label, caption in (
+            ('fr', 'Critères évalués', 'Révisable après ajout d’informations.'),
+            ('en', 'Criteria evaluated', 'May change when information is added.'),
+            ('de', 'Geprüfte Kriterien', 'Bei ergänzten Angaben neu bewertbar.'),
         ):
             with self.subTest(language=language):
                 response = self.client.get(self.detail, {'lang': language})
                 self.assertContains(response, label)
+                header = response.content.decode().split('</header>')[-2]
+                self.assertIn(' / 100</strong>', header)
+                self.assertIn(caption, header)
                 matching = response.context['matching']
                 self.assertGreater(matching['evidence']['unknown'], 0)
                 self.assertTrue(matching['evidence']['offer_skills_missing'])

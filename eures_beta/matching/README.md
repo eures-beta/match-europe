@@ -67,5 +67,6 @@ avec colonne, clé étrangère, index et contrainte NOT NULL harmonisés.
 - [description_topics.py](description_topics.py) — Prépare au plus huit mentions techniques littérales du descriptif pour le dialogue candidat, hors score et hors catalogue. Cache par offre avec bail, citations vérifiées, invalidation sur changement de texte et état indisponible explicite. Aucun appel réseau dans les calculs ou sous les verrous de réponse.
 
 Le composant partagé `templates/matching/evidence.html` affiche la note sur 100
-directement, avant les critères évalués ; seuls les détails des poids expérimentaux
+directement, avant les critères évalués, sauf si le panneau conseiller la présente
+déjà dans son en-tête ; seuls les détails des poids expérimentaux
 sont repliables. Les inconnus et incompatibilités restent séparés de la note.

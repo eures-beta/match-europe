@@ -9738,3 +9738,9 @@ msgstr "Mention technique du descriptif — hors score"
 #: eures_beta/matching/templates/matching/evidence.html:5
 msgid "Score"
 msgstr "Score"
+
+msgid "Current score"
+msgstr "Note actuelle"
+
+msgid "May change when information is added."
+msgstr "Révisable après ajout d’informations."

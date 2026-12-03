@@ -23,3 +23,6 @@ L’éditeur conseiller et les liens depuis historique/matching permettent de co
 
 L’espace conseiller versionne la feuille partagée des invitations pour charger
 les corrections de mise en page sans réutiliser une ancienne feuille en cache.
+
+Le panneau de matching met la note sur 100 en évidence dans son en-tête,
+avec le statut de précision séparé du calcul. Le détail des critères suit.
