@@ -80,8 +80,9 @@
   font-weight: 650;
 }
 
-.invitation-card input:not([type='hidden']),
-.invitation-card select {
+.invitation-card input:not([type='hidden']):not([type='checkbox']):not([type='radio']),
+.invitation-card select,
+.invitation-card textarea {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;

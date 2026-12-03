@@ -49,3 +49,7 @@ L’invitation candidat présente le conseiller et sa structure renseignés dans
 compte, sans prénom du destinataire. Sans identité, le message parle au nom de
 l’équipe ; sans structure, aucune institution n’est attribuée au conseiller.
 Objet et contenu sont traduits en FR/EN/DE ; la relance reste distincte.
+
+Les styles partagés de `static/invitations/invitations.css` réservent les champs
+pleine largeur aux saisies et listes ; les cases à cocher et boutons radio
+conservent leur largeur native, notamment dans les compétences du conseiller.

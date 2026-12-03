@@ -20,3 +20,6 @@ Ces templates communs aux conseillers et employeurs utilisent gettext et le
 - [matching_lifeline.html](matching_lifeline.html) — Les huit étapes et leurs preuves disponibles.
 
 L’éditeur conseiller et les liens depuis historique/matching permettent de compléter et confirmer les offres employeur, en indiquant le confirmateur distinct du déposant.
+
+L’espace conseiller versionne la feuille partagée des invitations pour charger
+les corrections de mise en page sans réutiliser une ancienne feuille en cache.
