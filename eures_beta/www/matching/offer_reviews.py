@@ -338,7 +338,7 @@ def display_rows(rows, language):
             )
 
             item = detail_catalogue(expected['occupation'], language).get(
-                row['reference'], {}
+                row.get('reference', row['presented'].get('reference', '')), {}
             )
             expected = (
                 str(item.get('label', _('To clarify')))

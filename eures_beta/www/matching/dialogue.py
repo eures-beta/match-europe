@@ -381,13 +381,24 @@ def conversation(request, pk):
                         + '#question-title'
                     )
             if request.POST.get('action') == 'quick':
-                quick = AnswerForm(request.POST)
+                quick_data = request.POST.copy()
+                activity = current and current['kind'] in {
+                    'skill',
+                    'technical_detail',
+                    'offer_topic',
+                }
+                if activity and quick_data.get('value') == 'conditional':
+                    quick_data['detail'] = str(
+                        _('I would need support or training for this activity.')
+                    )
+                quick = AnswerForm(quick_data)
                 if (
                     not quick.is_valid()
                     or not current
                     or quick.cleaned_data.get('key') != current['key']
-                    or quick.cleaned_data['value'] not in ('yes', 'no')
-                    or quick.cleaned_data['detail']
+                    or quick.cleaned_data['value']
+                    not in (('yes', 'no', 'conditional') if activity else ('yes', 'no'))
+                    or request.POST.get('detail')
                 ):
                     raise ValueError
                 if (

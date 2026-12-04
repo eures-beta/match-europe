@@ -32,6 +32,8 @@ def activity_batch(rows, current):
     ):
         return []
     declared = offer_reviews.declared_activity(current)
+    if not declared:
+        return []
     return [
         current,
         *[

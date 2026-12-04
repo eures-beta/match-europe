@@ -119,6 +119,33 @@ class ReviewWorkflowTests(TestCase):
         event.refresh_from_db()
         self.assertEqual(event.snapshot, saved)
 
+    def test_followup_renders_saved_technical_activity_without_top_level_reference(
+        self,
+    ):
+        from eures_beta.skills.job_details import catalogue
+        from eures_beta.occupations.unified import canonical
+
+        job = canonical('rome:I1308')
+        reference = 'heating:gas:repair'
+        self.match.offer.data['technicalDetails'] = {job: {reference: 'required'}}
+        self.match.offer.save()
+        self.finish()
+        event = self.review.events.get(action='submitted')
+        saved = deepcopy(event.snapshot)
+        activity = next(r for r in saved['answers'] if r['kind'] == 'technical_detail')
+        self.assertNotIn('reference', activity)
+        self.assertEqual(activity['presented']['reference'], reference)
+        for language in ('fr', 'en', 'de'):
+            with self.subTest(language=language):
+                page = self.client.get(self.url, {'lang': language})
+                self.assertContains(
+                    page, str(catalogue(job, language)[reference]['label'])
+                )
+                history = page.context['handling_events'][0].saved_rows
+                self.assertTrue(any(r['kind'] == 'technical_detail' for r in history))
+        event.refresh_from_db()
+        self.assertEqual(event.snapshot, saved)
+
     def test_refused_permission_is_still_visible_and_cannot_validate(self):
         self.finish(False)
         self.assertEqual(self.client.get(self.url).status_code, 200)
