@@ -75,7 +75,10 @@
               </details>
             {% endif %}
           </div>
-          {% include "eures/partners.html" %}
+          {# The home page shows the partner logos in its hero instead #}
+          {% block header_partners %}
+            {% include "eures/partners.html" %}
+          {% endblock %}
           <nav class="ds-site-nav"
                aria-label='{% translate "Main navigation" context "employer landing" %}'>
             <a href="{% url 'home' %}?lang={{ page_language }}"
@@ -94,7 +97,8 @@
         </div>
       </header>
     {% endwith %}
-    <main id="main-content" class="container ds-page">
+    <main id="main-content"
+          class="{% block main_class %}container ds-page{% endblock %}">
       {% block content %}{% endblock %}
     </main>
     <footer class="ds-site-footer">

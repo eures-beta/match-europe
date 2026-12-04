@@ -86,6 +86,9 @@
   --me-color-surface-subtle: var(--me-palette-dark-5);
   --me-color-surface-brand: var(--me-palette-primary-5);
   --me-color-surface-highlight: var(--me-palette-secondary-10);
+  --me-color-surface-inverse: var(
+    --me-palette-dark-100
+  ); /* dark band, text-inverse on it: 16.9:1 */
   --me-page-background: var(--me-palette-primary-5);
 
   /* Roles: borders */
@@ -130,6 +133,7 @@
   --me-font-size-3xl: 2rem; /* 32px */
   --me-font-size-4xl: 2.25rem; /* 36px */
   --me-font-size-5xl: 2.625rem; /* 42px */
+  --me-font-size-display: 3.5rem; /* 56px: home title and key figures only */
 
   --me-line-height-xs: 1.125rem;
   --me-line-height-s: 1.25rem;
@@ -140,6 +144,7 @@
   --me-line-height-3xl: 2.5rem;
   --me-line-height-4xl: 2.75rem;
   --me-line-height-5xl: 3.25rem;
+  --me-line-height-display: 3.75rem;
 
   /* Spacing */
   --me-space-2xs: 0.25rem; /* 4px */

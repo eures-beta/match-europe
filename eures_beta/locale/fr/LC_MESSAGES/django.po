@@ -3687,19 +3687,39 @@ msgid "A few figures about the Greater Region"
 msgstr "Quelques repères sur la Grande Région"
 
 #: eures_beta/templates/home.html:36
-msgctxt "public home"
-msgid "280,000 cross-border workers travel within the Greater Region every day."
-msgstr "280 000 travailleurs frontaliers circulent chaque jour dans la Grande Région."
+msgctxt "public home figure"
+msgid "280,000"
+msgstr "280 000"
+
+msgctxt "public home figure"
+msgid "cross-border workers travel within the Greater Region every day."
+msgstr "travailleurs frontaliers circulent chaque jour dans la Grande Région."
 
 #: eures_beta/templates/home.html:37
-msgctxt "public home"
-msgid "40–50k people with cross-border experience could be looking for a job."
-msgstr "40–50 k personnes avec expérience transfrontalière pourraient rechercher un emploi."
+msgctxt "public home figure"
+msgid "40–50k"
+msgstr "40–50 k"
+
+msgctxt "public home figure"
+msgid "people with cross-border experience could be looking for a job."
+msgstr "personnes avec expérience transfrontalière pourraient rechercher un emploi."
 
 #: eures_beta/templates/home.html:38
+msgctxt "public home figure"
+msgid "15,000+"
+msgstr "15 000+"
+
+msgctxt "public home figure"
+msgid "positions may remain vacant in the same economic area."
+msgstr "postes resteraient vacants dans le même bassin économique."
+
 msgctxt "public home"
-msgid "15,000+ positions may remain vacant in the same economic area."
-msgstr "15 000+ postes resteraient vacants dans le même bassin économique."
+msgid "You are…"
+msgstr "Vous êtes…"
+
+msgctxt "public home"
+msgid "A service run by"
+msgstr "Un service porté par"
 
 #: eures_beta/templates/home.html:10
 msgctxt "public home"
