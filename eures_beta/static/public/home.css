@@ -96,22 +96,26 @@
   color: var(--me-color-text-muted);
   font-size: var(--me-font-size-s);
 }
-/* The shared logo strip, without its header separator */
-.home-partners .ds-partners {
+/* Partner logos (eures/partners.html), shown on this page only. The files carry their own
+   margins, so each logo gets its own width (production ratios), no logo size token. */
+.ds-partners {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--me-space-xl);
-  padding: 0;
-  margin: 0;
-  border: 0;
 }
-/* A little larger than in the header, same proportions */
-.home-partners .ds-partner-eures {
+.ds-partners img {
+  display: block;
+  height: auto;
+}
+.ds-partners .ds-partner-eures {
   width: 10rem;
 }
-.home-partners .ds-partner-ft {
+.ds-partners .ds-partner-ft {
   width: 9.5rem;
 }
-.home-partners .ds-partner-adem,
-.home-partners .ds-partner-forem {
+.ds-partners .ds-partner-adem,
+.ds-partners .ds-partner-forem {
   width: 5rem;
 }
 
@@ -339,12 +343,18 @@
     font-size: var(--me-font-size-xl);
     line-height: var(--me-line-height-xl);
   }
-  /* Same four-column logo grid as the header strip, below the lead-in text */
-  .home-partners .ds-partners {
+  /* The four logos stay on one line, in production proportions */
+  .ds-partners {
+    display: grid;
+    grid-template-columns: 1.5fr 1.4fr 0.8fr 0.8fr;
     gap: var(--me-space-s);
     width: 100%;
   }
-  .home-partners .ds-partners img {
+  .ds-partners img,
+  .ds-partners .ds-partner-eures,
+  .ds-partners .ds-partner-ft,
+  .ds-partners .ds-partner-adem,
+  .ds-partners .ds-partner-forem {
     width: 100%;
   }
   .home-outlook {

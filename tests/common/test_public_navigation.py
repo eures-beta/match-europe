@@ -49,7 +49,7 @@ class PublicNavigationTests(TestCase):
                         self.assertContains(response, notice)
                     self.assertContains(response, f'<html lang="{language}">')
                     self.assertContains(response, f'href="/?lang={language}"')
-                    self.assertContains(response, 'ds-partners')
+                    self.assertNotContains(response, 'ds-partners')
                     self.assertContains(response, 'ds-site-footer')
                     self.assertNotContains(response, '/static/employer/site.css')
                     assert_active_link(
