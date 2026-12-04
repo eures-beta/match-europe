@@ -19,7 +19,7 @@
   </form>
 </section>
 {% if remembered_answers %}
-  <section class="surface-card home-section">
+  <section class="ds-card mb-5">
     <h2>{% translate "Answers remembered for future matching" %}</h2>
     <p>{% translate "These answers were added only with your confirmation. You can remove them without changing your replies to past offers." %}</p>
     <ul>
@@ -33,7 +33,8 @@
             <input type="hidden"
                    name="updated_at"
                    value="{{ profile.updated_at|date:'c' }}">
-            <button type="submit">{% translate "Stop reusing this answer" %}</button>
+            <button class="btn btn-outline-primary btn-sm"
+                    type="submit">{% translate "Stop reusing this answer" %}</button>
           </form>
         </li>
       {% endfor %}
