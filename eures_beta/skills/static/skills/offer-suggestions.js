@@ -31,7 +31,7 @@
     panel.className = 'offer-suggestions';
     const ask = node('button', root.dataset.propose, panel);
     ask.type = 'button';
-    ask.className = 'primary-action';
+    ask.className = 'btn btn-outline-primary';
     const status = node('p', '', panel);
     status.setAttribute('role', 'status');
     const result = node('div', '', panel);
@@ -124,7 +124,7 @@
         if (!checks.length) return;
         apply = node('button', root.dataset.proposalApply, result);
         apply.type = 'button';
-        apply.className = 'primary-action';
+        apply.className = 'btn btn-outline-primary';
         apply.addEventListener('click', () => {
           if (snapshot !== JSON.stringify(context())) {
             invalidate();
