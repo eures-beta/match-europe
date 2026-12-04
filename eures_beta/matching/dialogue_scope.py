@@ -174,7 +174,13 @@ def confirm(user, pk, token, changes):
     )
     review = reviews.locked_review(user, pk)
     current = next(
-        r for r in reviews.review_state(review)['rows'] if r['key'] == row['key']
+        r
+        for r in reviews.review_state(review)['rows']
+        if r['key'] == row['key']
+        or (
+            row['kind'] == r['kind'] == 'contract'
+            and r['presented']['expected'] == row['presented']['expected']
+        )
     )
     event = reviews.answer(
         user,
@@ -183,7 +189,13 @@ def confirm(user, pk, token, changes):
         current['fingerprint'],
         source.value,
         source.detail,
-        previous=source.pk,
+        previous=(
+            review.answers.filter(question_key=current['key'])
+            .order_by('-pk')
+            .values_list('pk', flat=True)
+            .first()
+            or 0
+        ),
         dialogue={
             **source.dialogue,
             'scope': 'profile',

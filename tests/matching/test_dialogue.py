@@ -592,6 +592,11 @@ class DialogueTests(TestCase):
         )
         self.match.candidate.refresh_from_db()
         self.assertEqual(self.match.candidate.contract_types, ['fixed'])
+        state = offer_reviews.review_state(self.obj)
+        contract = next(r for r in state['rows'] if r['kind'] == 'contract')
+        self.assertEqual(contract['answer'].value, 'no')
+        self.assertTrue(contract['answer'].dialogue['profile_updated'])
+        self.assertIsNone(state['scope_pending'])
 
     def test_welcome_offer_context_and_short_job_title(self):
         page = self.client.get(self.url, {'lang': 'en'})
