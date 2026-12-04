@@ -68,6 +68,34 @@ class EmployerConsentTests(SimpleTestCase):
             [{key: value for key, value in draft[0].items() if key != 'wording'}],
         )
 
+    @patch(
+        'eures_beta.matching.employer_consent.access.can_change_match',
+        return_value=True,
+    )
+    @patch(
+        'eures_beta.matching.employer_consent.review_workflow.current',
+        return_value=True,
+    )
+    def test_employer_can_be_sounded_before_validation_but_introduction_is_blocked(
+        self, current, permission
+    ):
+        from eures_beta.matching.employer_consent import (
+            can_prepare,
+            introduction_consent,
+        )
+
+        adviser = SimpleNamespace(pk=42)
+        review = SimpleNamespace(workflow_state='claimed', assigned_to_adviser_id=42)
+        state = {'agreement': SimpleNamespace(agreed=True)}
+        self.assertTrue(can_prepare(review, state, adviser))
+        self.assertIsNone(introduction_consent(review, state, adviser))
+
+    def test_single_unasked_language_is_not_presented_as_candidate_disagreement(self):
+        row = dict(askable=True, skip_confirmation=True, answer=None)
+        with patch('eures_beta.matching.dialogue_albert.complete') as model:
+            self.assertEqual(draft_questions([row], 'fr'), [])
+            model.assert_not_called()
+
     def test_employer_screen_uses_the_localized_conversation_layout(self):
         from django.template.loader import render_to_string
 

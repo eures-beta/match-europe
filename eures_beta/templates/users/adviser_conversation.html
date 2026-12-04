@@ -14,6 +14,19 @@
   <p><a class="btn btn-outline-primary"
         href="{% url 'adviser_match_lifecycle' conversation.match_id %}?lang={{ dashboard_language }}">{% translate "View the matching life line" %}</a></p>
   <div class="adviser-record conversation-followup">
+    {% if conversation.dialogue_progress.status == "paused" and conversation.dialogue_progress.callback %}
+      <section class="invitation-card">
+        <h2>{% translate "Requested contact time" %}</h2>
+        <p>{{ conversation.dialogue_progress.callback }}</p>
+        <p>{% translate "Preference saved by the candidate; no automatic reminder is scheduled." %}</p>
+      </section>
+    {% endif %}
+    {% if conversation.dialogue_progress.final_question %}
+      <section class="invitation-card">
+        <h2>{% translate "Question from the candidate" %}</h2>
+        <p>{{ conversation.dialogue_progress.final_question|linebreaksbr }}</p>
+      </section>
+    {% endif %}
     {% include "users/review_handling.html" %}
     <a class="record-back"
        href="{% url 'dashboard' %}?lang={{ dashboard_language }}&amp;view=conversations">← {% translate "Open conversations" %}</a>
@@ -52,6 +65,8 @@
                     <td>
                       {% if not row.askable %}
                         <span class="followup-muted">{% translate "Employer clarification needed" %}</span>
+                      {% elif row.skip_confirmation and not row.answer %}
+                        <span class="followup-muted">{% translate "Not asked: only one language is required" %}</span>
                       {% elif row.answer %}
                         <span class="followup-answer">{{ row.followup_answer }}</span>
                         {% if row.answer.dialogue.scope == "profile" %}

@@ -10,13 +10,17 @@
       <h1>{% translate "Confirm this offer" %}</h1>
       <h2>{{ obj.match.offer.data.title }}</h2>
       <p>{{ obj.match.offer.data.companyName }} · {{ obj.match.offer.data.city }}</p>
-      <details>
-        <summary>{% translate "Offer details" %}</summary>
-        <p>{{ obj.match.offer.data.description|linebreaksbr }}</p>
-        <p>{{ obj.match.offer.data.desiredProfile|linebreaksbr }}</p>
-      </details>
+      {% if full_offer_available %}
+        <details>
+          <summary>{% translate "Offer details" %}</summary>
+          {% include "matching/employer_offer_text.html" %}
+        </details>
+      {% endif %}
       <p role="note">{% translate "Your existing answers are a starting point. Confirm what still applies to this specific offer. Nothing is sent to the employer." %}</p>
       <p><a href="{% url 'candidate_offer_inbox' %}?lang={{ page_language }}">{% translate "Offers to confirm" %}</a></p>
+      {% if answers_only and simulated_dialogue %}
+        <p><a href="{% url 'candidate_offer_dialogue' obj.pk %}?lang={{ page_language }}">{% translate "Continue with Albert" %}</a></p>
+      {% endif %}
       {% if error %}<p role="alert">{{ error }}</p>{% endif %}
       {% include "matching/description_topics_status.html" %}
       {% for errors_form in error_forms %}
@@ -40,7 +44,7 @@
         {% endif %}
       {% endfor %}
     </section>
-    {% if state.scope_pending %}
+    {% if state.scope_pending and not answers_only %}
       {% include "matching/condition_scope.html" %}
     {% endif %}
     {% if current and not state.scope_pending %}
@@ -111,7 +115,7 @@
     {% if state.declined %}
       <p role="status">{% translate "We’ll stop here for this offer. Your profile stays unchanged and nothing is sent to the employer." %}</p>
     {% endif %}
-    {% if not state.pending and not current and not state.declined %}
+    {% if not state.pending and not current and not state.declined and not answers_only %}
       <section class="surface-card home-section">
         <h2>{% translate "Separate transmission permission" %}</h2>
         <p>{% translate "This permission concerns this employer and this offer only. Reservations remain subject to human review. No profile is transmitted automatically." %}</p>

@@ -108,6 +108,8 @@ def destination(pk, language):
 
 
 def workflow_context(obj):
+    from .dialogue_content import ADVISER_LABEL, ADVISER_INTRODUCTION
+
     obj.refresh_from_db()
     state = service.review_state(obj)
     profile_prompts = list(review_workflow.prompts(obj))
@@ -138,6 +140,8 @@ def workflow_context(obj):
         '',
     )
     return dict(
+        candidate_adviser_label=ADVISER_LABEL,
+        candidate_adviser_introduction=ADVISER_INTRODUCTION,
         workflow_current=review_workflow.current(obj, state),
         workflow_complete=review_workflow.completion(state),
         workflow_fingerprint=state['fingerprint'],
@@ -441,6 +445,8 @@ def display_rows(rows, language):
             if row['answer']
             else _('Awaiting confirmation')
         )
+        if row.get('skip_confirmation') and not row['answer']:
+            row['answer_label'] = _('Not asked: only one language is required')
     return rows
 
 
@@ -514,6 +520,8 @@ def candidate_entries(user):
 @sensitive_post_parameters()
 @require_http_methods(['GET', 'POST'])
 def dialogue(request, pk):
+    from eures_beta.matching.dialogue_journey import questions_complete
+
     obj = get_object_or_404(
         service.candidate_reviews(request.user).select_related(
             'match__candidate', 'match__offer'
@@ -523,7 +531,8 @@ def dialogue(request, pk):
     language = selected_language(request)
     from eures_beta.matching import description_topics
 
-    if request.method == 'GET':
+    answers_only = request.GET.get('view') == 'answers'
+    if request.method == 'GET' and not answers_only:
         description_topics.prepare(obj.match.offer)
     state = service.review_state(obj)
     error, status = '', 200
@@ -575,6 +584,8 @@ def dialogue(request, pk):
         if key
         else (None if state['declined'] else state['pending'])
     )
+    if answers_only and not key:
+        current = None
     if state['declined'] and (
         not current or current['key'] != state['declined']['key']
     ):
@@ -603,6 +614,8 @@ def dialogue(request, pk):
         dict(
             obj=obj,
             state=state,
+            full_offer_available=questions_complete(state),
+            answers_only=answers_only,
             rows=rows,
             current=current,
             form=form,

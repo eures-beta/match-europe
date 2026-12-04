@@ -311,6 +311,9 @@ class TopicConversationTests(TestCase):
         )
 
     def test_both_conversation_surfaces_show_sources_in_three_languages(self):
+        from eures_beta.matching.dialogue_journey import enter
+
+        enter(self.user, self.review.pk, 'start_now')
         self.prepare()
         row = self.row()
         for name in ('candidate_offer_confirmation', 'candidate_offer_dialogue'):
@@ -321,7 +324,10 @@ class TopicConversationTests(TestCase):
                 )
                 self.assertEqual(page.status_code, 200)
                 self.assertContains(page, ITEM['quote'])
-                self.assertContains(page, 'remember_profile')
+                if name == 'candidate_offer_dialogue':
+                    self.assertNotContains(page, 'remember_profile')
+                else:
+                    self.assertContains(page, 'remember_profile')
         csrf = Client(enforce_csrf_checks=True)
         csrf.force_login(self.user)
         self.assertEqual(

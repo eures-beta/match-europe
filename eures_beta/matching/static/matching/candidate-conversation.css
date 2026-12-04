@@ -141,6 +141,12 @@
   background: #ffffff;
   border-radius: 8px;
 }
+.conversation-app .confirmation-form select {
+  width: 100%;
+  max-width: 100%;
+  min-height: 3rem;
+  font: inherit;
+}
 .employer-consent-reply .dialogue-bubble {
   width: 92%;
 }

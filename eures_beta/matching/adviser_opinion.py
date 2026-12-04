@@ -64,6 +64,7 @@ def generate(user, rows, language):
             ),
         }
         for index, row in enumerate(rows, 1)
+        if not (row.get('skip_confirmation') and not row['answer'])
     }
     if settings.ALBERT_SIMULATED:
         return simulate(conditions)

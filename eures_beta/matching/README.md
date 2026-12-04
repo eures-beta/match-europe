@@ -27,6 +27,9 @@ Le dialogue candidat utilise `static/matching/candidate-conversation.css` :
 palette EURES, bulles sobres et cadre téléphone sur ordinateur seulement.
 - [templates/](templates/) — Templates du domaine conservés à leur emplacement actuel.
 
+Le fragment `templates/matching/dialogue_history.html` partage le rendu des
+réponses du fil actif et de l’historique replié lors d’une relance de disponibilité.
+
 ## Fichiers
 
 - [__init__.py](__init__.py) — Déclare le paquet métier.
@@ -36,7 +39,8 @@ palette EURES, bulles sobres et cadre téléphone sur ordinateur seulement.
 - [offer_review_services.py](offer_review_services.py) — Recueille les réponses par offre, les intérêts poste/employeur, les refus et l’accord de partage ; calcule l’avancement candidat sans dépendre de l’email.
 - [review_email.py](review_email.py) — Envoie la proposition d’offre avec connexion personnelle, conserve le résultat du transport et contrôle les relances.
 - [dialogue_albert.py](dialogue_albert.py) — Porte les consignes de conversation naturelle et adapte les clarifications au client Albert commun.
-- [dialogue_services.py](dialogue_services.py) — Valide les propositions du dialogue et leurs modifications de profil.
+- [dialogue_journey.py](dialogue_journey.py) — Accord d’entrée, souhait de relance et clôture après lecture de l’offre, sans envoi automatique.
+- [dialogue_services.py](dialogue_services.py) — Valide les propositions du dialogue, les confirmations groupées signées et leurs modifications de profil explicites.
 - [employer_consent.py](employer_consent.py) — Questions employeur, décision explicite et contrôle des deux accords actuels avant ouverture du fil commun.
 - [match_followup.py](match_followup.py) — Suivi partagé des mises en relation, échéances et relances ciblées ; [contrat](../../docs/MATCH_FOLLOWUP.md).
 - [comparability.py](comparability.py) — Bornes calendaires et équivalents salariaux à partir des durées déclarées, sans arrondi avant comparaison.
@@ -70,3 +74,13 @@ Le composant partagé `templates/matching/evidence.html` affiche la note sur 100
 directement, avant les critères évalués, sauf si le panneau conseiller la présente
 déjà dans son en-tête ; seuls les détails des poids expérimentaux
 sont repliables. Les inconnus et incompatibilités restent séparés de la note.
+
+Le fragment `templates/matching/employer_offer_text.html` affiche le descriptif,
+le profil recherché et les précisions employeur enregistrés, sans synthèse, dans
+la lecture finale et la consultation des réponses.
+
+`static/matching/dialogue-current-step.js` et `dialogue-position.css` positionnent
+l’étape active sous l’en-tête à la reprise, sans empêcher de relire l’historique.
+
+- [dialogue_scope.py](dialogue_scope.py) — Corrections générales confirmées dans
+  le fil ; jeton lié au contexte, validation du profil et reprise des questions.

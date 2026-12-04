@@ -123,6 +123,7 @@ class CandidateOfferReview(models.Model):
     submitted_fingerprint = models.CharField(max_length=64, blank=True)
     submitted_at = models.DateTimeField(null=True, blank=True)
     summary = models.JSONField(default=dict, blank=True)
+    dialogue_progress = models.JSONField(default=dict, blank=True)
 
     def save(self, *args, **kwargs):
         validate_user_roles(

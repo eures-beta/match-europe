@@ -1,0 +1,8 @@
+.conversation-app [data-current-step] {
+  min-height: calc(
+    var(--conversation-viewport-height, 100dvh) - var(--conversation-header-height, 4rem) - 1.5rem
+  );
+}
+.conversation-app [data-current-step] > h2 {
+  scroll-margin-top: calc(var(--conversation-header-height, 4rem) + 0.75rem);
+}

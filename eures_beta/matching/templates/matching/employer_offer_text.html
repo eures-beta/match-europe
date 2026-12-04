@@ -1,0 +1,23 @@
+{% load i18n %}
+<section aria-labelledby="employer-description-title">
+  <h3 id="employer-description-title">{% translate "Description supplied by the employer" %}</h3>
+  {% if obj.match.offer.data.description %}
+    <p>{{ obj.match.offer.data.description|linebreaksbr }}</p>
+  {% else %}
+    <p>{% translate "No description has been saved for this offer." %}</p>
+  {% endif %}
+  {% if obj.match.offer.data.desiredProfile %}
+    <h4>{% translate "Required skills and experience" context "employer import" %}</h4>
+    <p>{{ obj.match.offer.data.desiredProfile|linebreaksbr }}</p>
+  {% endif %}
+  <dl>
+    {% with details=obj.match.offer.data.clarifications %}
+      {% if details.salary %}<dt>{% translate "Pay" context "employer import" %}</dt><dd>{{ details.salary|linebreaksbr }}</dd>{% endif %}
+      {% if details.hours %}<dt>{% translate "Working hours" context "employer import" %}</dt><dd>{{ details.hours|linebreaksbr }}</dd>{% endif %}
+      {% if details.startDate %}<dt>{% translate "Start date" context "employer import" %}</dt><dd>{{ details.startDate|linebreaksbr }}</dd>{% endif %}
+      {% if details.frenchLevel %}<dt>{% translate "Languages and expected levels" context "employer import" %}</dt><dd>{{ details.frenchLevel|linebreaksbr }}</dd>{% endif %}
+      {% if details.experience %}<dt>{% translate "Expected experience" context "employer import" %}</dt><dd>{{ details.experience|linebreaksbr }}</dd>{% endif %}
+      {% if details.commute %}<dt>{% translate "Access to the workplace" context "employer import" %}</dt><dd>{{ details.commute|linebreaksbr }}</dd>{% endif %}
+    {% endwith %}
+  </dl>
+</section>

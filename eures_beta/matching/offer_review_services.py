@@ -340,6 +340,9 @@ def questions(review):
     from .description_topics import questions as description_questions
 
     rows.extend(description_questions(match.offer, match.candidate))
+    languages = [r for r in rows if r['kind'] == 'language' and r['askable']]
+    if len(languages) == 1:
+        languages[0]['skip_confirmation'] = True
     rows.sort(key=question_order)
     return rows
 
@@ -373,13 +376,31 @@ def question_order(row):
 
 
 def needs_answer(row):
-    return row['askable'] and (
-        not row['answer']
-        or (
-            row['kind'] in {'occupation', 'employer'}
-            and row['answer'].value == 'clarify'
+    return (
+        row['askable']
+        and not row.get('skip_confirmation')
+        and (
+            not row['answer']
+            or (
+                row['kind'] in {'occupation', 'employer'}
+                and row['answer'].value == 'clarify'
+            )
         )
     )
+
+
+def declared_activity(row):
+    """Explicit positive evidence only; learning and missing information are not mastery."""
+    declared = row['presented'].get('declared', {})
+    if row['kind'] == 'skill':
+        return row['reference'] in declared.get('acquired_skills', [])
+    if row['kind'] == 'technical_detail':
+        job = row['presented']['expected']['occupation']
+        return (
+            declared.get('technical_details', {}).get(job, {}).get(row['reference'])
+            == 'independent'
+        )
+    return False
 
 
 def review_state(review):
@@ -439,8 +460,17 @@ def review_state(review):
             (
                 row
                 for row in rows
-                if row.get('priority') == 2
-                and row['kind'] not in {'occupation', 'employer'}
+                if row['kind']
+                in {
+                    'schedule',
+                    'work_condition',
+                    'working_time',
+                    'contract',
+                    'salary',
+                    'permit',
+                    'mobility',
+                }
+                and not row.get('skip_confirmation')
                 and row['answer']
                 and row['answer'].value == 'no'
                 and row['answer'].dialogue.get('scope') == ''
@@ -456,7 +486,10 @@ def review_state(review):
         agreement=current_profile_sharing,
         pending=scope_pending or next((row for row in rows if needs_answer(row)), None),
         unresolved=any(
-            not row['askable'] or not row['answer'] or row['answer'].value != 'yes'
+            not (row.get('skip_confirmation') and not row['answer'])
+            and (
+                not row['askable'] or not row['answer'] or row['answer'].value != 'yes'
+            )
             for row in rows
         ),
     )
@@ -541,6 +574,10 @@ def answer(
         and latest.fingerprint == fingerprint
         and latest.value == value
         and latest.detail == detail.strip()
+        and (
+            not (dialogue or {}).get('availability_followup')
+            or latest.dialogue.get('availability_followup')
+        )
         and (not remember_profile or latest.dialogue.get('remembered'))
     ):
         return latest
@@ -671,6 +708,18 @@ def confirm_scope(user, pk, key, fingerprint, previous, scope):
 def agree(user, pk, fingerprint, agreed, previous=0):
     review = locked_review(user, pk)
     state = review_state(review)
+    if (
+        agreed
+        and review.dialogue_progress.get('status') == 'started'
+        and digest(review.match.offer.data)
+        not in {
+            review.dialogue_progress.get('offer_opened_source'),
+            review.dialogue_progress.get('offer_skipped_source'),
+        }
+    ):
+        raise ValueError(
+            'Choose whether to read the offer before introduction permission'
+        )
     if fingerprint != state['fingerprint']:
         raise StaleEvaluation
     employer = next(row for row in state['rows'] if row['kind'] == 'employer')

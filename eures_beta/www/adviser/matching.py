@@ -299,9 +299,11 @@ def follow(request, pk):
             row['followup_answer'] = (
                 answer_labels[row['answer'].value] if row['answer'] else ''
             )
-        total = sum(row['askable'] for row in rows)
+        total = sum(row['askable'] and not row.get('skip_confirmation') for row in rows)
         answered = sum(
-            row['askable'] and not offer_review_services.needs_answer(row)
+            row['askable']
+            and not row.get('skip_confirmation')
+            and not offer_review_services.needs_answer(row)
             for row in rows
         )
         progress = (

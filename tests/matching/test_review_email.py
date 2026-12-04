@@ -248,7 +248,8 @@ class ReviewEmailTests(TestCase):
         page = self.client.get(follow)
         self.assertEqual(page.context['reply_count'], 1)
         self.assertEqual(
-            page.context['reply_total'], sum(row['askable'] for row in rows)
+            page.context['reply_total'],
+            sum(row['askable'] and not row.get('skip_confirmation') for row in rows),
         )
         self.match.offer.data['title'] = 'Updated fictional offer'
         self.match.offer.save()

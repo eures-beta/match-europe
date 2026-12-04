@@ -5,6 +5,7 @@ else requires an explicit clarification or the existing manual journey.
 """
 
 import unicodedata
+import secrets
 from datetime import timedelta
 
 from django.conf import settings
@@ -21,6 +22,103 @@ from .services import StaleEvaluation
 
 SALT = 'matching.simulated-dialogue.v1'
 MAX_AGE = 15 * 60
+
+
+def activity_batch(rows, current):
+    if (
+        not current
+        or current['kind'] not in {'skill', 'technical_detail', 'offer_topic'}
+        or not offer_reviews.needs_answer(current)
+    ):
+        return []
+    declared = offer_reviews.declared_activity(current)
+    return [
+        current,
+        *[
+            row
+            for row in rows
+            if row['key'] != current['key']
+            and row['kind'] in {'skill', 'technical_detail', 'offer_topic'}
+            and offer_reviews.needs_answer(row)
+            and offer_reviews.declared_activity(row) == declared
+        ],
+    ][:5]
+
+
+def activity_token(user, review, state, rows):
+    return signing.dumps(
+        {
+            'user': user.pk,
+            'review': review.pk,
+            'context': state['fingerprint'],
+            'rows': [[r['key'], r['fingerprint']] for r in rows],
+            'labels': [r.get('conversation_expected', '') for r in rows],
+        },
+        salt=SALT + '.activities',
+        compress=True,
+    )
+
+
+@transaction.atomic
+def confirm_activities(user, pk, token, choices, details=None, *, all_yes=False):
+    payload = signing.loads(token, salt=SALT + '.activities', max_age=MAX_AGE)
+    if payload['user'] != user.pk or payload['review'] != pk:
+        raise PermissionDenied
+    review = offer_reviews.locked_review(user, pk)
+    state = offer_reviews.review_state(review)
+    if payload['context'] != state['fingerprint'] or state['declined']:
+        raise StaleEvaluation
+    rows = {r['key']: r for r in state['rows']}
+    selected = []
+    for key, fingerprint in payload['rows']:
+        row = rows.get(key)
+        if (
+            not row
+            or row['fingerprint'] != fingerprint
+            or not offer_reviews.needs_answer(row)
+            or row['kind'] not in {'skill', 'technical_detail', 'offer_topic'}
+        ):
+            raise StaleEvaluation
+        selected.append(row)
+    if not 1 <= len(selected) <= 5 or len({r['key'] for r in selected}) != len(
+        selected
+    ):
+        raise ValueError('Invalid activities')
+    if all_yes and not all(offer_reviews.declared_activity(r) for r in selected):
+        raise ValueError('New activities require individual answers')
+    values = ['yes'] * len(selected) if all_yes else choices
+    details = [''] * len(selected) if all_yes else details or [''] * len(selected)
+    if (
+        len(values) != len(selected)
+        or any(v not in {'yes', 'no', 'conditional'} for v in values)
+        or len(details) != len(selected)
+        or any(not isinstance(d, str) or len(d) > 2000 for d in details)
+    ):
+        raise ValueError('Review each activity')
+    batch_id = secrets.token_hex(8)
+    for index, (row, value, detail) in enumerate(zip(selected, values, details)):
+        previous = (
+            review.answers.filter(question_key=row['key']).order_by('-pk').first()
+        )
+        offer_reviews.answer(
+            user,
+            pk,
+            row['key'],
+            row['fingerprint'],
+            value,
+            detail.strip()
+            or (
+                str(_('I would need support or training for this activity.'))
+                if value == 'conditional'
+                else ''
+            ),
+            previous=previous.pk if previous else 0,
+            dialogue={
+                'scope': 'offer',
+                'batch_id': batch_id,
+                'activity_label': payload['labels'][index],
+            },
+        )
 
 
 def enabled():

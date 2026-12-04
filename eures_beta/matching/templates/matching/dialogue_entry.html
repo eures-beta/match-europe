@@ -1,0 +1,51 @@
+{% extends "conversation_base.html" %}
+{% load i18n %}
+{% block page_title %}Albert — Match Europe{% endblock %}
+{% block public_content %}
+  <div class="confirmation-flow conversation-thread">
+    <h1>Albert</h1>
+    <p class="dialogue-bubble">{% blocktranslate with adviser=candidate_adviser_introduction title=obj.match.offer.data.title city=obj.match.offer.data.city %}Hello, I’m Albert, the Match Europe assistant. {{ adviser }} has suggested a {{ title }} job in {{ city }}. Do you have a few minutes to answer some questions and see whether it suits you?{% endblocktranslate %}</p>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    {% if obj.dialogue_progress.status == "declined" %}
+      <p>{% translate "We’ll stop here for this offer. Nothing is sent to the employer." %}</p>
+    {% elif obj.dialogue_progress.status == "paused" %}
+      {% if obj.dialogue_progress.callback %}
+        <p>{% translate "Your preferred time is saved for Eric Barthélémy. No automatic reminder has been scheduled. You can also return through the same link." %}</p>
+        <p>{{ obj.dialogue_progress.callback }}</p>
+      {% else %}
+        <p class="dialogue-bubble">{% translate "When would you prefer to be contacted again?" %}</p>
+        <form method="post" class="confirmation-form">
+          {% csrf_token %}
+          <label for="callback-time">{% translate "A day or time that suits you" %}</label>
+          <textarea id="callback-time" name="callback" rows="2" maxlength="500" required></textarea>
+          <p>{% translate "This preference will be saved for Eric Barthélémy; it does not schedule an automatic reminder." %}</p>
+          <button type="submit"
+                  class="primary-action"
+                  name="action"
+                  value="callback">{% translate "Save my preferred time" %}</button>
+        </form>
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit"
+                class="primary-action"
+                name="action"
+                value="start_now">{% translate "I’m ready now" %}</button>
+      </form>
+    {% else %}
+      <form method="post" class="dialogue-quick-replies">
+        {% csrf_token %}
+        <button type="submit" class="primary-action" name="action" value="start_now">{% translate "Yes, now" %}</button>
+        <button type="submit"
+                class="primary-action"
+                name="action"
+                value="start_later">{% translate "Not now" %}</button>
+        <button type="submit"
+                class="primary-action"
+                name="action"
+                value="not_interested">{% translate "This job does not interest me" %}</button>
+      </form>
+    {% endif %}
+    <p><a href="{% url 'candidate_profile' %}?lang={{ page_language }}">{% translate "My candidate dashboard" %}</a></p>
+  </div>
+{% endblock %}
