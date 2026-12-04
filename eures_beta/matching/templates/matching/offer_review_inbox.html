@@ -24,6 +24,7 @@
             <p class="offer-location">{{ entry.review.match.offer.data.companyName }} · {{ entry.review.match.offer.data.city }}</p>
             <a class="offer-action"
                href="{% url entry.target entry.review.pk %}?lang={{ page_language }}">{{ entry.action }}</a>
+            <p><a href="{% url 'candidate_offer_confirmation' entry.review.pk %}?lang={{ page_language }}&amp;view=answers">{% translate "My replies and reservations for this offer" %}</a></p>
           </li>
         {% empty %}
           <li>{% translate "No offer is awaiting your confirmation." %}</li>

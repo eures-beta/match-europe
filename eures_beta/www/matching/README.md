@@ -10,6 +10,7 @@ Pages de rapprochement, confirmations par offre et conversations partagées.
 - [offer_reviews.py](offer_reviews.py) — Présente les conditions d’une offre et recueille les réponses du candidat.
 - [conversations.py](conversations.py) — Présente les conversations partagées et contrôle leurs accès ; ouvre le fil sur décision du conseiller après les deux accords actuels.
 - [dialogue.py](dialogue.py) — Présente le dialogue de clarification candidat avec validation humaine.
+- [dialogue_content.py](dialogue_content.py) — Prépare les formulations candidat, les exigences lisibles et les niveaux de langue sans modifier les preuves enregistrées.
 - [urls.py](urls.py) — Associe les URL existantes aux vues, sans changer leur nom public.
 - [views.py](views.py) — Traite les requêtes de ce parcours et prépare les réponses.
 
@@ -39,3 +40,6 @@ par les anciens écrans. Les fils déjà ouverts restent consultables.
 Les confirmations métier/compétence/précision proposent une case distincte de réutilisation dans le profil. Les réponses actuelles recalculent le matching ; l’accord de transmission demeure séparé.
 
 À l’ouverture de la conversation ou du formulaire guidé, les mentions techniques du descriptif sont préparées hors des transactions de réponse. Les citations, leur statut hors score et les rappels volontaires sont affichés ; les accès et réponses périmées gardent les contrôles habituels.
+
+- [dialogue_scope.py](dialogue_scope.py) — Question de portée, relecture des
+  modifications et champs nécessaires à la correction sans quitter le fil.

@@ -1,0 +1,6 @@
+{% extends "conversation_base.html" %}
+{% load i18n %}
+{% block public_content %}
+  <p role="alert">{% translate "The offer or your replies changed. Reload the conversation before continuing." %}</p>
+  <a href="?lang={{ page_language }}">{% translate "Continue with Albert" %}</a>
+{% endblock %}

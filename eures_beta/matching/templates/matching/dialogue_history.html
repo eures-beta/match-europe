@@ -1,0 +1,49 @@
+{% load i18n %}
+{% for row in answered %}
+  {% if row.activities %}
+    <section class="dialogue-bubble dialogue-bubble-reply">
+      <h2>{% translate "My answers for these activities" %}</h2>
+      <ul>
+        {% for activity in row.activities %}
+          <li>
+            {{ activity.label }} — {{ activity.value }}
+            {% if activity.detail %}<p>{{ activity.detail }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% elif row.answer.dialogue.scope_question %}
+    <p class="dialogue-bubble">{{ row.answer.dialogue.scope_question }}</p>
+    <p class="dialogue-bubble dialogue-bubble-reply">
+      {% if row.answer.dialogue.scope == "profile" %}
+        {% translate "In general" %}
+      {% else %}
+        {% translate "Only for this job" %}
+      {% endif %}
+    </p>
+    {% if row.answer.dialogue.profile_unchanged %}
+      <p class="dialogue-bubble">{% translate "Your profile was already up to date. You confirmed that this restriction still applies in general." %}</p>
+    {% endif %}
+    {% if row.answer.dialogue.profile_updated %}
+      <p class="dialogue-bubble">{% translate "You confirmed these changes to your profile:" %}</p>
+      {% include "matching/dialogue_profile_changes.html" with changes=row.answer.dialogue.confirmed_changes recorded=True %}
+      <p class="dialogue-bubble dialogue-bubble-reply">{% translate "Confirmed" %}</p>
+    {% endif %}
+  {% elif row.availability_followup %}
+    {% if not row.availability_previous_refusal %}
+      <p class="dialogue-bubble">{{ row.prompt }}</p>
+      <p class="dialogue-bubble dialogue-bubble-reply">{% translate "No" %}</p>
+    {% endif %}
+    <p class="dialogue-bubble">{% translate "From when would you be available?" %}</p>
+    <p class="dialogue-bubble dialogue-bubble-reply">
+      {% if row.answer.detail %}{{ row.answer.detail|linebreaksbr }}{% else %}{% translate "Start date to discuss with Eric Barthélémy" %}{% endif %}
+    </p>
+  {% else %}
+    <p class="dialogue-bubble">{{ row.prompt }}</p>
+    {% for turn in row.answer.dialogue.turns %}
+      <p class="dialogue-bubble{% if turn.role == "candidate" %} dialogue-bubble-reply{% endif %}">{{ turn.text|linebreaksbr }}</p>
+    {% empty %}
+      <p class="dialogue-bubble dialogue-bubble-reply">{{ row.answer.detail|default:row.answer_label|linebreaksbr }}</p>
+    {% endfor %}
+  {% endif %}
+{% endfor %}

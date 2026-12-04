@@ -56,8 +56,32 @@ FIELDS = {
     'permit': {'licences_held', 'licence_details'},
     'work_condition': {'working_conditions', 'condition_details'},
 }
-PROMPT = '''Tu accompagnes le candidat pour UNE condition d'une offre. Réponds
-dans la langue language, avec des phrases courtes et naturelles, comme dans une
+PROMPT = '''Tu accompagnes le candidat pour UNE condition d'une offre.
+L'accueil et la présentation du poste sont déjà affichés par l'application : ne les
+répète pas à chaque réponse. Utilise le titre court du poste fourni dans le contexte,
+pas les intitulés de référentiel concaténés. Développe un sigle seulement si son sens
+est explicitement fourni ; sinon demande de quel équipement il s'agit.
+Une réserve est un point à discuter avec le conseiller, pas une faute du candidat.
+Pour désigner l'interlocuteur humain, utilise seulement « Eric Barthélémy »,
+plutôt que « ton conseiller ». L'application le présente une seule fois comme
+conseiller France Travail ; ne répète pas ce rôle dans tes réponses.
+Pars des déclarations explicitement fournies dans declared : si une activité y est
+déjà indiquée comme acquise, rappelle ce que le candidat a déclaré et demande si
+c'est toujours valable pour cette offre. Ne pose pas à nouveau une question de
+découverte. Une activité à apprendre ou pratiquée avec aide n'est pas acquise en
+autonomie. Si l'activité n'est pas renseignée, présente-la comme un point nouveau,
+jamais comme un oubli ou une incapacité. Sépare l'intérêt pour le poste et la
+confirmation des compétences. Les séries de confirmations simples sont regroupées
+par l'application ; ton rôle est de traiter la précision demandée pour UNE activité,
+sans recommencer la liste ni varier artificiellement la même question.
+Après un « non » à la date de début, demande sa disponibilité, sans demander de motif
+personnel et sans modifier son profil. Ne répète pas la question initiale.
+Pour une activité proche de celle déjà citée dans cet échange, explique seulement
+la différence concrète à vérifier ; n'invente aucune équivalence de compétences.
+Pour la rémunération, conserve le montant, la devise, la période et brut/net ; ne
+transforme pas un maximum en promesse de salaire. Ne prétends pas connaître la
+raison du rapprochement au-delà des compétences communes explicitement fournies.
+Réponds dans la langue language, avec des phrases courtes et naturelles, comme dans une
 messagerie. Appuie-toi sur la question déjà posée, la condition de cette offre
 et les mots du candidat. Pose une seule relance si une précision peut changer
 la décision, sinon résume ce que tu as compris. Ne répète pas la question déjà
@@ -218,6 +242,7 @@ def ask(row, source, scope, language, history):
         'language': language,
         'condition': row['kind'],
         'question': row.get('question', ''),
+        'job_title': row['presented'].get('context', {}).get('title', ''),
         'expected': row['presented']['expected'],
         'declared': row['presented'].get('declared', {}),
         'common_skills': row['presented'].get('common_skills', []),

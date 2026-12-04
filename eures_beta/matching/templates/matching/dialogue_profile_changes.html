@@ -1,0 +1,18 @@
+{% load i18n %}
+{% for change in changes %}
+  <div>
+    <p><strong>{{ change.label }}</strong></p>
+    <p>{% translate "Before" %} : {{ change.before }}</p>
+    {% if change.is_list %}
+      {% if change.removed %}
+        <p>{% if recorded %}{% translate "Removed from your profile:" %}{% else %}{% translate "Proposed removal:" %}{% endif %} {{ change.removed }}</p>
+      {% endif %}
+      {% if change.added %}
+        <p>{% if recorded %}{% translate "Added to your profile:" %}{% else %}{% translate "Proposed addition:" %}{% endif %} {{ change.added }}</p>
+        {% if change.reason %}<p>{{ change.reason }}</p>{% endif %}
+      {% endif %}
+    {% else %}
+      <p>{% translate "After" %} : {{ change.after }}</p>
+    {% endif %}
+  </div>
+{% endfor %}

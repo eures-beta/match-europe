@@ -8,6 +8,10 @@
   </header>
 {% endblock %}
 {% block page_title %}{% if live_dialogue %}{% translate "Dialogue with Albert" %}{% else %}{% translate "Simulated Albert dialogue" %}{% endif %} — Match Europe{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'matching/dialogue-position.css' %}">
+  <script src="{% static 'matching/dialogue-current-step.js' %}" defer></script>
+{% endblock %}
 {% block public_content %}
   <div class="confirmation-flow">
     <header class="conversation-header">
@@ -21,47 +25,19 @@
       </div>
     </header>
     <section class="conversation-info">
-      <details>
-        <summary>{% translate "Offer details" %}</summary>
-        <p role="note">
-          {% if live_dialogue %}
-            {% translate "Albert receives this condition, your related declarations and your replies. Review its suggestions before saving. Nothing is sent to the employer." %}
-          {% else %}
-            {% translate "Test simulation: no AI service is called. Nothing is sent to the employer." %}
-          {% endif %}
-        </p>
-        <p>{{ obj.match.offer.data.companyName }} · {{ obj.match.offer.data.city }}</p>
-        <p><a href="{% url 'candidate_offer_confirmation' obj.pk %}?lang={{ page_language }}{% if current %}&amp;question={{ current.key|urlencode }}{% endif %}">{% translate "Use the guided form" %}</a></p>
-        {% if current %}
-          <h2>{% translate "You previously declared" %}</h2>
-          <dl>{% for label, value in current.declared %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
-        {% endif %}
-      </details>
       {% if error %}<p role="alert">{{ error }}</p>{% endif %}
       {% include "matching/description_topics_status.html" %}
       {% if form.errors %}
         <p role="alert">{% translate "Review the conditions before recording your answer." %}</p>
       {% endif %}
     </section>
-    <div class="conversation-thread">
-      <p class="dialogue-bubble">
-        {% blocktranslate with title=obj.match.offer.data.title city=obj.match.offer.data.city %}An offer is available: {{ title }} · {{ city }}. I’ll go over the job conditions with you so you can decide if it suits you.{% endblocktranslate %}
-      </p>
-    </div>
     {% if answered %}
-      <div class="conversation-thread">
-        {% for row in answered %}
-          <p class="dialogue-bubble">{{ row.prompt }}</p>
-          {% for turn in row.answer.dialogue.turns %}
-            <p class="dialogue-bubble{% if turn.role == "candidate" %} dialogue-bubble-reply{% endif %}">{{ turn.text|linebreaksbr }}</p>
-          {% empty %}
-            <p class="dialogue-bubble dialogue-bubble-reply">{{ row.answer.detail|default:row.answer_label|linebreaksbr }}</p>
-          {% endfor %}
-        {% endfor %}
-      </div>
+      <div class="conversation-thread">{% include "matching/dialogue_history.html" %}</div>
     {% endif %}
     {% if proposal %}
-      <section class="conversation-thread" aria-labelledby="proposal-title">
+      <section data-current-step
+               class="conversation-thread"
+               aria-labelledby="proposal-title">
         <h2 id="proposal-title">{% translate "Review what I understood" %}</h2>
         <p class="dialogue-bubble">{{ proposal.text|linebreaksbr }}</p>
         <p>{{ proposal.explanation }}</p>
@@ -78,16 +54,6 @@
         <form method="post" class="confirmation-form">
           {% csrf_token %}
           <input type="hidden" name="token" value="{{ proposal.token }}">
-          {% if current.kind == "occupation" or current.kind == "skill" or current.kind == "technical_detail" or current.kind == "offer_topic" %}
-            {% if proposal.value == "yes" or proposal.value == "no" %}
-              <p>
-                <label>
-                  <input type="checkbox" name="remember_profile">
-                  {% translate "Also remember this explicit answer in my profile for future matching" %}
-                </label>
-              </p>
-            {% endif %}
-          {% endif %}
           {% if proposal.patch %}
             <p>
               <label>
@@ -103,10 +69,100 @@
         </form>
         <p><a href="?lang={{ page_language }}{% if current %}&amp;question={{ current.key|urlencode }}{% endif %}">{% translate "Correct or cancel this proposal" %}</a></p>
       </section>
+    {% elif availability_followup %}
+      <section data-current-step
+               class="conversation-thread"
+               aria-labelledby="question-title">
+        <h2 id="question-title" class="dialogue-bubble">{% translate "From when would you be available?" %}</h2>
+        <p>{% blocktranslate with adviser=candidate_adviser_label %}Your answer concerns this offer only. You can leave the date open for discussion with {{ adviser }}.{% endblocktranslate %}</p>
+        <form method="post" class="confirmation-form">
+          {% csrf_token %}
+          {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+          {{ form.text.as_field_group }}
+          <button class="primary-action"
+                  name="action"
+                  value="availability_reply"
+                  type="submit">{% translate "Save my availability for this offer" %}</button>
+          <button class="primary-action"
+                  name="action"
+                  value="availability_skip"
+                  type="submit"
+                  formnovalidate>{% blocktranslate with adviser=candidate_adviser_label %}Discuss the date with {{ adviser }}{% endblocktranslate %}</button>
+        </form>
+      </section>
+      {% if later_answers %}
+        <details class="conversation-thread">
+          <summary>{% translate "Other answers already saved" %}</summary>
+          {% include "matching/dialogue_history.html" with answered=later_answers %}
+        </details>
+      {% endif %}
     {% elif state.scope_pending %}
-      {% include "matching/condition_scope.html" %}
+      {% include "matching/dialogue_scope.html" %}
+    {% elif activity_batch %}
+      <section data-current-step
+               class="conversation-thread"
+               aria-labelledby="question-title">
+        {% if activities_declared %}
+          <h2 id="question-title" class="dialogue-bubble">{% translate "In your questionnaire, you said you could do these activities. They are part of this job too. Are you still comfortable doing them?" %}</h2>
+        {% else %}
+          <h2 id="question-title" class="dialogue-bubble">{% translate "The job also involves these activities, which you have not yet confirmed. For each one, tell me what you have already done." %}</h2>
+        {% endif %}
+        <ul>
+          {% for row in activity_batch %}<li>{{ row.conversation_expected }}</li>{% endfor %}
+        </ul>
+        {% if activities_declared %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="activity_token" value="{{ activity_token }}">
+            <button type="submit"
+                    class="primary-action"
+                    name="action"
+                    value="activities_yes">{% translate "Yes, all of these" %}</button>
+          </form>
+        {% endif %}
+        <details{% if not activities_declared or error %} open{% endif %}>
+          <summary>
+            {% if activities_declared %}
+              {% translate "I have a clarification" %}
+            {% else %}
+              {% translate "My experience with these activities" %}
+            {% endif %}
+          </summary>
+          <form method="post" class="confirmation-form">
+            {% csrf_token %}
+            <input type="hidden" name="activity_token" value="{{ activity_token }}">
+            {% for row in activity_batch %}
+              <fieldset>
+                <legend>{{ row.conversation_expected }}</legend>
+                {% include "matching/description_topic.html" with current=row %}
+                <label for="activity-{{ forloop.counter0 }}">{% translate "What can you do today?" %}</label>
+                <select required
+                        id="activity-{{ forloop.counter0 }}"
+                        name="activity_{{ forloop.counter0 }}">
+                  <option value="">{% translate "Choose an answer" %}</option>
+                  <option value="yes"{% if row.selection == "yes" %} selected{% endif %}>{% translate "I can do this independently" %}</option>
+                  <option value="conditional"{% if row.selection == "conditional" %} selected{% endif %}>{% translate "I would need support or training" %}</option>
+                  <option value="no"{% if row.selection == "no" %} selected{% endif %}>{% translate "I have not done this / I am not comfortable with it" %}</option>
+                </select>
+                <label for="activity-detail-{{ forloop.counter0 }}">{% translate "Anything to clarify? (optional)" %}</label>
+                <textarea id="activity-detail-{{ forloop.counter0 }}"
+                          name="activity_detail_{{ forloop.counter0 }}"
+                          maxlength="2000"
+                          rows="2">{{ row.selection_detail }}</textarea>
+                <a href="?lang={{ page_language }}&amp;question={{ row.key|urlencode }}#question-title">{% translate "Discuss this activity with Albert" %}</a>
+              </fieldset>
+            {% endfor %}
+            <button type="submit"
+                    class="primary-action"
+                    name="action"
+                    value="activities_save">{% translate "Confirm these answers for this offer" %}</button>
+          </form>
+        </details>
+      </section>
     {% elif current %}
-      <section class="conversation-thread" aria-labelledby="question-title">
+      <section data-current-step
+               class="conversation-thread"
+               aria-labelledby="question-title">
         <h2 id="question-title" class="dialogue-bubble">{{ prompt }}</h2>
         {% include "matching/description_topic.html" %}
         {% for turn in turns %}
@@ -117,6 +173,9 @@
           </p>
         {% endfor %}
         {% if clarification %}<p role="status" class="dialogue-bubble">{{ clarification }}</p>{% endif %}
+        {% if current.kind == "offer_topic" %}
+          <p>{% translate "This is wording from the description. Say if you have done it independently, with support, or would need to learn it." %}</p>
+        {% endif %}
         {% if not clarification %}
           <form method="post" class="dialogue-quick-replies">
             {% csrf_token %}
@@ -124,12 +183,6 @@
             <input type="hidden" name="fingerprint" value="{{ form.fingerprint.value }}">
             <input type="hidden" name="previous" value="{{ form.previous.value }}">
             <input type="hidden" name="action" value="quick">
-            {% if current.kind == "occupation" or current.kind == "skill" or current.kind == "technical_detail" or current.kind == "offer_topic" %}
-              <label>
-                <input type="checkbox" name="remember_profile">
-                {% translate "Also remember this explicit answer in my profile for future matching" %}
-              </label>
-            {% endif %}
             <button class="primary-action" name="value" value="yes" type="submit">{% translate "Yes" %}</button>
             <button class="primary-action" name="value" value="no" type="submit">{% translate "No" %}</button>
           </form>
@@ -153,9 +206,15 @@
         </details>
       </section>
     {% elif state.declined %}
-      <section class="conversation-thread" aria-labelledby="declined-title">
+      <section data-current-step
+               class="conversation-thread"
+               aria-labelledby="declined-title">
         <h2 id="declined-title">{% translate "We’ll stop here for this offer. Nothing is sent to the employer." %}</h2>
-        <a href="?lang={{ page_language }}&amp;question={{ state.declined.key|urlencode }}">{% translate "Change this answer" %}</a>
+        {% if state.declined.kind == "employer" %}
+          <a href="{% url 'candidate_offer_confirmation' obj.pk %}?lang={{ page_language }}&amp;question={{ state.declined.key|urlencode }}">{% translate "Change this answer" %}</a>
+        {% else %}
+          <a href="?lang={{ page_language }}&amp;question={{ state.declined.key|urlencode }}">{% translate "Change this answer" %}</a>
+        {% endif %}
       </section>
     {% elif shared_conversation %}
       <section class="surface-card home-section">
@@ -163,22 +222,7 @@
            href="{% url 'shared_conversation' shared_conversation.pk %}?lang={{ page_language }}">{% translate "Three-way conversation" %}</a>
       </section>
     {% else %}
-      <section class="surface-card home-section">
-        <h2>{% translate "Review of this offer" %}</h2>
-        {% for row in rows %}
-          <details>
-            <summary>{{ row.label }} — {% if row.askable %}{{ row.answer_label }}{% else %}{% translate "Employer clarification needed" %}{% endif %}</summary>
-            <p>{{ row.expected }}</p>
-            {% if row.answer.detail %}<p>{{ row.answer.detail|linebreaksbr }}</p>{% endif %}
-            {% if not row.askable %}
-              <p>{% translate "Employer clarification needed" %}</p>
-            {% endif %}
-          </details>
-        {% endfor %}
-        <a class="primary-action"
-           href="{% url 'candidate_offer_confirmation' obj.pk %}?lang={{ page_language }}">{% translate "Review the summary and choose what may be shared" %}</a>
-      </section>
+      {% include "matching/dialogue_closing.html" %}
     {% endif %}
-    {% include "matching/review_followup.html" %}
   </div>
 {% endblock %}

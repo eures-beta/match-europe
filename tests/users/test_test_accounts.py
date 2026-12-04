@@ -100,7 +100,12 @@ class TestAccountAccessTests(TestCase):
         self.assertEqual(review.email_status, 'disabled')
         candidate = Client()
         candidate.force_login(user)
-        page = candidate.get(reverse('candidate_offer_dialogue', args=[review.pk]))
+        dialogue = reverse('candidate_offer_dialogue', args=[review.pk])
+        page = candidate.get(dialogue)
+        self.assertEqual(page.status_code, 200)
+        self.assertTemplateUsed(page, 'matching/dialogue_entry.html')
+        self.assertFalse(review.answers.exists())
+        page = candidate.post(dialogue, {'action': 'start_now'}, follow=True)
         self.assertEqual(page.status_code, 200)
         self.assertEqual(page.context['current']['kind'], 'occupation')
 

@@ -17,7 +17,7 @@ def can_prepare(review, state, adviser):
     return (
         adviser is not None
         and access.can_change_match(adviser)
-        and review.workflow_state == 'validated'
+        and review.workflow_state in {'claimed', 'validated'}
         and review.assigned_to_adviser_id == adviser.pk
         and review_workflow.current(review, state)
         and bool(eligible_agreement(state))
@@ -28,6 +28,7 @@ def introduction_consent(review, state, adviser):
     """Return the current explicit employer agreement, never an older permission."""
     if (
         not can_prepare(review, state, adviser)
+        or review.workflow_state != 'validated'
         or review.match.decision != 'retained'
         or not adviser_opinion.ready(state)
         or not review.match.offer.employer_id
@@ -69,7 +70,11 @@ def draft_questions(rows, language):
     questions = []
     for row in rows:
         answer = row['answer']
-        if not row['askable'] or (answer and answer.value == 'yes'):
+        if (
+            (row.get('skip_confirmation') and not answer)
+            or not row['askable']
+            or (answer and answer.value == 'yes')
+        ):
             continue
         questions.append(
             {

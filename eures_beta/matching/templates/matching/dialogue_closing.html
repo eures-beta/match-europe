@@ -1,0 +1,80 @@
+{% load i18n %}
+<section data-current-step
+         class="conversation-thread"
+         aria-labelledby="closing-title">
+  <h2 id="closing-title">{% translate "What happens next" %}</h2>
+  {% if state.agreement %}
+    <p class="dialogue-bubble">
+      {% if state.agreement.agreed %}
+        {% translate "Your agreement is saved. Eric Barthélémy will review your replies and any points to discuss with the employer. If the introduction is approved, you will receive an invitation to a three-way conversation with the employer and Eric Barthélémy." %}
+      {% else %}
+        {% translate "You do not wish to proceed with this introduction. Nothing is sent to the employer." %}
+      {% endif %}
+    </p>
+  {% elif questions_complete %}
+    {% if not offer_step_complete %}
+      <p class="dialogue-bubble">{% translate "Thank you for your replies. You can read the full offer or go straight to the next step." %}</p>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="fingerprint" value="{{ state.fingerprint }}">
+        <button class="primary-action"
+                type="submit"
+                name="action"
+                value="show_offer">{% translate "Read the full offer" %}</button>
+        <button class="primary-action"
+                type="submit"
+                name="action"
+                value="skip_offer">{% translate "Continue without reading it" %}</button>
+      </form>
+    {% else %}
+      <details{% if full_offer_open %} open{% endif %} id="full-offer">
+        <summary>{% translate "Full offer" %}</summary>
+        <h3>{{ obj.match.offer.data.title }}</h3>
+        <p>{{ obj.match.offer.data.companyName }} · {{ obj.match.offer.data.city }}</p>
+        {% include "matching/employer_offer_text.html" %}
+      </details>
+      {% if closing_reservation_text %}
+        <p class="dialogue-bubble">{{ closing_reservation_text }} {% translate "We will ask the employer whether adjustments are possible. Eric Barthélémy will let you know their answer." %}</p>
+      {% endif %}
+      <p class="dialogue-bubble">{% translate "Eric Barthélémy will examine your replies and the employer’s response, then decide whether to approve the introduction. If it is approved, you will receive an invitation to a three-way conversation with the employer and Eric Barthélémy." %}</p>
+      <p>{% translate "If you agree, your professional profile and replies for this offer may be shared with this employer after review. Nothing is sent automatically when you answer." %}</p>
+      <p class="dialogue-bubble">{% blocktranslate with employer=obj.match.offer.data.companyName %}Would you like to be introduced to {{ employer }} for this job under these conditions?{% endblocktranslate %}</p>
+      <form method="post" class="confirmation-form">
+        {% csrf_token %}
+        <input type="hidden" name="fingerprint" value="{{ state.fingerprint }}">
+        <button class="primary-action"
+                type="submit"
+                name="action"
+                value="final_yes">{% translate "Yes, I would like to be introduced" %}</button>
+        <button class="primary-action"
+                type="submit"
+                name="action"
+                value="final_no"
+                formnovalidate>{% translate "No, I do not wish to proceed" %}</button>
+      </form>
+      <details>
+        <summary>{% translate "I still have a question" %}</summary>
+        <form method="post" class="confirmation-form">
+          {% csrf_token %}
+          <input type="hidden" name="fingerprint" value="{{ state.fingerprint }}">
+          <label for="final-question">{% translate "My question for Eric Barthélémy" %}</label>
+          <textarea id="final-question"
+                    name="question"
+                    maxlength="2000"
+                    rows="3"
+                    required></textarea>
+          <button class="primary-action"
+                  type="submit"
+                  name="action"
+                  value="final_question">{% translate "Save my question for Eric Barthélémy" %}</button>
+        </form>
+      </details>
+      {% if obj.dialogue_progress.final_question %}
+        <p role="status">{% translate "Your question is saved for Eric Barthélémy. No introduction permission has been given by saving a question." %}</p>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+  {% if state.agreement %}
+    <p><a href="{% url 'candidate_profile' %}?lang={{ page_language }}">{% translate "My candidate dashboard" %}</a></p>
+  {% endif %}
+</section>

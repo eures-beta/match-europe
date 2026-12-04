@@ -15,6 +15,7 @@ from django.views.decorators.http import require_http_methods
 from eures_beta.matching import (
     offer_review_services as offer_reviews,
     dialogue_services as dialogue,
+    dialogue_journey as journey,
 )
 from eures_beta.www.matching.offer_reviews import (
     AnswerForm,
@@ -26,6 +27,8 @@ from eures_beta.matching.services import StaleEvaluation
 from eures_beta.www.accounts.views import selected_language
 from eures_beta.candidates import registration
 from eures_beta.candidates.forms import KEY, SCHEMA, SCHEDULE_PERIODS, MobilityForm
+from . import dialogue_content, dialogue_scope
+from eures_beta.matching import dialogue_scope as scope_service
 
 
 class ReplyForm(forms.Form):
@@ -76,37 +79,135 @@ def conversation(request, pk):
         pk=pk,
     )
     language = selected_language(request)
+    action = request.POST.get('action')
+    entry_error = ''
+    if request.method == 'POST' and action in {
+        'start_now',
+        'start_later',
+        'callback',
+        'not_interested',
+    }:
+        try:
+            journey.enter(request.user, pk, action, request.POST.get('callback', ''))
+            return redirect(
+                reverse('candidate_offer_dialogue', args=[pk]) + '?lang=' + language
+            )
+        except ValidationError:
+            entry_error = _(
+                'Tell Eric Barthélémy when you would prefer to be contacted.'
+            )
+    if not journey.started(obj) or entry_error:
+        return render(
+            request,
+            'matching/dialogue_entry.html',
+            dict(
+                obj=obj,
+                page_language=language,
+                error=entry_error,
+                candidate_adviser_introduction=dialogue_content.ADVISER_INTRODUCTION,
+            ),
+            status=400 if entry_error else (409 if request.method == 'POST' else 200),
+        )
     from eures_beta.matching import description_topics
 
     if request.method == 'GET':
         description_topics.prepare(obj.match.offer)
     state = offer_reviews.review_state(obj)
-    rows = display_rows(state['rows'], language)
+    if request.method == 'POST' and action in {
+        'show_offer',
+        'skip_offer',
+        'final_yes',
+        'final_no',
+        'final_question',
+    }:
+        try:
+            journey.finish(
+                request.user,
+                pk,
+                action,
+                request.POST.get('fingerprint', ''),
+                question=request.POST.get('question', ''),
+            )
+            return redirect(
+                reverse('candidate_offer_dialogue', args=[pk])
+                + '?lang='
+                + language
+                + '#closing-title'
+            )
+        except StaleEvaluation:
+            return render(
+                request,
+                'matching/dialogue_error.html',
+                {'page_language': language},
+                status=409,
+            )
+        except ValidationError:
+            entry_error = _('Check your choice and complete the required fields.')
+    rows = dialogue_content.prepare(
+        display_rows(state['rows'], language), obj.match.offer
+    )
     key = request.POST.get('key') or request.GET.get('question')
     current = (
-        next((r for r in rows if r['key'] == key and r['askable']), None)
+        next(
+            (
+                r
+                for r in rows
+                if r['key'] == key
+                and r['askable']
+                and r['kind'] != 'employer'
+                and not r.get('skip_confirmation')
+            ),
+            None,
+        )
         if key
         else min(
             (
                 row
                 for row in rows
-                if offer_reviews.needs_answer(row) and not state['declined']
+                if offer_reviews.needs_answer(row)
+                and row['kind'] != 'employer'
+                and not state['declined']
             ),
             key=offer_reviews.question_order,
             default=None,
         )
     )
+    unresolved_availability = next(
+        (
+            row
+            for row in rows
+            if row['kind'] == 'availability'
+            and row['answer']
+            and row['answer'].value == 'no'
+            and dialogue.normalise(row['answer'].detail) in {'', 'no', 'non', 'nein'}
+            and not row['answer'].dialogue.get('availability_followup')
+        ),
+        None,
+    )
+    if not key and not state['declined'] and unresolved_availability:
+        current = unresolved_availability
     if state['declined'] and (
         not current or current['key'] != state['declined']['key']
     ):
         current = None
-    prompt = offer_reviews.question_text(current) if current else ''
+    prompt = dialogue_content.question(current) if current else ''
+    batch = dialogue.activity_batch(rows, current) if not key else []
     rows_by_key = {row['key']: row for row in rows}
     answered = []
     for answer in obj.answers.order_by('pk'):
         row = rows_by_key.get(answer.question_key)
         saved_prompt = answer.dialogue.get('prompt')
-        if not saved_prompt and (not row or row['answer'] != answer or row == current):
+        if (
+            not saved_prompt
+            and not answer.dialogue.get('batch_id')
+            and (not row or row['answer'] != answer or row == current)
+            and not (
+                row is current
+                and row
+                and row['kind'] == 'availability'
+                and answer.value == 'no'
+            )
+        ):
             continue
         label = {
             'yes': _('Yes'),
@@ -115,35 +216,114 @@ def conversation(request, pk):
             'changed': _('My situation changed'),
             'clarify': _('More details needed'),
         }[answer.value]
+        if answer.dialogue.get('batch_id'):
+            item = {
+                'label': answer.dialogue['activity_label'],
+                'value': label,
+                'detail': answer.detail,
+            }
+            if answered and answered[-1].get('batch_id') == answer.dialogue['batch_id']:
+                answered[-1]['activities'].append(item)
+            else:
+                answered.append(
+                    {'batch_id': answer.dialogue['batch_id'], 'activities': [item]}
+                )
+            continue
         answered.append(
             {
                 'answer': answer,
-                'prompt': saved_prompt or offer_reviews.question_text(row),
+                'prompt': saved_prompt or dialogue_content.question(row),
                 'answer_label': label,
+                'availability_followup': answer.dialogue.get('availability_followup'),
+                'availability_previous_refusal': answer.dialogue.get(
+                    'availability_previous_refusal'
+                ),
+                'availability_parent': answer.dialogue.get('availability_parent'),
             }
         )
-    proposal, error, status = None, '', 200
+    scope_confirmation = None
+    scope_prompt = (
+        dialogue_scope.question(
+            next(r for r in rows if r['key'] == state['scope_pending']['key'])
+        )
+        if state['scope_pending']
+        else ''
+    )
+    proposal, error, status = None, entry_error, 400 if entry_error else 200
     clarification, turns = '', []
+    availability_followup = bool(
+        (request.GET.get('availability') == '1' or current is unresolved_availability)
+        and current
+        and current['kind'] == 'availability'
+        and current['answer']
+        and current['answer'].value == 'no'
+    )
     form = ReplyForm(
         request.POST
-        if request.method == 'POST' and request.POST.get('action') == 'reply'
+        if request.method == 'POST'
+        and request.POST.get('action')
+        in {'reply', 'availability_reply', 'availability_skip'}
         else None
     )
     if request.method == 'POST':
         try:
-            if request.POST.get('action') == 'quick':
-                quick = AnswerForm(request.POST)
-                if (
-                    not quick.is_valid()
-                    or quick.cleaned_data['value'] not in ('yes', 'no')
-                    or quick.cleaned_data['detail']
-                ):
-                    raise ValueError
-                offer_reviews.answer(
+            if action in {
+                'scope_offer',
+                'scope_profile',
+                'scope_preview',
+                'scope_confirm',
+            }:
+                if action == 'scope_confirm':
+                    payload = signing.loads(
+                        request.POST.get('scope_token', ''),
+                        salt=scope_service.SALT,
+                        max_age=scope_service.MAX_AGE,
+                    )
+                    row = scope_service.pending(obj, payload['context'])
+                    changes = dialogue_scope.display_changes(
+                        obj.match.candidate, payload['patch'], row
+                    )
+                    scope_service.confirm(
+                        request.user, pk, request.POST['scope_token'], changes
+                    )
+                    return redirect(
+                        reverse('candidate_offer_dialogue', args=[pk])
+                        + '?lang='
+                        + language
+                    )
+                context = request.POST.get('context', '')
+                row = scope_service.pending(obj, context)
+                if action == 'scope_offer':
+                    scope_service.offer_only(request.user, pk, context, scope_prompt)
+                    return redirect(
+                        reverse('candidate_offer_dialogue', args=[pk])
+                        + '?lang='
+                        + language
+                    )
+                scope_confirmation = dialogue_scope.prepare(
+                    obj,
+                    row,
+                    context,
+                    scope_prompt,
+                    request.POST if action == 'scope_preview' else None,
+                )
+            if request.POST.get('action') in {'activities_yes', 'activities_save'}:
+                payload = signing.loads(
+                    request.POST.get('activity_token', ''),
+                    salt=dialogue.SALT + '.activities',
+                    max_age=dialogue.MAX_AGE,
+                )
+                size = len(payload['rows'])
+                dialogue.confirm_activities(
                     request.user,
                     pk,
-                    **quick.cleaned_data,
-                    dialogue={'prompt': prompt, 'scope': ''},
+                    request.POST['activity_token'],
+                    [request.POST.get('activity_' + str(i), '') for i in range(size)],
+                    [
+                        request.POST.get('activity_detail_' + str(i), '')
+                        for i in range(size)
+                    ],
+                    all_yes=request.POST['action'] == 'activities_yes',
                 )
                 return redirect(
                     reverse('candidate_offer_dialogue', args=[pk])
@@ -151,6 +331,100 @@ def conversation(request, pk):
                     + language
                     + '#question-title'
                 )
+            if request.POST.get('action') in {
+                'availability_reply',
+                'availability_skip',
+            }:
+                if request.POST.get('action') == 'availability_skip':
+                    form.fields['text'].required = False
+                if (
+                    not current
+                    or current['kind'] != 'availability'
+                    or not form.is_valid()
+                ):
+                    availability_followup, status = True, 400
+                elif form.cleaned_data['context'] != state['fingerprint']:
+                    raise StaleEvaluation
+                else:
+                    offer_reviews.answer(
+                        request.user,
+                        pk,
+                        current['key'],
+                        form.cleaned_data['fingerprint'],
+                        'no',
+                        (
+                            form.cleaned_data['text']
+                            if request.POST['action'] == 'availability_reply'
+                            else ''
+                        ),
+                        previous=form.cleaned_data['previous'],
+                        dialogue={
+                            'prompt': prompt,
+                            'scope': 'offer',
+                            'availability_followup': True,
+                            'availability_discussion': request.POST['action']
+                            == 'availability_skip',
+                            'availability_previous_refusal': bool(
+                                current['answer'] and current['answer'].value == 'no'
+                            ),
+                            'availability_parent': (
+                                current['answer'].pk
+                                if current['answer'] and current['answer'].value == 'no'
+                                else None
+                            ),
+                        },
+                    )
+                    return redirect(
+                        reverse('candidate_offer_dialogue', args=[pk])
+                        + '?lang='
+                        + language
+                        + '#question-title'
+                    )
+            if request.POST.get('action') == 'quick':
+                quick = AnswerForm(request.POST)
+                if (
+                    not quick.is_valid()
+                    or not current
+                    or quick.cleaned_data.get('key') != current['key']
+                    or quick.cleaned_data['value'] not in ('yes', 'no')
+                    or quick.cleaned_data['detail']
+                ):
+                    raise ValueError
+                if (
+                    current
+                    and current['kind'] == 'availability'
+                    and quick.cleaned_data['value'] == 'no'
+                ):
+                    if (
+                        quick.cleaned_data['key'] != current['key']
+                        or quick.cleaned_data['fingerprint'] != current['fingerprint']
+                    ):
+                        raise StaleEvaluation
+                    offer_reviews.answer(
+                        request.user,
+                        pk,
+                        **quick.cleaned_data,
+                        dialogue={'prompt': prompt, 'scope': 'offer'},
+                    )
+                    return redirect(
+                        reverse('candidate_offer_dialogue', args=[pk])
+                        + '?lang='
+                        + language
+                        + '#question-title'
+                    )
+                else:
+                    offer_reviews.answer(
+                        request.user,
+                        pk,
+                        **quick.cleaned_data,
+                        dialogue={'prompt': prompt, 'scope': ''},
+                    )
+                    return redirect(
+                        reverse('candidate_offer_dialogue', args=[pk])
+                        + '?lang='
+                        + language
+                        + '#question-title'
+                    )
             if request.POST.get('action') == 'accept':
                 accepted = AcceptForm(request.POST)
                 if not accepted.is_valid():
@@ -194,9 +468,25 @@ def conversation(request, pk):
                         + '&lang='
                         + language
                     )
-                return redirect(
+                target = (
                     reverse('candidate_offer_dialogue', args=[pk]) + '?lang=' + language
                 )
+                accepted_row = rows_by_key.get(event.question_key)
+                if (
+                    accepted_row
+                    and accepted_row['kind'] == 'availability'
+                    and event.value == 'no'
+                ):
+                    from urllib.parse import urlencode
+
+                    target += (
+                        '&'
+                        + urlencode(
+                            {'question': event.question_key, 'availability': '1'}
+                        )
+                        + '#question-title'
+                    )
+                return redirect(target)
             elif request.POST.get('action') == 'reply' and form.is_valid():
                 proposed = dialogue.make_proposal(
                     request.user,
@@ -226,7 +516,7 @@ def conversation(request, pk):
                     error = _(
                         'Please clarify the scope of your reply. This simulation only recognises the examples below; use the guided form for other replies.'
                     )
-            else:
+            elif not availability_followup and not scope_confirmation:
                 status = 400
         except (StaleEvaluation, signing.BadSignature):
             error, status = (
@@ -259,6 +549,8 @@ def conversation(request, pk):
                 'previous': latest.pk if latest else 0,
             }
         )
+    if availability_followup:
+        form.fields['text'].label = _('Your availability for this offer')
     changes = []
     if proposal and proposal['patch']:
         fields = dialogue.dialogue_albert.profile_fields()
@@ -288,6 +580,38 @@ def conversation(request, pk):
             )
     from eures_beta.www.matching.conversations import conversations
 
+    # Keep a follow-up beside the refusal it clarifies, even when resumed later.
+    for entry in list(answered):
+        parent = entry.get('availability_parent')
+        if parent:
+            parent_entry = next(
+                (r for r in answered if r.get('answer') and r['answer'].pk == parent),
+                None,
+            )
+            if parent_entry is not None:
+                answered.remove(entry)
+                answered.insert(answered.index(parent_entry) + 1, entry)
+    later_answers = []
+    if availability_followup and current and current['answer']:
+        index = next(
+            (
+                i
+                for i, r in enumerate(answered)
+                if r.get('answer') and r['answer'].pk == current['answer'].pk
+            ),
+            None,
+        )
+        if index is not None:
+            later_answers = answered[index + 1 :]
+            answered = answered[: index + 1]
+
+    if request.POST.get('action') == 'activities_save':
+        for index, row in enumerate(batch):
+            row['selection'] = request.POST.get('activity_' + str(index), '')
+            row['selection_detail'] = request.POST.get(
+                'activity_detail_' + str(index), ''
+            )
+
     return render(
         request,
         'matching/dialogue.html',
@@ -297,12 +621,36 @@ def conversation(request, pk):
             .filter(offer_review=obj)
             .first(),
             state=state,
+            questions_complete=journey.questions_complete(state),
+            offer_step_complete=journey.offer_step_complete(obj, state),
+            full_offer_open=journey.questions_complete(state)
+            and obj.dialogue_progress.get('offer_opened') == state['fingerprint'],
+            closing_reservation_text=dialogue_content.reservation_text(rows),
             rows=rows,
+            introduction_skills=next(
+                (
+                    r['common_skills']
+                    for r in rows
+                    if r['kind'] == 'occupation' and r.get('common_skills')
+                ),
+                [],
+            ),
+            availability_followup=availability_followup,
             current=current,
+            activity_batch=batch,
+            activity_token=(
+                dialogue.activity_token(request.user, obj, state, batch)
+                if batch
+                else ''
+            ),
+            activities_declared=all(offer_reviews.declared_activity(r) for r in batch),
             prompt=prompt,
             answered=answered,
+            later_answers=later_answers,
             form=form,
             proposal=proposal,
+            scope_confirmation=scope_confirmation,
+            scope_prompt=scope_prompt,
             changes=changes,
             clarification=clarification,
             turns=turns,

@@ -9744,3 +9744,794 @@ msgstr "Note actuelle"
 
 msgid "May change when information is added."
 msgstr "Révisable après ajout d’informations."
+
+#: eures_beta/matching/templates/matching/dialogue.html:47
+msgid "Hello, I’m Albert, the Match Europe assistant. Your adviser is inviting you to look at this offer together. Let’s check whether it suits you."
+msgstr "Bonjour, je suis Albert, l’assistant de Match Europe. Ton conseiller te propose de regarder cette offre. Voyons ensemble si elle te convient."
+
+#: eures_beta/matching/templates/matching/dialogue.html:49
+#, python-format
+msgid "You have declared skills also requested for this job: %(skills)s. That is a starting point, not a decision about your application."
+msgstr "Tu as déclaré des compétences également demandées pour ce poste : %(skills)s. C’est un point de départ, pas une décision sur ta candidature."
+
+#: eures_beta/matching/templates/matching/dialogue.html:56
+#| msgctxt "employer import"
+#| msgid "Read this offer"
+msgid "Read the full offer"
+msgstr "Lire l’offre complète"
+
+#: eures_beta/matching/templates/matching/dialogue.html:61
+msgid "You can say yes, no, or explain what you would need. Your adviser will review the points to discuss. Nothing is sent to the employer at this stage."
+msgstr "Tu peux répondre oui, non, ou préciser ce dont tu aurais besoin. Ton conseiller examinera les points à discuter. À ce stade, rien n’est envoyé à l’employeur."
+
+#: eures_beta/matching/templates/matching/dialogue.html:123
+msgid "You cannot start on the requested date. When could you start?"
+msgstr "Tu ne peux pas commencer à la date demandée. À partir de quand serais-tu disponible ?"
+
+#: eures_beta/matching/templates/matching/dialogue.html:124
+msgid "Your answer concerns this offer only. You can leave the date open for discussion with your adviser."
+msgstr "Ta réponse concerne uniquement cette offre. Tu peux aussi laisser la date à discuter avec ton conseiller."
+
+#: eures_beta/matching/templates/matching/dialogue.html:132
+#| msgid "Take responsibility for this review"
+msgid "Save my availability for this offer"
+msgstr "Enregistrer ma disponibilité pour cette offre"
+
+#: eures_beta/matching/templates/matching/dialogue.html:137
+#| msgctxt "employer import"
+#| msgid "Discuss with the candidate"
+msgid "Discuss the date with my adviser"
+msgstr "Date à discuter avec mon conseiller"
+
+#: eures_beta/matching/templates/matching/dialogue.html:153
+msgid "This is wording from the description. Say if you have done it independently, with support, or would need to learn it."
+msgstr "Il s’agit d’une mention du descriptif. Précise si tu l’as déjà fait en autonomie, avec de l’aide, ou si tu aurais besoin de l’apprendre."
+
+#: eures_beta/matching/templates/matching/dialogue.html:202
+#| msgctxt "employer import"
+#| msgid "Next step: review your offer"
+msgid "Let’s review your answers"
+msgstr "Faisons le point sur tes réponses"
+
+#: eures_beta/matching/templates/matching/dialogue.html:203
+msgid "Start with the points your adviser needs to discuss with you. You can correct any answer before continuing."
+msgstr "Voici d’abord les points à discuter avec ton conseiller. Tu peux corriger chaque réponse avant de continuer."
+
+#: eures_beta/matching/templates/matching/dialogue.html:205 eures_beta/matching/templates/matching/dialogue.html:221
+#| msgid "Change my answers"
+msgid "Check my answers"
+msgstr "Vérifier mes réponses"
+
+#: eures_beta/matching/templates/matching/dialogue.html:206
+msgid "Next, choose whether this employer may receive your profile. Your adviser reviews your answers before any introduction."
+msgstr "À l’étape suivante, tu choisiras si cet employeur peut recevoir ton profil. Ton conseiller examine tes réponses avant toute mise en relation."
+
+#: eures_beta/www/matching/dialogue_content.py:84
+#, python-format
+#| msgid "You mentioned these skills: %(skills)s. This job could use them. Would you like to consider it: %(job)s?"
+msgid "You mentioned these skills: %(skills)s. Would you like to explore this job: %(job)s?"
+msgstr "Tu as déclaré ces compétences : %(skills)s. Souhaites-tu regarder ce poste : %(job)s ?"
+
+#: eures_beta/www/matching/dialogue_content.py:89
+#, python-format
+#| msgid "Would you like to be introduced?"
+msgid "Would you like to work as %(job)s?"
+msgstr "Ce poste de %(job)s t’intéresse-t-il ?"
+
+#: eures_beta/www/matching/dialogue_content.py:93
+#, python-format
+#| msgid "The job would need to start by %(date)s at the latest. Would you be available by then?"
+msgid "The requested start is: %(value)s. Would you be available?"
+msgstr "Le démarrage souhaité est : %(value)s. Serais-tu disponible ?"
+
+#: eures_beta/www/matching/dialogue_content.py:100
+#, python-format
+msgid "The offer states these hours: %(value)s. Would they work for you?"
+msgstr "L’offre prévoit ces horaires : %(value)s. Est-ce compatible avec tes disponibilités ?"
+
+#: eures_beta/www/matching/dialogue_content.py:102
+#, python-format
+#| msgid "%(condition)s: %(requirement)s. Would that suit you?"
+msgid "The job is for %(value)s. Would that suit you?"
+msgstr "Le poste prévoit : %(value)s. Est-ce que cela te convient ?"
+
+#: eures_beta/www/matching/dialogue_content.py:103
+#, python-format
+#| msgid "%(condition)s: %(requirement)s. Would that suit you?"
+msgid "This job involves: %(value)s. Would that suit you?"
+msgstr "Ce poste implique : %(value)s. Est-ce que cela te convient ?"
+
+#: eures_beta/www/matching/dialogue_content.py:104
+#, python-format
+msgid "The contract offered is: %(value)s. Would you accept it?"
+msgstr "Le contrat proposé est : %(value)s. Est-ce que cela te convient ?"
+
+#: eures_beta/www/matching/dialogue_content.py:106
+#, python-format
+msgid "The advertised pay is: %(value)s. Does that meet your expectations?"
+msgstr "La rémunération annoncée est : %(value)s. Correspond-elle à tes attentes ?"
+
+#: eures_beta/www/matching/dialogue_content.py:109
+#, python-format
+msgid "The job is based in %(value)s. Could you travel there for work?"
+msgstr "Le poste est situé à %(value)s. Pourrais-tu t’y rendre pour travailler ?"
+
+#: eures_beta/www/matching/dialogue_content.py:111
+#, python-format
+msgid "The offer requires this licence: %(value)s. Do you have it?"
+msgstr "L’offre demande ce permis : %(value)s. Est-ce que tu le possèdes ?"
+
+#: eures_beta/www/matching/dialogue_content.py:113
+#, python-format
+msgid "The language level requested is %(value)s. Could you work at that level?"
+msgstr "Le niveau de langue demandé est : %(value)s. Pourrais-tu travailler à ce niveau ?"
+
+#: eures_beta/www/matching/dialogue_content.py:115
+#, python-format
+#| msgid "Have you already practised this independently: %(requirement)s?"
+msgid "Have you already done this at work: %(value)s?"
+msgstr "As-tu déjà réalisé cette activité au travail : %(value)s ?"
+
+#: eures_beta/www/matching/dialogue_content.py:116
+#, python-format
+#| msgid "Have you already practised this independently: %(requirement)s?"
+msgid "Have you worked independently on: %(value)s?"
+msgstr "As-tu déjà réalisé cette intervention en autonomie : %(value)s ?"
+
+#: eures_beta/www/matching/dialogue_content.py:118
+#, python-format
+msgid "The description mentions “%(value)s”. Have you worked on this yourself, or would you need support?"
+msgstr "Le descriptif mentionne « %(value)s ». L’as-tu déjà fait en autonomie, ou aurais-tu besoin d’aide ?"
+
+#: eures_beta/www/matching/dialogue_content.py:121
+#, python-format
+#| msgid "%(requirement)s is recruiting. Could you see yourself working for them?"
+msgid "%(value)s is recruiting for this job. Would you like to work for them?"
+msgstr "C’est %(value)s qui recrute pour ce poste. Aurais-tu envie de travailler chez eux ?"
+
+#: eures_beta/www/matching/dialogue_content.py:124
+#, python-format
+#| msgid "%(condition)s: %(requirement)s. Would that suit you?"
+msgid "%(value)s: would that suit you?"
+msgstr "%(value)s : est-ce que cela te convient ?"
+
+#: eures_beta/www/matching/dialogue_content.py:153
+#| msgid "Deposited by your adviser"
+msgid "Points to discuss with your adviser"
+msgstr "Points à discuter avec ton conseiller"
+
+#: eures_beta/www/matching/dialogue_content.py:154
+#| msgctxt "project page"
+#| msgid "Conditions for trust"
+msgid "Conditions that suit you"
+msgstr "Conditions qui te conviennent"
+
+#: eures_beta/www/matching/dialogue_content.py:155
+msgid "Activities you have confirmed"
+msgstr "Activités que tu as confirmées"
+
+msgid "Your availability for this offer"
+msgstr "Ta disponibilité pour cette offre"
+
+#: eures_beta/matching/dialogue_services.py:111
+msgid "I would need support or training for this activity."
+msgstr "J’aurais besoin d’aide ou d’une formation pour cette activité."
+
+#: eures_beta/matching/templates/matching/dialogue.html:68
+msgid "My answers for these activities"
+msgstr "Mes réponses pour ces activités"
+
+#: eures_beta/matching/templates/matching/dialogue.html:150
+msgid "In your questionnaire, you said you could do these activities. They are part of this job too. Are you still comfortable doing them?"
+msgstr "Dans ton questionnaire, tu as indiqué savoir faire ces activités. Elles sont aussi prévues dans ce poste. Tu es toujours à l’aise pour les réaliser ?"
+
+#: eures_beta/matching/templates/matching/dialogue.html:152
+msgid "The job also involves these activities, which you have not yet confirmed. For each one, tell me what you have already done."
+msgstr "Le poste prévoit aussi ces activités, que tu n’as pas encore confirmées. Pour chacune, indique ce que tu as déjà pratiqué."
+
+#: eures_beta/matching/templates/matching/dialogue.html:162
+msgid "Yes, all of these"
+msgstr "Oui, pour toutes"
+
+#: eures_beta/matching/templates/matching/dialogue.html:168
+#| msgid "Ask for clarification"
+msgid "I have a clarification"
+msgstr "J’ai une précision"
+
+#: eures_beta/matching/templates/matching/dialogue.html:170
+msgid "My experience with these activities"
+msgstr "Mon expérience pour ces activités"
+
+#: eures_beta/matching/templates/matching/dialogue.html:179
+#| msgid "What should you do now?"
+msgid "What can you do today?"
+msgstr "Où en es-tu aujourd’hui ?"
+
+#: eures_beta/matching/templates/matching/dialogue.html:184
+#| msgid "Practised independently"
+msgid "I can do this independently"
+msgstr "Je sais le faire en autonomie"
+
+#: eures_beta/matching/templates/matching/dialogue.html:185
+msgid "I would need support or training"
+msgstr "J’aurais besoin d’aide ou d’une formation"
+
+#: eures_beta/matching/templates/matching/dialogue.html:186
+msgid "I have not done this / I am not comfortable with it"
+msgstr "Je ne l’ai pas pratiqué / je ne suis pas à l’aise"
+
+#: eures_beta/matching/templates/matching/dialogue.html:188
+#| msgid "Additional details (optional)"
+msgid "Anything to clarify? (optional)"
+msgstr "Une précision à ajouter ? (facultatif)"
+
+#: eures_beta/matching/templates/matching/dialogue.html:193
+#| msgid "Discuss the date with my adviser"
+msgid "Discuss this activity with Albert"
+msgstr "En parler avec Albert"
+
+#: eures_beta/matching/templates/matching/dialogue.html:199
+#| msgid "Confirm this offer"
+msgid "Confirm these answers for this offer"
+msgstr "Confirmer ces réponses pour cette offre"
+
+#: eures_beta/www/matching/dialogue_content.py:83
+msgid "At first glance, are you interested in this job? We can then look at the conditions together."
+msgstr "À première vue, ce poste t’intéresse ? On pourra ensuite regarder les conditions ensemble."
+
+#: eures_beta/www/matching/dialogue_content.py:88
+#, python-format
+msgid "In your questionnaire, you said you could do this: %(activity)s. Are you still comfortable doing it for this job?"
+msgstr "Dans ton questionnaire, tu as indiqué savoir faire ceci : %(activity)s. Tu es toujours à l’aise pour le réaliser dans ce poste ?"
+
+#: eures_beta/www/matching/dialogue_content.py:91
+#, python-format
+msgid "This job also involves %(activity)s. Is this something you have done before, or would you need support?"
+msgstr "Le poste prévoit aussi : %(activity)s. L’as-tu déjà pratiqué, ou aurais-tu besoin d’aide ?"
+
+#: eures_beta/www/matching/dialogue_content.py:107
+#, python-format
+msgid "For contracts, you had said: %(previous)s. This offer is for %(expected)s. Would that suit you for this job?"
+msgstr "Pour les contrats, tu avais indiqué : %(previous)s. Ici, c’est un %(expected)s. Est-ce que cela te convient pour ce poste ?"
+
+#: eures_beta/www/matching/dialogue_content.py:110
+#, python-format
+msgid "You had said you would accept %(previous)s. This job is for %(expected)s. Is that still compatible with what you want?"
+msgstr "Tu avais indiqué accepter : %(previous)s. Ce poste prévoit : %(expected)s. Est-ce toujours compatible avec ce que tu souhaites ?"
+
+#: eures_beta/www/matching/dialogue_content.py:113
+#, python-format
+msgid "You declared these licences: %(previous)s. This job requires %(expected)s. Do you have the licence needed for this job?"
+msgstr "Tu as déclaré ces permis : %(previous)s. Pour ce poste, il faut le permis %(expected)s. Est-ce que tu le possèdes bien ?"
+
+#: eures_beta/www/matching/dialogue_content.py:124
+#, python-format
+msgid "You had said you were available for %(hours)s. The job needs you at those times. Is that still possible?"
+msgstr "Tu avais indiqué être disponible sur ce créneau : %(hours)s. Le poste le demande. C’est toujours possible pour toi ?"
+
+#: eures_beta/www/matching/dialogue_content.py:130
+#, python-format
+msgid "You had said you could start from %(date)s. The requested start for this job is %(expected)s. Would you be available for that start?"
+msgstr "Tu avais indiqué pouvoir commencer à partir du %(date)s. Pour ce poste : %(expected)s. Serais-tu disponible pour ce démarrage ?"
+
+msgid "You had said you could start from %(date)s. This job would need to start by %(deadline)s. Would that work for you?"
+msgstr "Tu avais indiqué pouvoir commencer à partir du %(date)s. Pour ce poste, il faudrait démarrer au plus tard le %(deadline)s. Est-ce possible pour toi ?"
+
+#: eures_beta/matching/templates/matching/dialogue.html:47
+#, python-format
+#| msgid "Hello, I’m Albert, the Match Europe assistant. Your adviser is inviting you to look at this offer together. Let’s check whether it suits you."
+msgid "Hello, I’m Albert, the Match Europe assistant. %(adviser)s is inviting you to look at this offer together. Let’s check whether it suits you."
+msgstr "Bonjour, je suis Albert, l’assistant de Match Europe. %(adviser)s, te propose de regarder cette offre. Voyons ensemble si elle te convient."
+
+#: eures_beta/matching/templates/matching/dialogue.html:61
+#, python-format
+#| msgid "You can say yes, no, or explain what you would need. Your adviser will review the points to discuss. Nothing is sent to the employer at this stage."
+msgid "You can say yes, no, or explain what you would need. %(adviser)s will review the points to discuss. Nothing is sent to the employer at this stage."
+msgstr "Tu peux répondre oui, non, ou préciser ce dont tu aurais besoin. %(adviser)s examinera les points à discuter. À ce stade, rien n’est envoyé à l’employeur."
+
+#: eures_beta/matching/templates/matching/dialogue.html:138
+#, python-format
+#| msgid "Your answer concerns this offer only. You can leave the date open for discussion with your adviser."
+msgid "Your answer concerns this offer only. You can leave the date open for discussion with %(adviser)s."
+msgstr "Ta réponse concerne uniquement cette offre. Tu peux aussi discuter de la date avec %(adviser)s."
+
+#: eures_beta/matching/templates/matching/dialogue.html:151
+#, python-format
+#| msgid "Discuss the date with my adviser"
+msgid "Discuss the date with %(adviser)s"
+msgstr "Date à discuter avec %(adviser)s"
+
+#: eures_beta/matching/templates/matching/dialogue.html:280
+#, python-format
+#| msgid "Start with the points your adviser needs to discuss with you. You can correct any answer before continuing."
+msgid "Start with the points to discuss with %(adviser)s. You can correct any answer before continuing."
+msgstr "Voici d’abord les points à discuter avec %(adviser)s. Tu peux corriger chaque réponse avant de continuer."
+
+#: eures_beta/matching/templates/matching/dialogue.html:283
+#, python-format
+#| msgid "Next, choose whether this employer may receive your profile. Your adviser reviews your answers before any introduction."
+msgid "Next, choose whether this employer may receive your profile. %(adviser)s reviews your answers before any introduction."
+msgstr "À l’étape suivante, tu choisiras si cet employeur peut recevoir ton profil. %(adviser)s examine tes réponses avant toute mise en relation."
+
+#: eures_beta/matching/templates/matching/review_followup.html:5
+#, python-format
+#| msgid "Your replies have been saved and sent to an adviser for review. Nothing has been sent to the employer."
+msgid "Your replies have been saved and sent to %(adviser)s for review. Nothing has been sent to the employer."
+msgstr "Tes réponses sont enregistrées pour examen par %(adviser)s. Rien n’a été envoyé à l’employeur."
+
+#: eures_beta/matching/templates/matching/review_followup.html:8
+#, python-format
+#| msgid "An adviser will review your answers and reservations, then tell you the next step or ask for more information."
+msgid "%(adviser)s will review your answers and reservations, then tell you the next step or ask for more information."
+msgstr "%(adviser)s examinera tes réponses et tes réserves, puis t’indiquera la suite ou te demandera des précisions."
+
+#: eures_beta/matching/templates/matching/review_followup.html:20
+#, python-format
+#| msgid "Additional information for the adviser"
+msgid "Additional information for %(adviser)s"
+msgstr "Précisions pour %(adviser)s"
+
+#: eures_beta/matching/templates/matching/review_followup.html:35
+#, python-format
+#| msgid "Review your current replies before sending them to an adviser."
+msgid "Review your current replies before sending them to %(adviser)s."
+msgstr "Relis tes réponses avant de les adresser à %(adviser)s."
+
+#: eures_beta/matching/templates/matching/review_followup.html:39
+#, python-format
+#| msgid "Send my replies to an adviser"
+msgid "Send my replies to %(adviser)s"
+msgstr "Adresser mes réponses à %(adviser)s"
+
+#: eures_beta/matching/templates/matching/review_followup.html:61
+msgid "Review my preferences for future offers (optional)"
+msgstr "Faire le point sur mes préférences pour la suite (facultatif)"
+
+#: eures_beta/matching/templates/matching/review_followup.html:62
+msgid "These conditions have come up in several offers. If your preferences have changed, you can review them. You can also keep them as they are."
+msgstr "Ces conditions sont revenues dans plusieurs offres. Si tes préférences ont changé, tu peux les revoir. Tu peux aussi les conserver telles quelles."
+
+#: eures_beta/www/matching/dialogue_content.py:9
+#| msgctxt "employer invitation help"
+#| msgid "Contact Eric Barthélémy"
+msgid "Eric Barthélémy, FT adviser"
+msgstr "Eric Barthélémy, conseiller FT"
+
+#: eures_beta/www/matching/dialogue_content.py:211
+#, python-format
+#| msgid "Points to discuss with your adviser"
+msgid "Points to discuss with %(adviser)s"
+msgstr "Points à discuter avec %(adviser)s"
+
+msgid "Eric Barthélémy, France Travail adviser"
+msgstr "Eric Barthélémy, conseiller France Travail"
+
+msgid "From when would you be available?"
+msgstr "À partir de quand es-tu disponible ?"
+
+msgid "Start date to discuss with Eric Barthélémy"
+msgstr "Date de début à discuter avec Eric Barthélémy"
+
+msgid "Other answers already saved"
+msgstr "Autres réponses déjà enregistrées"
+
+#: eures_beta/matching/templates/matching/dialogue.html:31
+msgid "Let’s look at this %(title)s job in %(city)s together. You can say yes, no, or explain what you would need."
+msgstr "Regardons ensemble cette offre : « %(title)s », à %(city)s. Tu peux répondre oui, non, ou préciser ce qui te conviendrait."
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:3
+#| msgctxt "employer landing"
+#| msgid "What happens next"
+msgid "What happens next"
+msgstr "Et maintenant ?"
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:7
+msgid "Your agreement is saved. Eric Barthélémy will review your replies and any points to discuss with the employer. If the introduction is approved, you will receive an invitation to a three-way conversation with the employer and Eric Barthélémy."
+msgstr "Ton accord est enregistré. Eric Barthélémy examinera tes réponses et les points à discuter avec l’employeur. Si la mise en relation est validée, tu recevras une invitation à une conversation à trois avec l’employeur et Eric Barthélémy."
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:9
+#| msgid "We’ll stop here for this offer. Nothing is sent to the employer."
+msgid "You do not wish to proceed with this introduction. Nothing is sent to the employer."
+msgstr "Tu ne souhaites pas cette mise en relation. Rien n’est envoyé à l’employeur."
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:13
+msgid "Thank you. You can now read the full offer before deciding whether you want to proceed."
+msgstr "Merci pour tes réponses. Tu peux maintenant lire l’offre complète avant de décider si tu souhaites être mis en relation avec l’employeur."
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:25
+#| msgctxt "employer import"
+#| msgid "Your offer"
+msgid "Full offer"
+msgstr "L’offre complète"
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:33
+msgid "You raised points to discuss about:"
+msgstr "Certains points restent à discuter :"
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:33
+msgid "We will ask the employer whether an arrangement is possible. No arrangement has been agreed yet."
+msgstr "Nous allons demander à l’employeur si un arrangement est possible. Pour le moment, rien n’est convenu."
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:35
+msgid "Eric Barthélémy will examine your replies and the employer’s response, then decide whether to approve the introduction. If it is approved, you will receive an invitation to a three-way conversation with the employer and Eric Barthélémy."
+msgstr "Eric Barthélémy examinera tes réponses et le retour de l’employeur avant de valider la mise en relation. Si elle est validée, tu recevras une invitation à une conversation à trois avec l’employeur et Eric Barthélémy."
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:36
+msgid "If you agree, your professional profile and replies for this offer may be shared with this employer after review. Nothing is sent automatically when you answer."
+msgstr "Si tu es d’accord, ton profil professionnel et tes réponses pour cette offre pourront être transmis à cet employeur après vérification. Ta réponse ne déclenche aucun envoi automatique."
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:37
+msgid "Would you like to be introduced to %(employer)s for this job under these conditions?"
+msgstr "Souhaites-tu être mis en relation avec %(employer)s pour ce poste, dans ces conditions ?"
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:43
+#| msgid "Review the summary and choose what may be shared"
+msgid "I have read the offer and understood what may be shared."
+msgstr "J’ai lu l’offre et compris ce qui pourra être transmis."
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:48
+#| msgid "Would you like to be introduced?"
+msgid "Yes, I would like to be introduced"
+msgstr "Oui, je souhaite être mis en relation"
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:52
+msgid "No, I do not wish to proceed"
+msgstr "Non, je ne souhaite pas donner suite"
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:55
+#| msgid "It depends / I have a question"
+msgid "I still have a question"
+msgstr "J’ai encore une question"
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:59
+#| msgctxt "employer invitation help"
+#| msgid "Contact Eric Barthélémy"
+msgid "My question for Eric Barthélémy"
+msgstr "Ma question pour Eric Barthélémy"
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:68
+#| msgctxt "employer invitation help"
+#| msgid "Contact Eric Barthélémy"
+msgid "Save my question for Eric Barthélémy"
+msgstr "Enregistrer ma question pour Eric Barthélémy"
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:72
+msgid "Your question is saved for Eric Barthélémy. No introduction permission has been given by saving a question."
+msgstr "Ta question est enregistrée pour Eric Barthélémy. Cela ne vaut pas accord pour une mise en relation."
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:76 eures_beta/matching/templates/matching/dialogue_entry.html:49
+#| msgid "My candidate profile"
+msgid "My candidate dashboard"
+msgstr "Mon tableau de bord"
+
+#: eures_beta/matching/templates/matching/dialogue_entry.html:7
+#| msgid "Hello, I’m Albert, the Match Europe assistant. %(adviser)s is inviting you to look at this offer together. Let’s check whether it suits you."
+msgid "Hello, I’m Albert, the Match Europe assistant. %(adviser)s has suggested a %(title)s job in %(city)s. Do you have a few minutes to answer some questions and see whether it suits you?"
+msgstr "Bonjour, je suis Albert, l’assistant de Match Europe. Voici une offre proposée par %(adviser)s : « %(title)s », à %(city)s. As-tu quelques minutes pour répondre à quelques questions et vérifier si ce poste te convient ?"
+
+#: eures_beta/matching/templates/matching/dialogue_entry.html:13
+msgid "Your preferred time is saved for Eric Barthélémy. No automatic reminder has been scheduled. You can also return through the same link."
+msgstr "Le moment qui te convient est enregistré pour Eric Barthélémy. Aucune relance automatique n’est programmée. Tu peux aussi revenir par ce même lien."
+
+#: eures_beta/matching/templates/matching/dialogue_entry.html:16
+#| msgid "Would you like to be introduced?"
+msgid "When would you prefer to be contacted again?"
+msgstr "Quand préfères-tu être recontacté ?"
+
+#: eures_beta/matching/templates/matching/dialogue_entry.html:19
+#| msgid "Conditions that suit you"
+msgid "A day or time that suits you"
+msgstr "Un jour ou un horaire qui te convient"
+
+#: eures_beta/matching/templates/matching/dialogue_entry.html:21
+msgid "This preference will be saved for Eric Barthélémy; it does not schedule an automatic reminder."
+msgstr "Ce souhait sera enregistré pour Eric Barthélémy ; il ne programme pas de relance automatique."
+
+#: eures_beta/matching/templates/matching/dialogue_entry.html:25
+#| msgid "Save my profile"
+msgid "Save my preferred time"
+msgstr "Enregistrer ce moment"
+
+#: eures_beta/matching/templates/matching/dialogue_entry.html:33
+msgid "I’m ready now"
+msgstr "Je suis disponible maintenant"
+
+#: eures_beta/matching/templates/matching/dialogue_entry.html:38
+msgid "Yes, now"
+msgstr "Oui, maintenant"
+
+#: eures_beta/matching/templates/matching/dialogue_entry.html:42
+msgid "Not now"
+msgstr "Pas maintenant"
+
+#: eures_beta/matching/templates/matching/dialogue_entry.html:46
+msgid "This job does not interest me"
+msgstr "Ce poste ne m’intéresse pas"
+
+#: eures_beta/matching/templates/matching/dialogue_error.html:4
+#| msgid "The offer, profile or answers changed. Review the current information before confirming."
+msgid "The offer or your replies changed. Reload the conversation before continuing."
+msgstr "L’offre ou tes réponses ont changé. Recharge la conversation avant de poursuivre."
+
+#: eures_beta/matching/templates/matching/offer_review_inbox.html:27
+#| msgid "Confirm these answers for this offer"
+msgid "My replies and reservations for this offer"
+msgstr "Mes réponses et réserves pour cette offre"
+
+#: eures_beta/templates/users/adviser_conversation.html:19
+#| msgctxt "project journal"
+#| msgid "Test contact channels"
+msgid "Requested contact time"
+msgstr "Moment souhaité pour être recontacté"
+
+#: eures_beta/templates/users/adviser_conversation.html:21
+msgid "Preference saved by the candidate; no automatic reminder is scheduled."
+msgstr "Souhait enregistré par le candidat ; aucune relance automatique n’est programmée."
+
+#: eures_beta/templates/users/adviser_conversation.html:26
+#| msgid "Questions for candidates"
+msgid "Question from the candidate"
+msgstr "Question du candidat"
+
+#: eures_beta/www/matching/dialogue.py:96
+msgid "Tell Eric Barthélémy when you would prefer to be contacted."
+msgstr "Indique à Eric Barthélémy quand tu préfères être recontacté."
+
+#: eures_beta/www/matching/dialogue.py:145
+msgid "Read the offer, check your choice and complete the required fields."
+msgstr "Lis l’offre, vérifie ton choix et complète les champs demandés."
+
+#: eures_beta/www/matching/dialogue_content.py:81
+msgid "understand familiar words and use very simple sentences with help"
+msgstr "comprendre des mots familiers et utiliser des phrases très simples avec de l’aide"
+
+#: eures_beta/www/matching/dialogue_content.py:84
+msgid "understand simple instructions and exchange short messages about routine tasks"
+msgstr "comprendre des consignes simples et échanger brièvement sur des tâches courantes"
+
+#: eures_beta/www/matching/dialogue_content.py:87
+msgid "understand the main points of clear speech and explain familiar work situations"
+msgstr "comprendre l’essentiel d’un échange clair et expliquer des situations de travail familières"
+
+#: eures_beta/www/matching/dialogue_content.py:90
+msgid "follow detailed discussions in your field and communicate with ease"
+msgstr "suivre des discussions détaillées dans ton domaine et échanger avec aisance"
+
+#: eures_beta/www/matching/dialogue_content.py:93
+msgid "understand demanding discussions and express yourself fluently and precisely"
+msgstr "comprendre des échanges complexes et t’exprimer avec fluidité et précision"
+
+#: eures_beta/www/matching/dialogue_content.py:96
+msgid "understand virtually everything you hear or read and express subtle differences precisely"
+msgstr "comprendre presque tout ce que tu entends ou lis et exprimer précisément des nuances"
+
+#: eures_beta/www/matching/dialogue_content.py:100
+msgid "%(language)s: %(description)s (European level %(level)s)"
+msgstr "%(language)s : %(description)s (niveau européen %(level)s)"
+
+#: eures_beta/www/matching/dialogue_content.py:103
+#| msgid "To clarify"
+msgid "level to clarify"
+msgstr "niveau à préciser"
+
+#: eures_beta/www/matching/dialogue_content.py:120
+msgid "This is a %(job)s job at %(employer)s in %(place)s."
+msgstr "Il s’agit du poste « %(job)s », chez %(employer)s, à %(place)s."
+
+#: eures_beta/www/matching/dialogue_content.py:130
+#| msgid "You had said you were available for %(hours)s. The job needs you at those times. Is that still possible?"
+msgid "You had said you were looking for work in this occupation. Is that still the case?"
+msgstr "Tu avais indiqué rechercher un emploi dans ce métier. C’est toujours le cas ?"
+
+#: eures_beta/www/matching/dialogue_content.py:133
+msgid "Are you interested in this job?"
+msgstr "Ce poste t’intéresse ?"
+
+#: eures_beta/www/matching/offer_reviews.py:449
+msgid "Not asked: only one language is required"
+msgstr "Question non posée : une seule langue est demandée"
+
+msgid "The job requires %(hours)s. You had said you were not available at those times. Would it be possible for you now?"
+msgstr "Le poste nécessite de travailler sur ces créneaux : %(hours)s. Tu avais indiqué ne pas être disponible. Est-ce possible pour toi aujourd’hui ?"
+
+msgid "The job requires %(hours)s. You had preferred other time slots. Would these hours still be possible for you?"
+msgstr "Le poste nécessite de travailler sur ces créneaux : %(hours)s. Tu avais privilégié d’autres horaires. Est-ce que ceux-ci seraient possibles pour toi ?"
+
+msgid "The job requires %(hours)s. You had said varied schedules suited you. Is that still possible?"
+msgstr "Le poste nécessite de travailler sur ces créneaux : %(hours)s. Tu avais indiqué accepter des horaires variés. C’est toujours possible pour toi ?"
+
+msgid "This job involves %(value)s. You had said you would accept this condition. Is that still possible?"
+msgstr "Ce poste implique : %(value)s. Tu avais indiqué accepter cette condition. C’est toujours possible pour toi ?"
+
+msgid "Thank you. This is a %(job)s job at %(employer)s in %(place)s."
+msgstr "Merci. Il s’agit du poste « %(job)s », chez %(employer)s, à %(place)s."
+
+msgid "Before we look at the conditions together, is this the kind of job you are currently looking for?"
+msgstr "Avant de regarder les conditions ensemble, est-ce bien le type de poste que tu recherches actuellement ?"
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:30
+#| msgid "Send my additional information"
+msgid "Matching criteria — additional information"
+msgstr "Critères de matching — en complément"
+
+#: eures_beta/matching/templates/matching/employer_offer_text.html:3
+#| msgid "Continue with the employer"
+msgid "Description supplied by the employer"
+msgstr "Descriptif fourni par l’employeur"
+
+#: eures_beta/matching/templates/matching/employer_offer_text.html:7
+#| msgctxt "employer occupations"
+#| msgid "No ESCO description found for this search."
+msgid "No description has been saved for this offer."
+msgstr "Aucun descriptif n’est enregistré pour cette offre."
+
+#: eures_beta/matching/templates/matching/dialogue_history.html:17 eures_beta/matching/templates/matching/dialogue_scope.html:37
+msgid "In general"
+msgstr "En général"
+
+#: eures_beta/matching/templates/matching/dialogue_history.html:17 eures_beta/matching/templates/matching/dialogue_scope.html:36
+#| msgid "No, for this offer"
+msgid "Only for this job"
+msgstr "Seulement pour ce poste"
+
+#: eures_beta/matching/templates/matching/dialogue_history.html:19
+#| msgid "I confirm this change to my general profile"
+msgid "You confirmed these changes to your profile:"
+msgstr "Tu as confirmé ces modifications de ton profil :"
+
+#: eures_beta/matching/templates/matching/dialogue_history.html:21
+#| msgid "Confirmed points"
+msgid "Confirmed"
+msgstr "Je confirme"
+
+#: eures_beta/matching/templates/matching/dialogue_scope.html:4
+msgid "Let’s check the change to your profile before saving it."
+msgstr "Vérifions la modification de ton profil avant de l’enregistrer."
+
+#: eures_beta/matching/templates/matching/dialogue_scope.html:6
+msgid "These changes will apply to future offers. Your replies for this offer remain recorded."
+msgstr "Ces modifications s’appliqueront aux prochaines offres. Tes réponses pour cette offre restent enregistrées."
+
+#: eures_beta/matching/templates/matching/dialogue_scope.html:13
+#| msgctxt "employer import"
+#| msgid "Save and continue"
+msgid "Yes, save these changes and continue"
+msgstr "Oui, enregistrer ces modifications et continuer"
+
+#: eures_beta/matching/templates/matching/dialogue_scope.html:17
+msgid "Which availability or conditions should we keep for future offers? We will check the precise changes together before saving."
+msgstr "Quelles disponibilités ou conditions souhaites-tu conserver pour les prochaines offres ? Nous vérifierons les modifications précises avant de les enregistrer."
+
+#: eures_beta/matching/templates/matching/dialogue_scope.html:22
+#| msgid "Review matching"
+msgid "Review this change"
+msgstr "Vérifier cette modification"
+
+#: eures_beta/matching/templates/matching/dialogue_scope.html:28
+#| msgid "Keep my profile unchanged"
+msgid "Keep my profile unchanged and continue for this offer"
+msgstr "Garder mon profil tel quel et continuer pour cette offre"
+
+#: eures_beta/matching/templates/matching/dialogue_scope.html:32
+msgid "Your reply will help us suggest more suitable offers. A general profile change will be shown for confirmation before it is saved."
+msgstr "Ta réponse nous aidera à mieux cibler les prochaines offres. Toute modification de ton profil te sera présentée pour confirmation avant d’être enregistrée."
+
+#: eures_beta/www/matching/dialogue_scope.py:16
+msgid "You cannot work these hours for this offer: %(condition)s. Is that only for this job, or in general?"
+msgstr "Tu ne peux pas travailler sur ce créneau pour cette offre : %(condition)s. Est-ce seulement pour ce poste, ou en général ?"
+
+#: eures_beta/www/matching/dialogue_scope.py:17
+msgid "This condition does not suit you for this offer: %(condition)s. Is that only for this job, or in general?"
+msgstr "Cette condition ne te convient pas pour cette offre : %(condition)s. Est-ce seulement pour ce poste, ou en général ?"
+
+#: eures_beta/www/matching/dialogue_scope.py:52
+msgid "Please specify the availability or conditions to keep in your profile before confirming. No change has been saved."
+msgstr "Précise les disponibilités ou conditions à conserver dans ton profil avant de confirmer. Aucune modification n’est enregistrée pour le moment."
+
+msgid "You had only listed this time slot. Which other times are you available?"
+msgstr "Tu avais uniquement renseigné ce créneau. À quels autres moments peux-tu travailler ?"
+
+#: eures_beta/matching/templates/matching/dialogue_profile_changes.html:8
+#| msgid "Save my profile"
+msgid "Removed from your profile:"
+msgstr "Retiré de ton profil :"
+
+#: eures_beta/matching/templates/matching/dialogue_profile_changes.html:8
+#| msgid "Proposed profile update"
+msgid "Proposed removal:"
+msgstr "Retrait proposé :"
+
+#: eures_beta/matching/templates/matching/dialogue_profile_changes.html:11
+#| msgid "Edit my profile"
+msgid "Added to your profile:"
+msgstr "Ajouté à ton profil :"
+
+#: eures_beta/matching/templates/matching/dialogue_profile_changes.html:11
+msgid "Proposed addition:"
+msgstr "Ajout proposé :"
+
+#: eures_beta/www/matching/dialogue_scope.py:58
+msgid "This addition follows the time slots you selected."
+msgstr "Cet ajout correspond aux créneaux que tu viens de sélectionner."
+
+#: eures_beta/matching/templates/matching/dialogue_history.html:25
+msgid "Your profile was already up to date. You confirmed that this restriction still applies in general."
+msgstr "Ton profil était déjà à jour. Tu as confirmé que cette restriction s’applique toujours en général."
+
+#: eures_beta/matching/templates/matching/dialogue_scope.html:15
+msgid "Your profile already reflects this restriction. There is nothing to remove. Can you confirm that it still applies in general?"
+msgstr "Ton profil tient déjà compte de cette restriction. Il n’y a rien à retirer. Tu confirmes que c’est toujours le cas en général ?"
+
+#: eures_beta/matching/templates/matching/dialogue_scope.html:28
+#| msgid "Yes, all applications"
+msgid "Yes, that still applies"
+msgstr "Oui, c’est toujours le cas"
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:33
+#| msgid "We will ask the employer whether an arrangement is possible. No arrangement has been agreed yet."
+msgid "We will ask the employer whether adjustments are possible. Eric Barthélémy will let you know their answer."
+msgstr "Nous allons demander à l’employeur si des aménagements sont possibles. Eric Barthélémy te tiendra au courant de sa réponse."
+
+#: eures_beta/www/matching/dialogue_content.py:268
+msgid "you would like to discuss: %(condition)s"
+msgstr "tu souhaites discuter de ce point : %(condition)s"
+
+#: eures_beta/www/matching/dialogue_content.py:270
+#| msgid "You cannot start on the requested date. When could you start?"
+msgid "you cannot start on the planned date"
+msgstr "tu ne peux pas commencer à la date prévue"
+
+#: eures_beta/www/matching/dialogue_content.py:272
+msgid "you cannot work at weekends"
+msgstr "tu ne peux pas travailler le week-end"
+
+#: eures_beta/www/matching/dialogue_content.py:283
+msgid "on %(day)s mornings"
+msgstr "le %(day)s matin"
+
+#: eures_beta/www/matching/dialogue_content.py:283
+msgid "on %(day)s afternoons"
+msgstr "le %(day)s après-midi"
+
+#: eures_beta/www/matching/dialogue_content.py:283
+msgid "on %(day)s evenings"
+msgstr "le %(day)s soir"
+
+#: eures_beta/www/matching/dialogue_content.py:283
+msgid "on %(day)s nights"
+msgstr "la nuit du %(day)s"
+
+#: eures_beta/www/matching/dialogue_content.py:285
+msgid "you cannot work %(hours)s"
+msgstr "tu ne peux pas travailler %(hours)s"
+
+#: eures_beta/www/matching/dialogue_content.py:287
+msgid "the advertised pay does not suit you"
+msgstr "la rémunération proposée ne te convient pas"
+
+#: eures_beta/www/matching/dialogue_content.py:289
+msgid "this requirement does not suit you: %(condition)s"
+msgstr "cette exigence ne te convient pas : %(condition)s"
+
+#: eures_beta/www/matching/dialogue_content.py:293
+msgid " and "
+msgstr " et "
+
+#: eures_beta/www/matching/dialogue_content.py:294
+msgid "You told me that %(points)s."
+msgstr "Tu m’as indiqué que %(points)s."
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:16
+#| msgid "Thank you. You can now read the full offer before deciding whether you want to proceed."
+msgid "Thank you for your replies. You can read the full offer or go straight to the next step."
+msgstr "Merci pour tes réponses. Tu peux lire l’offre complète ou passer directement à la suite."
+
+#: eures_beta/matching/templates/matching/dialogue_closing.html:24
+#| msgid "Continue with Albert"
+msgid "Continue without reading it"
+msgstr "Continuer sans la lire"
+
+#: eures_beta/www/matching/dialogue.py:146
+#| msgid "Read the offer, check your choice and complete the required fields."
+msgid "Check your choice and complete the required fields."
+msgstr "Vérifie ton choix et complète les champs demandés."

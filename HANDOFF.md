@@ -1,18 +1,33 @@
-# Reprise — note actuelle en évidence
+# Reprise — parcours candidat Albert
 
-Branche `codex/emphasize-matching-header-score`, issue de `c4dadaf` livré.
-Le score conseiller revient dans l’en-tête, en grand, avec le libellé validé
-« Note actuelle » et la courte mention « Révisable après ajout d’informations. ».
-Le statut de précision reste sous la note ; le corps ne répète pas la note.
-Le composant de résultats conserve son affichage habituel sur les autres écrans.
-Aucun calcul, modèle ou migration modifié. URL CSS versionnée contre le cache.
+Branche `codex/albert-conversation-clarity`, issue de main après #317.
+Publication autorisée : PR indépendante directement sur main, titre validé
+« Rendre le parcours candidat avec Albert plus naturel et fluide ».
+La fusion et le déploiement ne sont pas autorisés par cette demande.
 
-Le code existant déclenche le matching après sauvegarde confirmée du profil candidat
-et après sauvegarde d’une offre éligible. Une offre téléphonique modifiée exige
-sa reconfirmation pour redevenir éligible. Les réponses aux critères notés dans
-la revue d’offre déclenchent également le recalcul ; les mentions techniques restent
-hors score. Aucun rafraîchissement automatique d’une page déjà ouverte n’est promis.
+Accueil, accord avant questions et souhait de recontact visible au conseiller
+(sans rappel automatique). Questions liées aux déclarations du profil et aux
+conditions réelles ; la date refusée déclenche immédiatement la disponibilité.
+Le refus d’une condition demande sa portée dans le fil, même déjà incompatible.
+Une correction générale est montrée puis confirmée avant enregistrement ; retraits
+et ajouts sont distincts. Un profil déjà conforme n’est pas réécrit. Si le dernier
+créneau est retiré, demander les disponibilités restantes, sans les inventer.
 
-Contrôle de rendu en FR/EN/DE, note et mention dans l’en-tête, navigateur local
-sur données fictives ; contrôles Django, migrations, Black, HTML, CSS et gettext.
-Aucune nouvelle livraison de cette correction d’affichage à ce stade.
+Les activités acquises sont reconfirmées par groupes de cinq maximum, signés et
+atomiques. Les activités nouvelles ou à apprendre demandent chacune une réponse.
+Une seule langue exigée n’est pas interrogée ni implicitement confirmée ; plusieurs
+langues sont expliquées en termes concrets avec leur niveau européen.
+Après les questions : lire le descriptif employeur intégral ou continuer sans le
+lire, puis explication des réserves et consentement explicite de mise en relation.
+Les réponses restent dans le fil et accessibles depuis le tableau de bord.
+L’étape active se place sous l’en-tête ; l’historique reste accessible au-dessus.
+
+Eric Barthélémy, conseiller France Travail, est présenté une fois, puis nommé seul.
+Le conseiller peut sonder l’employeur dès la prise en charge ; le fil à trois
+exige toujours validation et accords actuels. Aucun envoi automatique ajouté.
+Migration additive 0035 : dialogue_progress pour entrée, relance et clôture.
+Pas de réécriture des anciens historiques ni de changement implicite de profil.
+
+Recette locale 9077 : données fictives, Albert simulé, emails réels désactivés.
+Le service Albert réel et un téléphone physique restent à vérifier.
+Voir docs/ALBERT_DIALOGUE_ADAPTER.md pour le contrat et les commandes de contrôle.

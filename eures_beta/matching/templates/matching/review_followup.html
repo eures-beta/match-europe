@@ -1,11 +1,11 @@
 {% load i18n %}
 {% if workflow_current %}
   <section class="surface-card home-section" aria-labelledby="handoff-title">
-    <h2 id="handoff-title">{% translate "Adviser review" %}</h2>
-    <p class="dialogue-bubble">{% translate "Your replies have been saved and sent to an adviser for review. Nothing has been sent to the employer." %}</p>
+    <h2 id="handoff-title">{{ candidate_adviser_label }}</h2>
+    <p class="dialogue-bubble">{% blocktranslate with adviser=candidate_adviser_label %}Your replies have been saved and sent to {{ adviser }} for review. Nothing has been sent to the employer.{% endblocktranslate %}</p>
     <p role="status">{{ obj.get_workflow_state_display }}</p>
     {% if obj.workflow_state == "ready" or obj.workflow_state == "claimed" %}
-      <p>{% translate "An adviser will review your answers and reservations, then tell you the next step or ask for more information." %}</p>
+      <p>{% blocktranslate with adviser=candidate_adviser_label %}{{ adviser }} will review your answers and reservations, then tell you the next step or ask for more information.{% endblocktranslate %}</p>
     {% endif %}
     {% if latest_adviser_message %}<p class="dialogue-bubble">{{ latest_adviser_message|linebreaksbr }}</p>{% endif %}
     {% if obj.workflow_state == "refused" %}
@@ -17,7 +17,7 @@
             class="confirmation-form">
         {% csrf_token %}
         <input type="hidden" name="version" value="{{ obj.workflow_version }}">
-        <label for="review-supplement">{% translate "Additional information for the adviser" %}</label>
+        <label for="review-supplement">{% blocktranslate with adviser=candidate_adviser_label %}Additional information for {{ adviser }}{% endblocktranslate %}</label>
         <textarea name="message"
                   id="review-supplement"
                   rows="3"
@@ -32,14 +32,11 @@
   </section>
 {% elif workflow_complete %}
   <section class="surface-card home-section">
-    <p>{% translate "Review your current replies before sending them to an adviser." %}</p>
+    <p>{% blocktranslate with adviser=candidate_adviser_label %}Review your current replies before sending them to {{ adviser }}.{% endblocktranslate %}</p>
     <form method="post"
           action="{% url 'candidate_review_reply' obj.pk %}?lang={{ page_language }}">
       {% csrf_token %}
-      <button class="primary-action"
-              name="action"
-              value="submit"
-              type="submit">{% translate "Send my replies to an adviser" %}</button>
+      <button class="primary-action" name="action" value="submit" type="submit">{% blocktranslate with adviser=candidate_adviser_label %}Send my replies to {{ adviser }}{% endblocktranslate %}</button>
       <input type="hidden" name="version" value="{{ obj.workflow_version }}">
       <input type="hidden" name="fingerprint" value="{{ workflow_fingerprint }}">
     </form>
@@ -58,26 +55,31 @@
     {% endfor %}
   </section>
 {% endif %}
-{% if not state.scope_pending %}
-  {% for prompt in profile_prompts %}
-    <section class="surface-card home-section"
-             aria-labelledby="profile-prompt-{{ prompt.pk }}">
-      <h2 id="profile-prompt-{{ prompt.pk }}">{% translate "You declined the same condition in three different offers. Would you like to review your general profile?" %}</h2>
-      <p>{{ prompt.label }} — {{ prompt.expected }}</p>
-      <p>{% translate "You can keep your profile as it is. Any change must be reviewed and confirmed by you." %}</p>
-      <form method="post"
-            action="{% url 'candidate_review_reply' obj.pk %}?lang={{ page_language }}">
-        {% csrf_token %}
-        <input type="hidden" name="prompt" value="{{ prompt.pk }}">
-        <button class="primary-action"
-                name="action"
-                value="keep"
-                type="submit">{% translate "Keep my profile unchanged" %}</button>
-        <button class="primary-action"
-                name="action"
-                value="review"
-                type="submit">{% translate "Review my general profile" %}</button>
-      </form>
-    </section>
-  {% endfor %}
+{% if not state.scope_pending and profile_prompts %}
+  {% if not dialogue_mode or not current and not state.pending and not proposal and not availability_followup %}
+    <details class="surface-card home-section">
+      <summary>{% translate "Review my preferences for future offers (optional)" %}</summary>
+      <p>{% translate "These conditions have come up in several offers. If your preferences have changed, you can review them. You can also keep them as they are." %}</p>
+      {% for prompt in profile_prompts %}
+        <section aria-labelledby="profile-prompt-{{ prompt.pk }}">
+          <h3 id="profile-prompt-{{ prompt.pk }}">{{ prompt.label }}</h3>
+          <p>{{ prompt.expected }}</p>
+          <form method="post"
+                action="{% url 'candidate_review_reply' obj.pk %}?lang={{ page_language }}"
+                class="confirmation-form">
+            {% csrf_token %}
+            <input type="hidden" name="prompt" value="{{ prompt.pk }}">
+            <button class="primary-action"
+                    name="action"
+                    value="keep"
+                    type="submit">{% translate "Keep my profile unchanged" %}</button>
+            <button class="primary-action"
+                    name="action"
+                    value="review"
+                    type="submit">{% translate "Review my general profile" %}</button>
+          </form>
+        </section>
+      {% endfor %}
+    </details>
+  {% endif %}
 {% endif %}

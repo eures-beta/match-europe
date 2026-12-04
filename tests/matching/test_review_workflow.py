@@ -381,8 +381,15 @@ class ReviewWorkflowTests(TestCase):
                 reverse('candidate_offer_confirmation', args=[self.review.pk])
                 + '?lang=en'
             ),
-            'three different offers',
+            'Review my preferences for future offers (optional)',
         )
+        active = self.client.get(
+            reverse('candidate_offer_dialogue', args=[self.review.pk]) + '?lang=en'
+        )
+        self.assertNotContains(
+            active, 'Review my preferences for future offers (optional)'
+        )
+        self.assertNotContains(active, 'three different offers')
         workflow.resolve_prompt(self.candidate, prompt.pk, 'keep')
         self.assertFalse(workflow.prompts(self.review).exists())
         self.assertEqual(self.match.candidate.updated_at, before)
@@ -531,6 +538,7 @@ class ReviewWorkflowTests(TestCase):
     def test_quick_refusal_of_a_profile_match_requires_explicit_scope(self):
         self.client.force_login(self.candidate)
         dialogue = reverse('candidate_offer_dialogue', args=[self.review.pk])
+        self.client.post(dialogue, {'action': 'start_now'})
         row = next(
             r
             for r in answers.review_state(self.review)['rows']

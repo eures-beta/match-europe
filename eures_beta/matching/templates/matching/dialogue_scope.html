@@ -1,0 +1,83 @@
+{% load i18n %}
+<section data-current-step
+         class="conversation-thread"
+         aria-labelledby="scope-title">
+  {% if scope_confirmation %}
+    <h2 id="scope-title" class="dialogue-bubble">
+      {% if scope_confirmation.no_slots %}
+        {% translate "You had only listed this time slot. Which other times are you available?" %}
+      {% else %}
+        {% translate "Let’s check the change to your profile before saving it." %}
+      {% endif %}
+    </h2>
+    {% if scope_confirmation.token %}
+      {% if scope_confirmation.no_change %}
+        <p>{% translate "Your profile already reflects this restriction. There is nothing to remove. Can you confirm that it still applies in general?" %}</p>
+      {% else %}
+        <p>{% translate "These changes will apply to future offers. Your replies for this offer remain recorded." %}</p>
+      {% endif %}
+      {% include "matching/dialogue_profile_changes.html" with changes=scope_confirmation.changes %}
+      <form method="post" class="confirmation-form">
+        {% csrf_token %}
+        <input type="hidden"
+               name="scope_token"
+               value="{{ scope_confirmation.token }}">
+        <button class="primary-action"
+                name="action"
+                value="scope_confirm"
+                type="submit">
+          {% if scope_confirmation.no_change %}
+            {% translate "Yes, that still applies" %}
+          {% else %}
+            {% translate "Yes, save these changes and continue" %}
+          {% endif %}
+        </button>
+      </form>
+    {% else %}
+      {% if scope_confirmation.error and not scope_confirmation.no_slots %}<p role="alert">{{ scope_confirmation.error }}</p>{% endif %}
+      <p>{% translate "Which availability or conditions should we keep for future offers? We will check the precise changes together before saving." %}</p>
+      <form method="post" class="confirmation-form">
+        {% csrf_token %}
+        <input type="hidden" name="context" value="{{ state.fingerprint }}">
+        {% if scope_confirmation.schedule %}
+          {% for field in scope_confirmation.form %}
+            <details{% if field.errors %} open{% endif %}>
+              <summary>{{ field.label }}</summary>
+              {{ field.errors }}
+              {{ field }}
+            </details>
+          {% endfor %}
+        {% else %}
+          {{ scope_confirmation.form.as_div }}
+        {% endif %}
+        <button class="primary-action"
+                name="action"
+                value="scope_preview"
+                type="submit">{% translate "Review this change" %}</button>
+      </form>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="context" value="{{ state.fingerprint }}">
+      <button class="primary-action"
+              name="action"
+              value="scope_offer"
+              type="submit">{% translate "Keep my profile unchanged and continue for this offer" %}</button>
+    </form>
+  {% else %}
+    <h2 id="scope-title" class="dialogue-bubble">{{ scope_prompt }}</h2>
+    <p>{% translate "Your reply will help us suggest more suitable offers. A general profile change will be shown for confirmation before it is saved." %}</p>
+    <form method="post" class="dialogue-quick-replies">
+      {% csrf_token %}
+      <input type="hidden" name="context" value="{{ state.fingerprint }}">
+      <button class="primary-action"
+              name="action"
+              value="scope_offer"
+              type="submit">{% translate "Only for this job" %}</button>
+      <button class="primary-action"
+              name="action"
+              value="scope_profile"
+              type="submit">{% translate "In general" %}</button>
+    </form>
+  {% endif %}
+</section>

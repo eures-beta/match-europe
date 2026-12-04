@@ -44,6 +44,9 @@ class DialogueTests(TestCase):
         )
         self.url = reverse('candidate_offer_dialogue', args=[self.obj.pk])
         self.client.force_login(self.user)
+        from eures_beta.matching import dialogue_journey
+
+        dialogue_journey.enter(self.user, self.obj.pk, 'start_now')
 
     def data(self, text='oui', scope=''):
         latest = (
@@ -59,6 +62,710 @@ class DialogueTests(TestCase):
             text=text,
             scope=scope,
         )
+
+    def complete_questions(self, reservation=False):
+        for row in offer_reviews.questions(self.obj):
+            if (
+                row['askable']
+                and not row.get('skip_confirmation')
+                and row['kind'] != 'employer'
+            ):
+                offer_reviews.answer(
+                    self.user,
+                    self.obj.pk,
+                    row['key'],
+                    row['fingerprint'],
+                    (
+                        'conditional'
+                        if reservation and row['kind'] == 'schedule'
+                        else 'yes'
+                    ),
+                    (
+                        'Unavailable Saturdays'
+                        if reservation and row['kind'] == 'schedule'
+                        else ''
+                    ),
+                    dialogue={'scope': 'offer'},
+                )
+        return offer_reviews.review_state(self.obj)['fingerprint']
+
+    def test_entry_waits_for_explicit_yes_without_model_or_answers(self):
+        self.obj.dialogue_progress = {}
+        self.obj.save(update_fields=['dialogue_progress'])
+        with patch('eures_beta.matching.description_topics.prepare') as prepare:
+            page = self.client.get(self.url, {'lang': 'en'})
+            self.assertContains(page, 'Do you have a few minutes')
+            self.assertNotContains(page, 'Offer details')
+            self.assertNotContains(page, 'id="question-title"')
+            self.assertEqual(
+                self.client.post(
+                    self.url, {**self.data(), 'action': 'quick', 'value': 'yes'}
+                ).status_code,
+                409,
+            )
+            prepare.assert_not_called()
+        self.assertFalse(self.obj.answers.exists())
+        self.assertEqual(
+            self.client.post(self.url, {'action': 'start_now'}).status_code, 302
+        )
+        self.assertIsNotNone(self.client.get(self.url).context['current'])
+
+    def test_entry_not_interested_stops_offer_without_profile_change(self):
+        before = self.match.candidate.updated_at
+        self.assertEqual(
+            self.client.post(self.url, {'action': 'not_interested'}).status_code, 302
+        )
+        state = offer_reviews.review_state(self.obj)
+        self.assertEqual(state['declined']['kind'], 'occupation')
+        self.assertFalse(self.obj.profile_sharings.exists())
+        self.match.candidate.refresh_from_db()
+        self.assertEqual(self.match.candidate.updated_at, before)
+        self.assertContains(
+            self.client.get(self.url, {'lang': 'en'}), 'We’ll stop here'
+        )
+
+    def test_pause_saves_callback_preference_without_permission(self):
+        self.assertEqual(
+            self.client.post(self.url, {'action': 'start_later'}).status_code, 302
+        )
+        self.assertContains(
+            self.client.get(self.url, {'lang': 'en'}), 'When would you prefer'
+        )
+        self.assertEqual(
+            self.client.post(
+                self.url, {'action': 'callback', 'callback': ''}
+            ).status_code,
+            400,
+        )
+        self.assertEqual(
+            self.client.post(
+                self.url, {'action': 'callback', 'callback': 'Tomorrow after 4'}
+            ).status_code,
+            302,
+        )
+        self.obj.refresh_from_db()
+        self.assertEqual(self.obj.dialogue_progress['callback'], 'Tomorrow after 4')
+        self.assertFalse(self.obj.answers.exists())
+        self.assertFalse(self.obj.profile_sharings.exists())
+        self.match.decision = 'retained'
+        self.match.save(update_fields=['decision'])
+        self.client.force_login(self.adviser)
+        page = self.client.get(
+            reverse('adviser_conversation', args=[self.obj.pk]), {'lang': 'en'}
+        )
+        self.assertContains(page, 'Tomorrow after 4')
+
+    def test_full_offer_blocked_until_questions_complete_and_stale_choice_rejected(
+        self,
+    ):
+        fingerprint = offer_reviews.review_state(self.obj)['fingerprint']
+        self.assertEqual(
+            self.client.post(
+                self.url, {'action': 'show_offer', 'fingerprint': fingerprint}
+            ).status_code,
+            409,
+        )
+        self.complete_questions()
+        self.assertEqual(
+            self.client.post(
+                self.url,
+                {'action': 'final_yes', 'fingerprint': fingerprint, 'reviewed': 'on'},
+            ).status_code,
+            409,
+        )
+        self.assertFalse(self.obj.profile_sharings.exists())
+
+    def test_final_offer_reservations_question_and_refusal(self):
+        fingerprint = self.complete_questions(reservation=True)
+        self.client.post(self.url, {'action': 'show_offer', 'fingerprint': fingerprint})
+        page = self.client.get(self.url, {'lang': 'en'})
+        self.assertContains(
+            page, 'We will ask the employer whether adjustments are possible'
+        )
+        self.assertContains(page, 'three-way conversation')
+        self.assertNotContains(page, 'Check my answers')
+        self.client.post(
+            self.url,
+            {
+                'action': 'final_question',
+                'fingerprint': fingerprint,
+                'question': 'Is Saturday negotiable?',
+            },
+        )
+        self.assertFalse(self.obj.profile_sharings.exists())
+        self.obj.refresh_from_db()
+        self.assertEqual(
+            self.obj.dialogue_progress['final_question'], 'Is Saturday negotiable?'
+        )
+        self.assertEqual(
+            self.client.post(
+                self.url, {'action': 'final_no', 'fingerprint': fingerprint}
+            ).status_code,
+            302,
+        )
+        self.assertFalse(self.obj.profile_sharings.get().agreed)
+        self.match.decision = 'retained'
+        self.match.save(update_fields=['decision'])
+        self.client.force_login(self.adviser)
+        page = self.client.get(
+            reverse('adviser_conversation', args=[self.obj.pk]), {'lang': 'en'}
+        )
+        self.assertContains(page, 'Is Saturday negotiable?')
+
+    def test_one_language_is_not_confirmed_and_multiple_are_explained(self):
+        language = next(
+            r for r in offer_reviews.questions(self.obj) if r['kind'] == 'language'
+        )
+        self.assertTrue(language['skip_confirmation'])
+        self.assertFalse(offer_reviews.needs_answer(language))
+        self.assertFalse(self.obj.answers.filter(question_key=language['key']).exists())
+        self.match.offer.structured_requirements['languages'].append(
+            {'code': 'de', 'level': 'B1'}
+        )
+        self.match.offer.save()
+        languages = [
+            r
+            for r in offer_reviews.review_state(self.obj)['rows']
+            if r['kind'] == 'language'
+        ]
+        self.assertEqual(len(languages), 2)
+        self.assertTrue(all(offer_reviews.needs_answer(r) for r in languages))
+        page = self.client.get(
+            self.url,
+            {
+                'lang': 'fr',
+                'question': next(r['key'] for r in languages if r['reference'] == 'fr'),
+            },
+        )
+        self.assertIn('niveau européen A2', page.context['prompt'])
+        self.assertIn('consignes simples', page.context['prompt'])
+
+    def test_full_employer_text_is_shown_unabridged_only_after_questions(self):
+        description = (
+            'Employer wording — first paragraph.\n'
+            + ('A detailed paragraph. ' * 150)
+            + '\nFinal paragraph <script>literal text</script>'
+        )
+        self.match.offer.data.update(
+            description=description,
+            desiredProfile='Employer profile wording.\nSecond line.',
+        )
+        self.match.offer.data['clarifications'][
+            'commute'
+        ] = 'Employer access instructions.'
+        self.match.offer.save()
+        before = self.client.get(self.url, {'lang': 'en'})
+        self.assertNotContains(before, 'Employer wording — first paragraph.')
+        fingerprint = self.complete_questions()
+        self.client.post(self.url, {'action': 'show_offer', 'fingerprint': fingerprint})
+        page = self.client.get(self.url, {'lang': 'en'})
+        from django.utils.html import escape
+
+        self.assertContains(page, escape(description).replace('\n', '<br>'))
+        self.assertContains(page, 'Employer profile wording.<br>Second line.')
+        self.assertContains(page, 'Employer access instructions.')
+        self.assertNotContains(page, '<script>literal text</script>')
+        html = page.content.decode()
+        self.assertNotContains(page, 'Matching criteria — additional information')
+        self.assertLess(
+            html.index('Final paragraph'),
+            html.index('Yes, I would like to be introduced'),
+        )
+
+    def test_dashboard_answers_are_readable_without_starting_another_question(self):
+        self.complete_questions(reservation=True)
+        page = self.client.get(
+            reverse('candidate_offer_confirmation', args=[self.obj.pk]),
+            {'view': 'answers', 'lang': 'en'},
+        )
+        self.assertIsNone(page.context['current'])
+        self.assertContains(page, 'Unavailable Saturdays')
+        self.assertContains(page, 'Continue with Albert')
+        self.assertNotContains(page, 'id="question-title"')
+        inbox = self.client.get(reverse('candidate_offer_inbox'))
+        self.assertContains(inbox, 'view=answers')
+
+    def test_schedule_constraint_and_declared_work_condition_are_contextual(self):
+        from eures_beta.www.matching import dialogue_content
+        from eures_beta.www.matching.offer_reviews import display_rows
+
+        with translation.override('fr'):
+            row = self.client.get(
+                self.url, {'lang': 'fr', 'question': self.row['key']}
+            ).context['current']
+            row['presented']['declared'].update(
+                schedule_preference='specific',
+                schedule_strict=True,
+                schedule_saturday=[],
+            )
+            prompt = dialogue_content.question(row)
+            self.assertIn('ne pas être disponible', prompt)
+            self.assertIn('Est-ce possible', prompt)
+            condition = next(
+                r
+                for r in offer_reviews.review_state(self.obj)['rows']
+                if r['kind'] == 'work_condition'
+            )
+            condition['presented']['declared']['working_conditions'] = [
+                condition['reference']
+            ]
+            prepared = dialogue_content.prepare(
+                display_rows([condition], 'fr'), self.match.offer
+            )[0]
+            self.assertIn(
+                'Tu avais indiqué accepter cette condition',
+                dialogue_content.question(prepared),
+            )
+
+    def start_scope_refusal(self, other_slots=False):
+        profile = self.match.candidate
+        if other_slots:
+            profile.schedule_monday = ['morning']
+            profile.working_conditions = ['day', 'weekend']
+            profile.save()
+        self.row = next(
+            r for r in offer_reviews.questions(self.obj) if r['kind'] == 'schedule'
+        )
+        self.client.post(self.url, {**self.data(), 'action': 'quick', 'value': 'no'})
+        self.obj.refresh_from_db()
+        return offer_reviews.review_state(self.obj)['fingerprint']
+
+    def test_inline_scope_offer_only_keeps_profile_and_continues(self):
+        context = self.start_scope_refusal()
+        before = self.match.candidate.updated_at
+        page = self.client.get(self.url, {'lang': 'en'})
+        self.assertContains(page, 'Only for this job')
+        self.assertNotContains(page, 'Review my general profile')
+        response = self.client.post(
+            self.url, {'action': 'scope_offer', 'context': context}, follow=True
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.context['state']['scope_pending'])
+        self.assertContains(response, 'Only for this job')
+        self.match.candidate.refresh_from_db()
+        self.assertEqual(self.match.candidate.updated_at, before)
+
+    def test_inline_general_change_requires_confirmation_then_resumes(self):
+        context = self.start_scope_refusal(other_slots=True)
+        page = self.client.post(
+            self.url, {'action': 'scope_profile', 'context': context}
+        )
+        self.assertEqual(page.status_code, 200)
+        token = page.context['scope_confirmation']['token']
+        self.assertTrue(token)
+        self.match.candidate.refresh_from_db()
+        self.assertEqual(self.match.candidate.schedule_saturday, ['morning'])
+        page = self.client.post(
+            self.url, {'action': 'scope_confirm', 'scope_token': token}, follow=True
+        )
+        self.assertEqual(page.status_code, 200)
+        self.match.candidate.refresh_from_db()
+        self.assertEqual(self.match.candidate.schedule_saturday, [])
+        self.assertEqual(self.match.candidate.schedule_monday, ['morning'])
+        self.assertEqual(self.match.candidate.working_conditions, ['day'])
+        self.assertIsNone(page.context['state']['scope_pending'])
+        self.assertNotEqual(page.context['current']['key'], self.row['key'])
+        self.assertTrue(self.obj.answers.latest('pk').dialogue['profile_updated'])
+        self.assertFalse(self.obj.profile_sharings.exists())
+        self.assertEqual(
+            self.client.post(
+                self.url, {'action': 'scope_confirm', 'scope_token': token}
+            ).status_code,
+            409,
+        )
+
+    def test_last_slot_requires_explicit_remaining_availability_in_thread(self):
+        context = self.start_scope_refusal()
+        page = self.client.post(
+            self.url, {'action': 'scope_profile', 'context': context}
+        )
+        self.assertFalse(page.context['scope_confirmation']['token'])
+        self.assertTrue(page.context['scope_confirmation']['no_slots'])
+        self.assertIsNotNone(page.context['scope_confirmation']['form'])
+        self.match.candidate.refresh_from_db()
+        self.assertEqual(self.match.candidate.schedule_saturday, ['morning'])
+        page = self.client.post(
+            self.url,
+            {
+                'action': 'scope_preview',
+                'context': context,
+                'schedule_preference': 'specific',
+                'schedule_strict': 'on',
+                'schedule_monday': ['morning'],
+                'working_conditions': ['day'],
+            },
+        )
+        self.assertEqual(page.status_code, 200)
+        token = page.context['scope_confirmation']['token']
+        self.assertTrue(token)
+        self.assertEqual(
+            self.client.post(
+                self.url, {'action': 'scope_confirm', 'scope_token': token}
+            ).status_code,
+            302,
+        )
+        self.match.candidate.refresh_from_db()
+        self.assertEqual(self.match.candidate.schedule_monday, ['morning'])
+        self.assertEqual(self.match.candidate.schedule_saturday, [])
+
+    def test_inline_profile_proposal_becomes_stale_if_profile_changes(self):
+        context = self.start_scope_refusal(other_slots=True)
+        page = self.client.post(
+            self.url, {'action': 'scope_profile', 'context': context}
+        )
+        token = page.context['scope_confirmation']['token']
+        self.match.candidate.display_name = 'Updated fictitious name'
+        self.match.candidate.save()
+        page = self.client.post(
+            self.url, {'action': 'scope_confirm', 'scope_token': token}
+        )
+        self.assertEqual(page.status_code, 409)
+        self.match.candidate.refresh_from_db()
+        self.assertEqual(self.match.candidate.schedule_saturday, ['morning'])
+
+    def test_profile_changes_distinguish_removal_from_addition(self):
+        from eures_beta.www.matching.dialogue_scope import display_changes
+        from django.template.loader import render_to_string
+
+        with translation.override('en'):
+            changes = display_changes(
+                self.match.candidate,
+                {'working_conditions': ['day']},
+                {'kind': 'schedule'},
+            )
+            self.assertEqual(changes[0]['removed'], 'Weekend work')
+            self.assertEqual(changes[0]['added'], 'Daytime work')
+            before = render_to_string(
+                'matching/dialogue_profile_changes.html', {'changes': changes}
+            )
+            self.assertIn('Proposed removal:', before)
+            self.assertNotIn('Removed from your profile:', before)
+            self.assertIn('This addition follows the time slots you selected.', before)
+            after = render_to_string(
+                'matching/dialogue_profile_changes.html',
+                {'changes': changes, 'recorded': True},
+            )
+            self.assertIn('Removed from your profile:', after)
+            self.assertIn('Added to your profile:', after)
+            self.assertNotIn('Proposed removal:', after)
+
+    def test_incompatible_condition_refusal_also_asks_scope_and_preserves_current_profile(
+        self,
+    ):
+        self.match.candidate.working_conditions = ['day']
+        self.match.candidate.save()
+        self.row = next(
+            r
+            for r in offer_reviews.questions(self.obj)
+            if r['kind'] == 'work_condition'
+        )
+        before = self.match.candidate.updated_at
+        self.client.post(self.url, {**self.data(), 'action': 'quick', 'value': 'no'})
+        state = offer_reviews.review_state(self.obj)
+        self.assertEqual(state['scope_pending']['key'], self.row['key'])
+        page = self.client.post(
+            self.url, {'action': 'scope_profile', 'context': state['fingerprint']}
+        )
+        self.assertTrue(page.context['scope_confirmation']['no_change'])
+        token = page.context['scope_confirmation']['token']
+        page = self.client.post(
+            self.url, {'action': 'scope_confirm', 'scope_token': token}, follow=True
+        )
+        self.assertEqual(page.status_code, 200)
+        self.assertIsNone(page.context['state']['scope_pending'])
+        self.match.candidate.refresh_from_db()
+        self.assertEqual(self.match.candidate.updated_at, before)
+        self.assertEqual(self.match.candidate.working_conditions, ['day'])
+        self.assertTrue(self.obj.answers.latest('pk').dialogue['profile_unchanged'])
+        self.assertFalse(self.obj.answers.latest('pk').dialogue.get('profile_updated'))
+
+    def test_reservations_are_natural_deduplicated_and_keep_conditional_meaning(self):
+        from types import SimpleNamespace
+        from eures_beta.www.matching.dialogue_content import reservation_text
+
+        rows = [
+            dict(
+                kind='schedule',
+                reference='',
+                answer=SimpleNamespace(value='no'),
+                conversation_expected='Saturday — Morning',
+                presented={'expected': {'slots': ['saturday:morning']}},
+            ),
+            dict(
+                kind='work_condition',
+                reference='weekend',
+                answer=SimpleNamespace(value='no'),
+                conversation_expected='Weekend work',
+            ),
+            dict(
+                kind='availability',
+                reference='',
+                answer=SimpleNamespace(value='no'),
+                conversation_expected='Start deadline: Thursday 17 December',
+            ),
+        ]
+        with translation.override('en'):
+            text = reservation_text(rows)
+            self.assertIn('you cannot work at weekends', text)
+            self.assertNotIn('Saturday', text)
+            self.assertIn('you cannot start on the planned date', text)
+            self.assertNotIn('Start deadline', text)
+            rows[2]['answer'].value = 'conditional'
+            text = reservation_text(rows)
+            self.assertNotIn('you cannot start', text)
+            self.assertIn('you would like to discuss', text)
+            self.assertEqual(reservation_text([]), '')
+        with translation.override('fr'):
+            self.assertIn(
+                'tu ne peux pas travailler le samedi matin', reservation_text([rows[0]])
+            )
+
+    def test_optional_offer_reading_reaches_permission_without_claiming_a_read(self):
+        fingerprint = self.complete_questions()
+        page = self.client.get(self.url, {'lang': 'en'})
+        self.assertContains(page, 'Continue without reading it')
+        self.assertNotContains(page, 'My candidate dashboard')
+        count = self.obj.answers.count()
+        page = self.client.post(
+            self.url + '?lang=en',
+            {'action': 'skip_offer', 'fingerprint': fingerprint},
+            follow=True,
+        )
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, 'Yes, I would like to be introduced')
+        self.assertNotContains(page, 'name="reviewed"')
+        self.assertNotContains(page, 'My candidate dashboard')
+        self.obj.refresh_from_db()
+        self.assertEqual(self.obj.dialogue_progress['offer_skipped'], fingerprint)
+        self.assertNotIn('offer_opened', self.obj.dialogue_progress)
+        self.assertEqual(self.obj.answers.count(), count)
+        self.assertFalse(self.obj.profile_sharings.exists())
+        self.assertEqual(
+            self.client.post(
+                self.url, {'action': 'final_yes', 'fingerprint': fingerprint}
+            ).status_code,
+            302,
+        )
+        self.assertTrue(self.obj.profile_sharings.get().agreed)
+
+    def test_skip_offer_cannot_bypass_questions_or_changed_context(self):
+        fingerprint = offer_reviews.review_state(self.obj)['fingerprint']
+        self.assertEqual(
+            self.client.post(
+                self.url, {'action': 'skip_offer', 'fingerprint': fingerprint}
+            ).status_code,
+            409,
+        )
+        fingerprint = self.complete_questions()
+        self.client.post(self.url, {'action': 'skip_offer', 'fingerprint': fingerprint})
+        self.match.offer.data['description'] = 'Changed employer description.'
+        self.match.offer.save()
+        self.assertEqual(
+            self.client.post(
+                self.url, {'action': 'final_yes', 'fingerprint': fingerprint}
+            ).status_code,
+            409,
+        )
+        self.assertFalse(self.obj.profile_sharings.exists())
+
+    def test_general_contract_refusal_removes_the_candidate_contract_code(self):
+        from eures_beta.matching import dialogue_scope
+
+        self.match.candidate.contract_types = ['permanent', 'fixed']
+        self.match.candidate.save()
+        self.row = next(
+            r for r in offer_reviews.questions(self.obj) if r['kind'] == 'contract'
+        )
+        self.client.post(self.url, {**self.data(), 'action': 'quick', 'value': 'no'})
+        context = offer_reviews.review_state(self.obj)['fingerprint']
+        page = self.client.post(
+            self.url, {'action': 'scope_profile', 'context': context}
+        )
+        token = page.context['scope_confirmation']['token']
+        payload = signing.loads(token, salt=dialogue_scope.SALT)
+        self.assertEqual(payload['patch']['contract_types'], ['fixed'])
+        self.assertEqual(
+            self.client.post(
+                self.url, {'action': 'scope_confirm', 'scope_token': token}
+            ).status_code,
+            302,
+        )
+        self.match.candidate.refresh_from_db()
+        self.assertEqual(self.match.candidate.contract_types, ['fixed'])
+
+    def test_welcome_offer_context_and_short_job_title(self):
+        page = self.client.get(self.url, {'lang': 'en'})
+        self.assertNotContains(page, 'Let’s look at this')
+        self.assertNotContains(page, '<summary>In this offer</summary>', html=True)
+        self.assertNotContains(page, 'Read the full offer')
+        self.assertNotContains(page, 'name="remember_profile"')
+        self.assertContains(page, self.match.offer.data['title'])
+        self.assertIn('Thank you.', page.context['prompt'])
+        self.assertIn('currently looking for', page.context['prompt'])
+        self.assertNotIn('skills:', page.context['prompt'])
+        self.assertFalse(self.obj.answers.exists())
+        self.assertFalse(self.obj.profile_sharings.exists())
+
+    def test_unavailable_start_date_has_optional_followup_without_profile_change(self):
+        self.row = next(
+            r for r in offer_reviews.questions(self.obj) if r['kind'] == 'availability'
+        )
+        before = self.match.candidate.updated_at
+        data = {**self.data(), 'action': 'quick', 'value': 'no'}
+        page = self.client.post(self.url + '?lang=en', data, follow=True)
+        self.assertContains(page, 'From when would you be available?')
+        self.assertTrue(page.context['availability_followup'])
+        self.assertEqual(self.obj.answers.get(question_key=self.row['key']).value, 'no')
+        data = {**self.data('In three weeks'), 'action': 'availability_reply'}
+        self.assertEqual(self.client.post(self.url, data).status_code, 302)
+        answer = self.obj.answers.filter(question_key=self.row['key']).latest('pk')
+        self.assertEqual(
+            (answer.value, answer.detail, answer.dialogue['scope']),
+            ('no', 'In three weeks', 'offer'),
+        )
+        page = self.client.get(self.url)
+        self.assertNotEqual(page.context['current']['key'], self.row['key'])
+        self.assertFalse(self.obj.profile_sharings.exists())
+        self.match.candidate.refresh_from_db()
+        self.assertEqual(self.match.candidate.updated_at, before)
+        self.assertEqual(self.client.post(self.url, data).status_code, 409)
+
+    def test_free_text_start_refusal_also_asks_when_candidate_is_available(self):
+        self.row = next(
+            r for r in offer_reviews.questions(self.obj) if r['kind'] == 'availability'
+        )
+        proposal = self.propose('non', 'offer')
+        page = self.client.post(
+            self.url + '?lang=en',
+            {'action': 'accept', 'token': proposal['token']},
+            follow=True,
+        )
+        self.assertContains(page, 'From when would you be available?')
+        self.assertTrue(page.context['availability_followup'])
+        self.assertEqual(self.obj.answers.get(question_key=self.row['key']).value, 'no')
+        data = {**self.data('In two weeks'), 'action': 'availability_reply'}
+        self.assertEqual(self.client.post(self.url, data).status_code, 302)
+        self.assertEqual(
+            self.obj.answers.filter(question_key=self.row['key']).latest('pk').detail,
+            'In two weeks',
+        )
+        self.assertFalse(self.obj.profile_sharings.exists())
+
+    def test_named_contact_in_french_dialogue(self):
+        self.obj.dialogue_progress = {}
+        self.obj.save(update_fields=['dialogue_progress'])
+        page = self.client.get(self.url, {'lang': 'fr'})
+        self.assertContains(page, 'Eric Barthélémy, conseiller France Travail', count=1)
+        self.assertNotContains(page, 'ton conseiller')
+
+    def test_existing_bare_start_refusal_is_followed_up_on_resume(self):
+        self.row = next(
+            r for r in offer_reviews.questions(self.obj) if r['kind'] == 'availability'
+        )
+        old = offer_reviews.answer(
+            self.user,
+            self.obj.pk,
+            self.row['key'],
+            self.row['fingerprint'],
+            'no',
+            dialogue={'prompt': 'Earlier start question', 'scope': 'offer'},
+        )
+        page = self.client.get(self.url + '?lang=en')
+        self.assertTrue(page.context['availability_followup'])
+        self.assertContains(page, 'From when would you be available?')
+        self.assertEqual(self.obj.answers.count(), 1)
+        response = self.client.post(
+            self.url + '?lang=en',
+            {**self.data(''), 'action': 'availability_skip'},
+            follow=True,
+        )
+        self.assertFalse(response.context['availability_followup'])
+        self.assertContains(response, 'Start date to discuss with Eric Barthélémy')
+        self.assertContains(response, 'From when would you be available?')
+        old.refresh_from_db()
+        self.assertEqual(old.detail, '')
+        self.assertFalse(old.dialogue.get('availability_followup'))
+        self.assertEqual(self.obj.answers.count(), 2)
+        self.assertTrue(self.obj.answers.latest('pk').dialogue['availability_followup'])
+
+    def test_resumed_followup_is_next_to_its_refusal_before_later_history(self):
+        start = next(
+            r for r in offer_reviews.questions(self.obj) if r['kind'] == 'availability'
+        )
+        refusal = offer_reviews.answer(
+            self.user,
+            self.obj.pk,
+            start['key'],
+            start['fingerprint'],
+            'no',
+            dialogue={'prompt': 'Start question', 'scope': 'offer'},
+        )
+        other = next(
+            r for r in offer_reviews.questions(self.obj) if r['kind'] == 'schedule'
+        )
+        later = offer_reviews.answer(
+            self.user,
+            self.obj.pk,
+            other['key'],
+            other['fingerprint'],
+            'yes',
+            dialogue={'prompt': 'Later schedule question', 'scope': 'offer'},
+        )
+        page = self.client.get(self.url + '?lang=en')
+        self.assertEqual(page.context['answered'][-1]['answer'].pk, refusal.pk)
+        self.assertEqual(page.context['later_answers'][0]['answer'].pk, later.pk)
+        html = page.content.decode()
+        self.assertLess(
+            html.index('From when would you be available?'),
+            html.index('Later schedule question'),
+        )
+        self.row = start
+        result = self.client.post(
+            self.url + '?lang=en',
+            {**self.data('In two weeks'), 'action': 'availability_reply'},
+            follow=True,
+        )
+        events = [
+            entry['answer'].pk
+            for entry in result.context['answered']
+            if entry.get('answer')
+        ]
+        followup = self.obj.answers.latest('pk')
+        self.assertEqual(events[:3], [refusal.pk, followup.pk, later.pk])
+        self.assertEqual(followup.dialogue['availability_parent'], refusal.pk)
+
+    def test_candidate_can_leave_start_date_for_adviser_without_explanation(self):
+        self.row = next(
+            r for r in offer_reviews.questions(self.obj) if r['kind'] == 'availability'
+        )
+        self.assertEqual(
+            self.client.post(
+                self.url, {**self.data(''), 'action': 'availability_skip'}
+            ).status_code,
+            302,
+        )
+        answer = self.obj.answers.get(question_key=self.row['key'])
+        self.assertEqual((answer.value, answer.detail), ('no', ''))
+        page = self.client.get(self.url)
+        self.assertIsNone(page.context['state']['scope_pending'])
+
+    def test_summary_prioritises_reservations_and_names_each_activity(self):
+        for row in offer_reviews.questions(self.obj):
+            if row['askable']:
+                offer_reviews.answer(
+                    self.user,
+                    self.obj.pk,
+                    row['key'],
+                    row['fingerprint'],
+                    'conditional' if row['kind'] == 'availability' else 'yes',
+                    'In three weeks' if row['kind'] == 'availability' else '',
+                )
+        page = self.client.get(self.url, {'lang': 'en'})
+        self.assertIsNone(page.context['current'])
+        self.assertNotContains(page, 'Check my answers')
+        self.assertNotContains(page, 'Let’s review your answers')
+        self.assertContains(page, 'Read the full offer')
+        self.assertFalse(self.obj.profile_sharings.exists())
 
     def test_old_dialogue_post_reaches_the_owned_review_without_losing_the_answer(self):
         old = f'/matching/candidate/{self.obj.pk}/dialogue/?lang=fr'
@@ -357,31 +1064,16 @@ class DialogueTests(TestCase):
             self.client.get(self.url).context['current']['key'], askable[0]['key']
         )
 
-    def test_employer_refusal_stops_without_reason_or_profile_change(self):
+    def test_employer_cannot_be_answered_before_final_step(self):
         self.row = next(
             r for r in offer_reviews.questions(self.obj) if r['kind'] == 'employer'
         )
-        before = self.match.candidate.updated_at
-        response = self.client.post(
-            self.url, {**self.data(), 'action': 'quick', 'value': 'no'}, follow=True
+        page = self.client.post(
+            self.url, {**self.data(), 'action': 'quick', 'value': 'yes'}
         )
-        self.assertEqual(response.status_code, 200)
-        self.assertIsNone(response.context['current'])
-        self.assertEqual(self.obj.answers.get().detail, '')
+        self.assertEqual(page.status_code, 400)
+        self.assertFalse(self.obj.answers.exists())
         self.assertFalse(self.obj.profile_sharings.exists())
-        self.match.candidate.refresh_from_db()
-        self.assertEqual(self.match.candidate.updated_at, before)
-        state = offer_reviews.review_state(self.obj)
-        with self.assertRaises(ValueError):
-            offer_reviews.agree(self.user, self.obj.pk, state['fingerprint'], True)
-        self.assertEqual(
-            self.client.get(
-                self.url, {'question': 'schedule:saturday:morning'}
-            ).context['current'],
-            None,
-        )
-        correction = self.client.get(self.url, {'question': self.row['key']})
-        self.assertEqual(correction.context['current']['kind'], 'employer')
 
     def test_unknown_employer_does_not_allow_transmission(self):
         self.match.offer.data['companyName'] = ''
@@ -412,19 +1104,25 @@ class DialogueTests(TestCase):
             else:
                 self.fail('Dialogue did not finish')
             self.assertEqual(seen[0], 'occupation')
-            self.assertEqual(seen[-1], 'employer')
+            self.assertNotIn('employer', seen)
             self.assertFalse(self.obj.profile_sharings.exists())
-            guided = reverse('candidate_offer_confirmation', args=[self.obj.pk])
             state = offer_reviews.review_state(self.obj)
-            data = dict(
-                action='agree',
-                fingerprint=state['fingerprint'],
-                previous=0,
-                agreed='yes',
-            )
-            self.assertEqual(self.client.post(guided, data).status_code, 400)
+            data = dict(fingerprint=state['fingerprint'])
             self.assertEqual(
-                self.client.post(guided, {**data, 'reviewed': 'on'}).status_code, 302
+                self.client.post(
+                    self.url, {**data, 'action': 'final_yes', 'reviewed': 'on'}
+                ).status_code,
+                400,
+            )
+            self.assertEqual(
+                self.client.post(
+                    self.url, {**data, 'action': 'show_offer'}
+                ).status_code,
+                302,
+            )
+            self.assertEqual(
+                self.client.post(self.url, {**data, 'action': 'final_yes'}).status_code,
+                302,
             )
             self.assertTrue(self.obj.profile_sharings.get().agreed)
             model.assert_not_called()
@@ -436,14 +1134,15 @@ class DialogueTests(TestCase):
                     self.user, self.obj.pk, row['key'], row['fingerprint'], 'yes'
                 )
         for language in ('fr', 'en', 'de'):
-            page = self.client.get(self.url, {'lang': language})
+            page = self.client.get(
+                reverse('candidate_offer_confirmation', args=[self.obj.pk]),
+                {'lang': language},
+            )
             with self.subTest(language=language), translation.override(language):
-                self.assertIsNone(page.context['current'])
                 row = next(r for r in page.context['rows'] if not r['askable'])
                 self.assertContains(
                     page,
-                    f"<summary>{row['label']} — {gettext('Employer clarification needed')}</summary>",
-                    html=True,
+                    gettext('Employer clarification needed'),
                 )
                 self.assertNotContains(page, gettext('Awaiting confirmation'))
 
@@ -491,13 +1190,139 @@ class DialogueTests(TestCase):
             page = self.client.get(self.url, {'lang': language})
             self.assertEqual(page.context['current']['kind'], 'occupation')
             self.assertIn(
-                common_source.skill_label(ref, language), page.context['prompt']
+                common_source.skill_label(ref, language),
+                page.context['introduction_skills'],
             )
             self.assertNotIn(ref, page.context['prompt'])
         self.match.candidate.occupation_skills = {}
         self.match.candidate.save()
         page = self.client.get(self.url, {'lang': 'en'})
         self.assertEqual(page.context['current']['common_skills'], [])
+
+    def reach_activities(self):
+        for row in offer_reviews.questions(self.obj):
+            if row['askable'] and row['kind'] not in {
+                'skill',
+                'technical_detail',
+                'offer_topic',
+                'employer',
+            }:
+                offer_reviews.answer(
+                    self.user, self.obj.pk, row['key'], row['fingerprint'], 'yes'
+                )
+        return self.client.get(self.url, {'lang': 'en'})
+
+    def test_declared_activities_are_confirmed_together_and_history_is_grouped(self):
+        page = self.reach_activities()
+        group = page.context['activity_batch']
+        self.assertGreater(len(group), 1)
+        self.assertTrue(page.context['activities_declared'])
+        self.assertContains(page, 'In your questionnaire')
+        before = self.match.candidate.updated_at
+        data = {
+            'action': 'activities_yes',
+            'activity_token': page.context['activity_token'],
+        }
+        with patch.object(dialogue.dialogue_albert, 'complete') as model:
+            result = self.client.post(self.url, data, follow=True)
+            model.assert_not_called()
+        self.assertEqual(result.status_code, 200)
+        saved = list(
+            self.obj.answers.filter(question_key__in=[r['key'] for r in group])
+        )
+        self.assertEqual(len(saved), len(group))
+        self.assertTrue(all(a.value == 'yes' for a in saved))
+        self.assertEqual(len({a.dialogue['batch_id'] for a in saved}), 1)
+        self.assertEqual(
+            len([r for r in result.context['answered'] if r.get('activities')]), 1
+        )
+        self.assertFalse(self.obj.profile_sharings.exists())
+        self.match.candidate.refresh_from_db()
+        self.assertEqual(self.match.candidate.updated_at, before)
+        self.assertEqual(self.client.post(self.url, data).status_code, 409)
+
+    def test_new_and_learning_activities_require_individual_explicit_answers(self):
+        profile = self.match.candidate
+        profile.learning_activities = profile.acquired_skills
+        profile.acquired_skills = []
+        profile.occupation_skills = {}
+        profile.save()
+        page = self.reach_activities()
+        self.assertFalse(page.context['activities_declared'])
+        group = page.context['activity_batch']
+        self.assertGreater(len(group), 1)
+        token = page.context['activity_token']
+        self.assertEqual(
+            self.client.post(
+                self.url, {'action': 'activities_yes', 'activity_token': token}
+            ).status_code,
+            400,
+        )
+        self.assertFalse(self.obj.answers.filter(question_key=group[0]['key']).exists())
+        choices = ['yes', 'conditional', 'no'][: len(group)]
+        data = {
+            'action': 'activities_save',
+            'activity_token': token,
+            **{'activity_' + str(i): value for i, value in enumerate(choices)},
+        }
+        self.assertEqual(self.client.post(self.url, data).status_code, 302)
+        for row, value in zip(group, choices):
+            self.assertEqual(self.obj.answers.get(question_key=row['key']).value, value)
+        profile.refresh_from_db()
+        self.assertEqual(profile.acquired_skills, [])
+        self.assertFalse(self.obj.profile_sharings.exists())
+
+    def test_group_token_is_bound_to_owner_context_and_complete_answers(self):
+        page = self.reach_activities()
+        group, token = page.context['activity_batch'], page.context['activity_token']
+        data = {
+            'action': 'activities_save',
+            'activity_token': token,
+            'activity_0': 'yes',
+        }
+        self.assertEqual(self.client.post(self.url, data).status_code, 400)
+        self.assertFalse(self.obj.answers.filter(question_key=group[0]['key']).exists())
+        self.assertEqual(
+            self.client.post(
+                self.url, {**data, 'activity_token': token + 'x'}
+            ).status_code,
+            409,
+        )
+        with patch('django.core.signing.time.time', return_value=9999999999):
+            self.assertEqual(self.client.post(self.url, data).status_code, 409)
+        self.match.offer.data['title'] = 'Changed fictional offer'
+        self.match.offer.save()
+        self.assertEqual(
+            self.client.post(
+                self.url, {'action': 'activities_yes', 'activity_token': token}
+            ).status_code,
+            409,
+        )
+
+    def test_group_confirmation_rolls_back_if_one_condition_changes(self):
+        page = self.reach_activities()
+        group = page.context['activity_batch']
+        original = offer_reviews.answer
+        calls = []
+
+        def fail_second(*args, **kwargs):
+            calls.append(args)
+            if len(calls) == 2:
+                raise StaleEvaluation
+            return original(*args, **kwargs)
+
+        with patch.object(offer_reviews, 'answer', side_effect=fail_second):
+            result = self.client.post(
+                self.url,
+                {
+                    'action': 'activities_yes',
+                    'activity_token': page.context['activity_token'],
+                },
+            )
+        self.assertEqual(result.status_code, 409)
+        self.assertFalse(
+            self.obj.answers.filter(question_key__in=[r['key'] for r in group]).exists()
+        )
 
     def test_occupation_refusal_stops_the_offer(self):
         self.row = next(

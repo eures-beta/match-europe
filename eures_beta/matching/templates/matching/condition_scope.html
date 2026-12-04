@@ -1,12 +1,11 @@
 {% load i18n %}
-<section class="conversation-thread" aria-labelledby="scope-title">
+<section data-current-step
+         class="conversation-thread"
+         aria-labelledby="scope-title">
   <h2 id="scope-title">{% translate "Does your reply concern this offer or your general profile?" %}</h2>
   <p>{{ state.scope_pending.label }} — {{ state.scope_pending.expected }}</p>
   <h3>{% translate "You previously declared" %}</h3>
   <dl>{% for label, value in state.scope_pending.declared %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
-  {% if scope_repeated %}
-    <p>{% translate "You declined the same condition in three different offers. Would you like to review your general profile?" %}</p>
-  {% endif %}
   <p>{% translate "Your general profile has not changed. Review and validate the correction separately." %}</p>
   <form method="post"
         action="{% url 'candidate_review_reply' obj.pk %}?lang={{ page_language }}"
