@@ -10535,3 +10535,7 @@ msgstr "Continuer sans la lire"
 #| msgid "Read the offer, check your choice and complete the required fields."
 msgid "Check your choice and complete the required fields."
 msgstr "Vérifie ton choix et complète les champs demandés."
+
+#: eures_beta/www/matching/dialogue_content.py
+msgid "To be more specific about the work involved: %(activity)s. Can you do this independently, or would you need support or training?"
+msgstr "Pour préciser les tâches du poste : %(activity)s. Sais-tu le faire seul ou aurais-tu besoin d’aide ou de formation ?"

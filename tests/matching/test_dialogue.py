@@ -1253,26 +1253,29 @@ class DialogueTests(TestCase):
         profile.occupation_skills = {}
         profile.save()
         page = self.reach_activities()
-        self.assertFalse(page.context['activities_declared'])
-        group = page.context['activity_batch']
-        self.assertGreater(len(group), 1)
-        token = page.context['activity_token']
-        self.assertEqual(
-            self.client.post(
-                self.url, {'action': 'activities_yes', 'activity_token': token}
-            ).status_code,
-            400,
-        )
-        self.assertFalse(self.obj.answers.filter(question_key=group[0]['key']).exists())
-        choices = ['yes', 'conditional', 'no'][: len(group)]
+        self.assertFalse(page.context['activity_batch'])
+        self.assertNotContains(page, '<select')
+        self.assertNotContains(page, 'Discuss this activity with Albert')
+        self.assertContains(page, 'I would need support or training')
+        row = page.context['current']
+        before = self.obj.answers.filter(question_key=row['key']).count()
         data = {
-            'action': 'activities_save',
-            'activity_token': token,
-            **{'activity_' + str(i): value for i, value in enumerate(choices)},
+            'action': 'quick',
+            'key': row['key'],
+            'fingerprint': row['fingerprint'],
+            'previous': 0,
+            'value': 'conditional',
         }
-        self.assertEqual(self.client.post(self.url, data).status_code, 302)
-        for row, value in zip(group, choices):
-            self.assertEqual(self.obj.answers.get(question_key=row['key']).value, value)
+        result = self.client.post(self.url, data, follow=True)
+        self.assertEqual(result.status_code, 200)
+        answer = self.obj.answers.get(question_key=row['key'])
+        self.assertEqual(answer.value, 'conditional')
+        self.assertTrue(answer.detail)
+        self.assertNotEqual(result.context['current']['key'], row['key'])
+        resumed = self.client.get(self.url)
+        self.assertNotEqual(resumed.context['current']['key'], row['key'])
+        self.assertEqual(before, 0)
+        self.assertEqual(self.obj.answers.filter(question_key=row['key']).count(), 1)
         profile.refresh_from_db()
         self.assertEqual(profile.acquired_skills, [])
         self.assertFalse(self.obj.profile_sharings.exists())

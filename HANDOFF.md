@@ -14,7 +14,9 @@ et ajouts sont distincts. Un profil déjà conforme n’est pas réécrit. Si le
 créneau est retiré, demander les disponibilités restantes, sans les inventer.
 
 Les activités acquises sont reconfirmées par groupes de cinq maximum, signés et
-atomiques. Les activités nouvelles ou à apprendre demandent chacune une réponse.
+atomiques. Les activités nouvelles ou à apprendre passent une par une dans le fil avec des
+boutons d’autonomie explicites ; aucun formulaire parallèle ni lien vers Albert.
+Les réponses actuelles ne sont pas reposées (63 tests ciblés réussis).
 Une seule langue exigée n’est pas interrogée ni implicitement confirmée ; plusieurs
 langues sont expliquées en termes concrets avec leur niveau européen.
 Après les questions : lire le descriptif employeur intégral ou continuer sans le
@@ -31,3 +33,9 @@ Pas de réécriture des anciens historiques ni de changement implicite de profil
 Recette locale 9077 : données fictives, Albert simulé, emails réels désactivés.
 Le service Albert réel et un téléphone physique restent à vérifier.
 Voir docs/ALBERT_DIALOGUE_ADAPTER.md pour le contrat et les commandes de contrôle.
+
+Correctif local supplémentaire : ouverture conseiller avec activité technique dans
+un événement historique (`KeyError: reference`, observé dans Clever sur 4b04c67).
+Le rendu relit la référence conservée dans `presented`, sans réécriture des données.
+Régression reproduite avant correction en FR/EN/DE ; 27 tests suivi/technique réussis.
+Publication et déploiement des deux correctifs autorisés ; PR en préparation.

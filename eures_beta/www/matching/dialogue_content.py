@@ -137,6 +137,10 @@ def question(row):
                 )
             )
         )
+    if kind == 'technical_detail' and not offer_review_services.declared_activity(row):
+        return _(
+            'To be more specific about the work involved: %(activity)s. Can you do this independently, or would you need support or training?'
+        ) % {'activity': expected}
     if kind in {'skill', 'technical_detail', 'offer_topic'}:
         if offer_review_services.declared_activity(row):
             return _(

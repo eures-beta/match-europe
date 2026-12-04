@@ -104,10 +104,13 @@ plus tard restent repliées sous la relance, sans réécriture des événements.
 
 L’intérêt pour le poste est posé séparément des compétences. Les activités déjà
 déclarées acquises sont proposées par groupes de cinq au maximum : le candidat peut
-confirmer tout le groupe ou préciser chaque activité. Les activités nouvelles,
-à apprendre ou sans preuve d’autonomie exigent des réponses individuelles ; elles
-ne peuvent pas être confirmées par un oui global. Une précision peut être discutée
-avec Albert pour une seule activité. L’historique conserve le regroupement.
+confirmer tout le groupe ou préciser chaque activité. Les activités nouvelles ou à apprendre sont posées une par une dans le fil,
+avec des boutons explicites : autonomie, besoin d’aide ou de formation, pas
+encore réalisé. Aucun formulaire parallèle ni lien « En parler avec Albert ».
+Une précision sur une activité déjà déclarée ouvre sa question dans le même fil.
+Une réponse actuelle n’est pas redemandée ; une précision technique est introduite
+comme telle, sans déduire une maîtrise technique d’une compétence générale.
+L’historique conserve le regroupement des confirmations acquises.
 Le jeton signé lie les activités affichées, leurs empreintes, le candidat et le
 contexte. L’enregistrement est atomique, sans modification implicite du profil ni
 autorisation de transmission. Une formation nécessaire reste une réserve.

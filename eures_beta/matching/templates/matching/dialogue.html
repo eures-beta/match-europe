@@ -120,43 +120,13 @@
                     value="activities_yes">{% translate "Yes, all of these" %}</button>
           </form>
         {% endif %}
-        <details{% if not activities_declared or error %} open{% endif %}>
-          <summary>
-            {% if activities_declared %}
-              {% translate "I have a clarification" %}
-            {% else %}
-              {% translate "My experience with these activities" %}
-            {% endif %}
-          </summary>
-          <form method="post" class="confirmation-form">
-            {% csrf_token %}
-            <input type="hidden" name="activity_token" value="{{ activity_token }}">
+        <details>
+          <summary>{% translate "I have a clarification" %}</summary>
+          <ul>
             {% for row in activity_batch %}
-              <fieldset>
-                <legend>{{ row.conversation_expected }}</legend>
-                {% include "matching/description_topic.html" with current=row %}
-                <label for="activity-{{ forloop.counter0 }}">{% translate "What can you do today?" %}</label>
-                <select required
-                        id="activity-{{ forloop.counter0 }}"
-                        name="activity_{{ forloop.counter0 }}">
-                  <option value="">{% translate "Choose an answer" %}</option>
-                  <option value="yes"{% if row.selection == "yes" %} selected{% endif %}>{% translate "I can do this independently" %}</option>
-                  <option value="conditional"{% if row.selection == "conditional" %} selected{% endif %}>{% translate "I would need support or training" %}</option>
-                  <option value="no"{% if row.selection == "no" %} selected{% endif %}>{% translate "I have not done this / I am not comfortable with it" %}</option>
-                </select>
-                <label for="activity-detail-{{ forloop.counter0 }}">{% translate "Anything to clarify? (optional)" %}</label>
-                <textarea id="activity-detail-{{ forloop.counter0 }}"
-                          name="activity_detail_{{ forloop.counter0 }}"
-                          maxlength="2000"
-                          rows="2">{{ row.selection_detail }}</textarea>
-                <a href="?lang={{ page_language }}&amp;question={{ row.key|urlencode }}#question-title">{% translate "Discuss this activity with Albert" %}</a>
-              </fieldset>
+              <li><a href="?lang={{ page_language }}&amp;question={{ row.key|urlencode }}#question-title">{{ row.conversation_expected }}</a></li>
             {% endfor %}
-            <button type="submit"
-                    class="primary-action"
-                    name="action"
-                    value="activities_save">{% translate "Confirm these answers for this offer" %}</button>
-          </form>
+          </ul>
         </details>
       </section>
     {% elif current %}
@@ -183,8 +153,23 @@
             <input type="hidden" name="fingerprint" value="{{ form.fingerprint.value }}">
             <input type="hidden" name="previous" value="{{ form.previous.value }}">
             <input type="hidden" name="action" value="quick">
-            <button class="primary-action" name="value" value="yes" type="submit">{% translate "Yes" %}</button>
-            <button class="primary-action" name="value" value="no" type="submit">{% translate "No" %}</button>
+            {% if current.kind == "skill" or current.kind == "technical_detail" or current.kind == "offer_topic" %}
+              <button class="primary-action"
+                      name="value"
+                      value="yes"
+                      type="submit">{% translate "I can do this independently" %}</button>
+              <button class="primary-action"
+                      name="value"
+                      value="conditional"
+                      type="submit">{% translate "I would need support or training" %}</button>
+              <button class="primary-action"
+                      name="value"
+                      value="no"
+                      type="submit">{% translate "I have not done this / I am not comfortable with it" %}</button>
+            {% else %}
+              <button class="primary-action" name="value" value="yes" type="submit">{% translate "Yes" %}</button>
+              <button class="primary-action" name="value" value="no" type="submit">{% translate "No" %}</button>
+            {% endif %}
           </form>
         {% endif %}
         <details class="dialogue-precision"

@@ -10535,3 +10535,7 @@ msgstr "Ohne Lesen fortfahren"
 #| msgid "Read the offer, check your choice and complete the required fields."
 msgid "Check your choice and complete the required fields."
 msgstr "Prüfe deine Auswahl und fülle die erforderlichen Felder aus."
+
+#: eures_beta/www/matching/dialogue_content.py
+msgid "To be more specific about the work involved: %(activity)s. Can you do this independently, or would you need support or training?"
+msgstr "Konkret geht es bei dieser Stelle um: %(activity)s. Kannst du das selbstständig oder brauchst du Unterstützung oder eine Schulung?"
