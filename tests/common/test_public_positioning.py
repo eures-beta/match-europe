@@ -35,9 +35,10 @@ class PublicPositioningTests(SimpleTestCase):
 
     def test_home_puts_both_journeys_before_project_context(self):
         body = self.client.get('/?lang=en', secure=True).content.decode()
-        self.assertLess(
-            body.index('Work in another country'), body.index('home-stats-title')
-        )
-        self.assertLess(
-            body.index('Recruit in another country'), body.index('home-stats-title')
-        )
+        # Search after the hero's journey block, not the header navigation
+        journeys = body.index('id="home-journeys-title"')
+        for journey in ('href="/candidate/?lang=en"', 'href="/employer/?lang=en"'):
+            with self.subTest(journey=journey):
+                self.assertLess(
+                    body.index(journey, journeys), body.index('home-stats-title')
+                )

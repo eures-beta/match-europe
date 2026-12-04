@@ -97,6 +97,7 @@ Deux niveaux :
 | `--me-color-surface`        | Fond de page et de carte                         | —                   |
 | `--me-color-surface-subtle` | Fond de section secondaire                       | —                   |
 | `--me-color-surface-brand`  | Fond bleu très clair (encart, survol)            | —                   |
+| `--me-color-surface-inverse` | Bandeau sombre, texte en `--me-color-text-inverse` | 16,9:1 (texte blanc) |
 | `--me-color-border`         | Séparateurs décoratifs                           | —                   |
 | `--me-color-border-strong`  | Bordure des champs de formulaire                 | 7,5:1               |
 | `--me-color-focus`          | Contour de focus clavier                         | 7,6:1               |
@@ -121,7 +122,8 @@ seule : ajouter un texte ou une icône.
   changer la police des titres ne demande que ce token. Ne pas l’utiliser pour le texte courant.
 - Tailles : `--me-font-size-s` (14 px) à `--me-font-size-5xl` (42 px). Le texte courant et les
   champs sont en `--me-font-size-m` (16 px) : en dessous, iOS zoome sur le champ.
-  `--me-font-size-xs` (12 px) est réservé aux mentions légales.
+  `--me-font-size-xs` (12 px) est réservé aux mentions légales. `--me-font-size-display` (56 px)
+  sert seulement au titre et aux chiffres clés de l’accueil, et redescend à 42 px sur téléphone.
 - Hauteurs de ligne : le token `--me-line-height-*` de même taille.
 
 ### Espacements, formes, contrôles
@@ -182,7 +184,8 @@ les liens de rubrique donnent aussi accès au suivi. Couleurs et mesures viennen
 
 Les pages utilisant `eures_base.html` partagent le même en-tête : logo et
 nom Match Europe, menu de langue, liens du compte, puis la bande des logos partenaires
-(`eures/partners.html`). Sur téléphone, l’accroche est masquée, les quatre logos tiennent
+(`eures/partners.html`). Exception : l’accueil retire cette bande de l’en-tête (bloc
+`header_partners`) et l’affiche sous son titre, après « Un service porté par ». Sur téléphone, l’accroche est masquée, les quatre logos tiennent
 sur une ligne et la navigation principale défile de côté.
 
 - **Soulignement** : un lien dans un texte reste souligné (règle ECL, accessibilité). Un élément de

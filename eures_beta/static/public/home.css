@@ -1,0 +1,308 @@
+/* Public home page, "editorial" layout (mockup B, chosen by Yash on 4 December 2026).
+   Full-width bands, so <main> drops the container: each section carries its own.
+   Tokens only, no raw value. Loaded after components.css. */
+
+.home-page {
+  background: var(--me-color-surface);
+}
+
+.home-section {
+  padding-block: var(--me-space-4xl);
+}
+.home-section-brand {
+  background: var(--me-color-surface-brand);
+}
+.home-section-last {
+  padding-top: 0;
+}
+.home-section h2 {
+  margin-bottom: var(--me-space-xl);
+  font-size: var(--me-font-size-4xl);
+  line-height: var(--me-line-height-4xl);
+}
+
+/* Hero: title on the left, the two journeys on the right, partner logos below */
+.home-hero {
+  padding-block: var(--me-space-4xl) var(--me-space-3xl);
+}
+.home-hero-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--me-space-3xl);
+}
+.home-hero-text {
+  flex: 999 1 35rem;
+}
+.home-hero h1 {
+  margin-bottom: var(--me-space-l);
+  font-size: var(--me-font-size-display);
+  line-height: var(--me-line-height-display);
+}
+.home-hero .lead {
+  max-width: 40rem;
+  margin-bottom: 0;
+}
+.home-journeys {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-direction: column;
+  gap: var(--me-space-s);
+  padding: var(--me-space-l);
+  background: var(--me-color-surface-subtle);
+  border-left: var(--me-space-2xs) solid var(--me-color-accent);
+}
+.home-journeys-title {
+  margin-bottom: var(--me-space-2xs);
+  font-weight: var(--me-font-weight-bold);
+}
+.home-journeys .btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--me-space-s);
+  text-align: left;
+}
+.home-journeys svg {
+  flex-shrink: 0;
+}
+.home-partners {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--me-space-m) var(--me-space-xl);
+  padding-top: var(--me-space-xl);
+  border-top: var(--me-border-width) solid var(--me-color-border);
+}
+.home-partners p {
+  margin: 0;
+  color: var(--me-color-text-muted);
+  font-size: var(--me-font-size-s);
+}
+/* The shared logo strip, without its header separator */
+.home-partners .ds-partners {
+  gap: var(--me-space-xl);
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+/* A little larger than in the header, same proportions */
+.home-partners .ds-partner-eures {
+  width: 10rem;
+}
+.home-partners .ds-partner-ft {
+  width: 9.5rem;
+}
+.home-partners .ds-partner-adem,
+.home-partners .ds-partner-forem {
+  width: 5rem;
+}
+
+/* Key figures on a blue band */
+.home-figures {
+  padding-block: var(--me-space-4xl);
+  color: var(--me-color-text-inverse);
+  background: var(--me-color-action);
+}
+.home-figures h2 {
+  margin-bottom: var(--me-space-xl);
+  color: var(--me-color-text-inverse);
+  font-size: var(--me-font-size-xl);
+  line-height: var(--me-line-height-xl);
+}
+.home-figures-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--me-space-2xl);
+  padding: 0;
+  margin: 0;
+  font-size: var(--me-font-size-l);
+  line-height: var(--me-line-height-l);
+  list-style: none;
+}
+.home-figure {
+  display: block;
+  margin-bottom: var(--me-space-xs);
+  font-family: var(--me-font-family-heading);
+  font-size: var(--me-font-size-display);
+  font-weight: var(--me-font-weight-bold);
+  line-height: var(--me-line-height-display);
+}
+
+/* Title on the left, text on the right */
+.home-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--me-space-3xl);
+}
+.home-split h2 {
+  flex: 1 1 22rem;
+  margin: 0;
+}
+.home-split-text {
+  flex: 2 1 32rem;
+  font-size: var(--me-font-size-l);
+  line-height: var(--me-line-height-l);
+}
+.home-quote {
+  margin-bottom: 0;
+  font-family: var(--me-font-family-heading);
+  font-size: var(--me-font-size-xl);
+  line-height: var(--me-line-height-2xl);
+}
+
+/* Numbered pillars: 01, 02, 03 */
+.home-pillars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: var(--me-space-l);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  counter-reset: home-pillar;
+}
+.home-pillars li {
+  padding-top: var(--me-space-m);
+  border-top: var(--me-border-width) solid var(--me-color-text);
+  counter-increment: home-pillar;
+}
+.home-pillars li::before {
+  display: block;
+  margin-bottom: var(--me-space-s);
+  color: var(--me-color-link);
+  font-family: var(--me-font-family-heading);
+  font-size: var(--me-font-size-l);
+  font-weight: var(--me-font-weight-bold);
+  content: counter(home-pillar, decimal-leading-zero);
+}
+.home-pillars h3 {
+  font-size: var(--me-font-size-xl);
+  line-height: var(--me-line-height-xl);
+}
+.home-pillars p {
+  margin: 0;
+}
+
+/* Outlook: one yellow dot per item */
+.home-outlook {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--me-space-l);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.home-outlook li::before {
+  display: block;
+  width: var(--me-space-m);
+  height: var(--me-space-m);
+  margin-bottom: var(--me-space-s);
+  background: var(--me-color-accent);
+  border: var(--me-border-width-strong) solid var(--me-color-text);
+  border-radius: var(--me-radius-round);
+  content: '';
+}
+
+/* Closing call to action on a dark band */
+.home-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--me-space-l);
+  padding: var(--me-space-2xl);
+  color: var(--me-color-text-inverse);
+  background: var(--me-color-surface-inverse);
+  border-radius: var(--me-radius-card);
+}
+.home-cta h2 {
+  flex: 1 1 22rem;
+  margin: 0;
+  color: var(--me-color-text-inverse);
+  font-size: var(--me-font-size-3xl);
+  line-height: var(--me-line-height-3xl);
+}
+.home-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--me-space-s);
+}
+.home-btn-accent,
+.home-btn-light {
+  --bs-btn-color: var(--me-color-accent-text);
+  --bs-btn-hover-color: var(--me-color-accent-text);
+  --bs-btn-active-color: var(--me-color-accent-text);
+  --bs-btn-font-weight: var(--me-font-weight-bold);
+}
+.home-btn-accent {
+  --bs-btn-bg: var(--me-color-accent);
+  --bs-btn-border-color: var(--me-color-accent);
+  --bs-btn-hover-bg: var(--me-color-surface-highlight);
+  --bs-btn-hover-border-color: var(--me-color-surface-highlight);
+  --bs-btn-active-bg: var(--me-color-surface-highlight);
+}
+.home-btn-light {
+  --bs-btn-bg: var(--me-color-surface);
+  --bs-btn-border-color: var(--me-color-surface);
+  --bs-btn-hover-bg: var(--me-color-surface-subtle);
+  --bs-btn-hover-border-color: var(--me-color-surface-subtle);
+  --bs-btn-active-bg: var(--me-color-surface-subtle);
+}
+/* Keyboard focus must stay visible on the dark band */
+.home-cta .btn:focus-visible {
+  outline: var(--me-focus-outline-width) solid var(--me-color-text-inverse);
+  outline-offset: var(--me-focus-outline-offset);
+}
+
+@media (max-width: 700px) {
+  .home-hero,
+  .home-section,
+  .home-figures {
+    padding-block: var(--me-space-2xl);
+  }
+  .home-section-last {
+    padding-top: 0;
+  }
+  .home-hero h1,
+  .home-figure {
+    font-size: var(--me-font-size-5xl);
+    line-height: var(--me-line-height-5xl);
+  }
+  .home-section h2 {
+    font-size: var(--me-font-size-2xl);
+    line-height: var(--me-line-height-2xl);
+  }
+  .home-hero-grid,
+  .home-split {
+    gap: var(--me-space-xl);
+  }
+  .home-cta {
+    padding: var(--me-space-l);
+  }
+  .home-cta h2 {
+    font-size: var(--me-font-size-xl);
+    line-height: var(--me-line-height-xl);
+  }
+  /* Same four-column logo grid as the header strip, below the lead-in text */
+  .home-partners .ds-partners {
+    gap: var(--me-space-s);
+    width: 100%;
+  }
+  .home-partners .ds-partners img {
+    width: 100%;
+  }
+  /* Outlook as a plain list, dot on the left of each line */
+  .home-outlook {
+    gap: var(--me-space-s);
+  }
+  .home-outlook li {
+    display: flex;
+    gap: var(--me-space-s);
+    align-items: baseline;
+  }
+  .home-outlook li::before {
+    flex-shrink: 0;
+    margin-bottom: 0;
+  }
+}

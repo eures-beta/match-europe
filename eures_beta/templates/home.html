@@ -1,87 +1,151 @@
 {% extends "eures_base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}Match Europe — {% translate "Home" context "employer landing" %}{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{% static 'public/home.css' %}">
+{% endblock %}
+{% block site_notice %}
+  <p class="ds-site-notice mb-0" role="note">
+    {% translate "The service is under development. Matching and introductions are not yet available." context "public positioning" %}
+  </p>
+{% endblock %}
+{% block header_partners %}{% endblock %}
+{% block main_class %}home-page{% endblock %}
 {% block content %}
-  <section class="mb-5 col-xl-9">
-    <p class="ds-eyebrow">{% translate "An experiment in the Greater Region" context "public home" %}</p>
-    <h1>{% translate "Employment beyond borders" context "public positioning" %}</h1>
-    <p class="lead">{% translate "Match Europe connects candidates’ career plans with employers’ recruitment needs across countries." context "public positioning" %}</p>
-  </section>
-  <section class="mb-5" aria-labelledby="home-journeys-title">
-    <h2 id="home-journeys-title">{% translate "Two complementary journeys" context "public home" %}</h2>
-    <div class="row row-cols-1 row-cols-md-2 g-3 mb-4">
-      <div class="col">
-        <article class="ds-card h-100">
-          <h3 class="h4">{% translate "Work in another country" context "public positioning" %}</h3>
-          <p>{% translate "Describe your career plans. Match Europe identifies opportunities that match your profile." context "public positioning" %}</p>
-          <a class="btn btn-primary"
-             href="{% url 'candidate_landing' %}?lang={{ page_language }}">{% translate "I’m a candidate" context "public positioning" %}</a>
-        </article>
+  <section class="home-hero">
+    <div class="container home-hero-grid">
+      <div class="home-hero-text">
+        <p class="ds-eyebrow">{% translate "An experiment in the Greater Region" context "public home" %}</p>
+        <h1>{% translate "Employment beyond borders" context "public positioning" %}</h1>
+        <p class="lead">
+          {% translate "Match Europe connects candidates’ career plans with employers’ recruitment needs across countries." context "public positioning" %}
+        </p>
       </div>
-      <div class="col">
-        <article class="ds-card h-100">
-          <h3 class="h4">{% translate "Recruit in another country" context "public positioning" %}</h3>
-          <p>{% translate "Describe your recruitment needs. Match Europe identifies profiles that match your requirements." context "public positioning" %}</p>
-          <a class="btn btn-primary"
-             href="{% url 'employer_landing' %}?lang={{ page_language }}">{% translate "I’m an employer" context "public positioning" %}</a>
-        </article>
+      <nav class="home-journeys" aria-labelledby="home-journeys-title">
+        <p id="home-journeys-title" class="home-journeys-title">{% translate "You are…" context "public home" %}</p>
+        <a class="btn btn-primary"
+           href="{% url 'candidate_landing' %}?lang={{ page_language }}">
+          {% translate "I’m a candidate" context "public positioning" %}
+          <svg aria-hidden="true"
+               focusable="false"
+               width="18"
+               height="18"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2.5"
+               stroke-linecap="round"
+               stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+        <a class="btn btn-primary"
+           href="{% url 'employer_landing' %}?lang={{ page_language }}">
+          {% translate "I’m an employer" context "public positioning" %}
+          <svg aria-hidden="true"
+               focusable="false"
+               width="18"
+               height="18"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2.5"
+               stroke-linecap="round"
+               stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+      </nav>
+      <div class="home-partners">
+        <p>{% translate "A service run by" context "public home" %}</p>
+        {% include "eures/partners.html" %}
       </div>
     </div>
-    <p><strong>{% translate "Relevant matches. Introductions by mutual consent." context "public positioning" %}</strong></p>
-    <p>{% translate "The service is under development. Matching and introductions are not yet available." context "public positioning" %}</p>
   </section>
-  <section class="mb-5 col-xl-9">
-    <h2>{% translate "A cross-border labour market that remains fragmented" context "public home" %}</h2>
-    <p>{% translate "The labour market extends beyond national borders, but recruitment and job searches are still largely organised country by country." context "public home" %}</p>
-    <p>{% translate "The project aims to better identify needs, mobility intentions and opportunities to support more relevant and faster introductions." context "public home" %}</p>
-    <p>{% translate "In the Greater Region, several hundred thousand people already work across borders. Yet job offers and applications still circulate with difficulty between countries." context "public home" %}</p>
-    <p>{% translate "Employers face recruitment difficulties, while candidates open to mobility do not always find the opportunities that might suit them." context "public home" %}</p>
+  <section class="home-figures" aria-labelledby="home-stats-title">
+    <div class="container">
+      <h2 id="home-stats-title">{% translate "A few figures about the Greater Region" context "public home" %}</h2>
+      <ul class="home-figures-list">
+        <li>
+          <span class="home-figure">{% translate "280,000" context "public home figure" %}</span>
+          {% translate "cross-border workers travel within the Greater Region every day." context "public home figure" %}
+        </li>
+        <li>
+          <span class="home-figure">{% translate "40–50k" context "public home figure" %}</span>
+          {% translate "people with cross-border experience could be looking for a job." context "public home figure" %}
+        </li>
+        <li>
+          <span class="home-figure">{% translate "15,000+" context "public home figure" %}</span>
+          {% translate "positions may remain vacant in the same economic area." context "public home figure" %}
+        </li>
+      </ul>
+    </div>
   </section>
-  <section class="mb-5" aria-labelledby="home-stats-title">
-    <h2 id="home-stats-title">{% translate "A few figures about the Greater Region" context "public home" %}</h2>
-    <div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
-      <div class="col">
-        <p class="ds-card h-100">{% translate "280,000 cross-border workers travel within the Greater Region every day." context "public home" %}</p>
-      </div>
-      <div class="col">
-        <p class="ds-card h-100">{% translate "40–50k people with cross-border experience could be looking for a job." context "public home" %}</p>
-      </div>
-      <div class="col">
-        <p class="ds-card h-100">{% translate "15,000+ positions may remain vacant in the same economic area." context "public home" %}</p>
+  <section class="home-section">
+    <div class="container home-split">
+      <h2>{% translate "A cross-border labour market that remains fragmented" context "public home" %}</h2>
+      <div class="home-split-text">
+        <p>
+          {% translate "The labour market extends beyond national borders, but recruitment and job searches are still largely organised country by country." context "public home" %}
+        </p>
+        <p>
+          {% translate "In the Greater Region, several hundred thousand people already work across borders. Yet job offers and applications still circulate with difficulty between countries." context "public home" %}
+        </p>
+        <p>
+          {% translate "Employers face recruitment difficulties, while candidates open to mobility do not always find the opportunities that might suit them." context "public home" %}
+        </p>
+        <p class="home-quote">
+          {% translate "The project aims to better identify needs, mobility intentions and opportunities to support more relevant and faster introductions." context "public home" %}
+        </p>
       </div>
     </div>
   </section>
-  <section class="mb-5">
-    <h2>{% translate "An experiment focused on usage" context "public home" %}</h2>
-    <div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
-      <div class="col">
-        <article class="ds-card h-100">
-          <h3 class="h4">{% translate "Test quickly" context "public home" %}</h3>
+  <section class="home-section home-section-brand">
+    <div class="container">
+      <h2>{% translate "An experiment focused on usage" context "public home" %}</h2>
+      <ol class="home-pillars">
+        <li>
+          <h3>{% translate "Test quickly" context "public home" %}</h3>
           <p>{% translate "An initial lightweight, multilingual service collects real needs and observes usage." context "public home" %}</p>
-        </article>
-      </div>
-      <div class="col">
-        <article class="ds-card h-100">
-          <h3 class="h4">{% translate "Build knowledge" context "public home" %}</h3>
-          <p>{% translate "The information collected gradually improves understanding of candidates’ and employers’ needs." context "public home" %}</p>
-        </article>
-      </div>
-      <div class="col">
-        <article class="ds-card h-100">
-          <h3 class="h4">{% translate "Combine automation and human expertise" context "public home" %}</h3>
-          <p>{% translate "The project explores different forms of assistance while keeping human intervention available when necessary." context "public home" %}</p>
-        </article>
-      </div>
+        </li>
+        <li>
+          <h3>{% translate "Build knowledge" context "public home" %}</h3>
+          <p>
+            {% translate "The information collected gradually improves understanding of candidates’ and employers’ needs." context "public home" %}
+          </p>
+        </li>
+        <li>
+          <h3>{% translate "Combine automation and human expertise" context "public home" %}</h3>
+          <p>
+            {% translate "The project explores different forms of assistance while keeping human intervention available when necessary." context "public home" %}
+          </p>
+        </li>
+      </ol>
     </div>
   </section>
-  <section class="mb-5">
-    <h2>{% translate "Outlook" context "public home" %}</h2>
-    <ul>
-      <li>{% translate "Opening up to other countries in the Greater Region." context "public home" %}</li>
-      <li>{% translate "Including new business sectors." context "public home" %}</li>
-      <li>{% translate "Continuously improving user journeys." context "public home" %}</li>
-      <li>{% translate "Developing monitoring and support tools." context "public home" %}</li>
-      <li>{% translate "Scaling the initiative based on lessons from initial tests." context "public home" %}</li>
-    </ul>
+  <section class="home-section">
+    <div class="container">
+      <h2>{% translate "Outlook" context "public home" %}</h2>
+      <ul class="home-outlook">
+        <li>{% translate "Opening up to other countries in the Greater Region." context "public home" %}</li>
+        <li>{% translate "Including new business sectors." context "public home" %}</li>
+        <li>{% translate "Continuously improving user journeys." context "public home" %}</li>
+        <li>{% translate "Developing monitoring and support tools." context "public home" %}</li>
+        <li>{% translate "Scaling the initiative based on lessons from initial tests." context "public home" %}</li>
+      </ul>
+    </div>
+  </section>
+  <section class="home-section home-section-last">
+    <div class="container">
+      <div class="home-cta">
+        <h2>{% translate "Relevant matches. Introductions by mutual consent." context "public positioning" %}</h2>
+        <div class="home-cta-actions">
+          <a class="btn home-btn-accent"
+             href="{% url 'candidate_landing' %}?lang={{ page_language }}">{% translate "I’m a candidate" context "public positioning" %}</a>
+          <a class="btn home-btn-light"
+             href="{% url 'employer_landing' %}?lang={{ page_language }}">{% translate "I’m an employer" context "public positioning" %}</a>
+        </div>
+      </div>
+    </div>
   </section>
 {% endblock %}
