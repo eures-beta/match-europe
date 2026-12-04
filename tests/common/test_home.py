@@ -48,6 +48,12 @@ class PublicHomeTests(SimpleTestCase):
                         self.assertContains(response, f'href="/?lang={target}"')
                     self.assertContains(response, f'href="/candidate/?lang={language}"')
                     self.assertContains(response, f'href="/employer/?lang={language}"')
+                    # Partner logos appear on the home page only, below the title
+                    self.assertContains(response, 'ds-partners', count=1)
+                    self.assertLess(
+                        response.content.index(b'<h1'),
+                        response.content.index(b'ds-partners'),
+                    )
                     self.assertNotContains(response, '<form')
                     self.assertNotContains(response, 'data-employer-api')
 

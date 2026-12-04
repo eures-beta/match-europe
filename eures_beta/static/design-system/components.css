@@ -304,33 +304,6 @@ body:has(> .ds-site-header) {
 .ds-site-footer a {
   color: var(--me-color-text-muted);
 }
-/* Partner logos: strip inside the header, on every screen. The files carry their own margins,
-   so each logo gets its own width (production ratios) rather than one shared height. */
-.ds-partners {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--me-space-m);
-  padding-block: var(--me-space-xs);
-  margin-top: var(--me-space-m);
-  border-top: var(--me-border-width) solid var(--me-color-border);
-}
-.ds-partners img {
-  display: block;
-  height: auto;
-}
-.ds-partners .ds-partner-eures {
-  width: 8rem;
-}
-.ds-partners .ds-partner-ft {
-  width: 7.5rem;
-}
-.ds-partners .ds-partner-adem {
-  width: 4rem;
-}
-.ds-partners .ds-partner-forem {
-  width: 4rem;
-}
 @media (max-width: 700px) {
   .ds-site-header {
     padding-top: var(--me-space-s);
@@ -361,22 +334,6 @@ body:has(> .ds-site-header) {
   }
   .ds-account-menu-staff .ds-menu-dashboard {
     display: list-item;
-  }
-  /* The four logos stay on one line, in production proportions */
-  .ds-partners {
-    display: grid;
-    grid-template-columns: 1.5fr 1.4fr 0.8fr 0.8fr;
-    gap: var(--me-space-s);
-    margin-top: var(--me-space-s);
-  }
-  .ds-partners img {
-    width: 100%;
-  }
-  .ds-partners .ds-partner-eures,
-  .ds-partners .ds-partner-ft,
-  .ds-partners .ds-partner-adem,
-  .ds-partners .ds-partner-forem {
-    width: 100%;
   }
   /* Main navigation scrolls sideways instead of stacking */
   .ds-site-nav {

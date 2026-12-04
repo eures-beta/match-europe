@@ -183,10 +183,9 @@ les liens de rubrique donnent aussi accès au suivi. Couleurs et mesures viennen
 ### En-tête et liens de navigation
 
 Les pages utilisant `eures_base.html` partagent le même en-tête : logo et
-nom Match Europe, menu de langue, liens du compte, puis la bande des logos partenaires
-(`eures/partners.html`). Exception : l’accueil retire cette bande de l’en-tête (bloc
-`header_partners`) et l’affiche sous son titre, après « Un service porté par ». Sur téléphone, l’accroche est masquée, les quatre logos tiennent
-sur une ligne et la navigation principale défile de côté.
+nom Match Europe, menu de langue, liens du compte. Les logos partenaires
+(`eures/partners.html`) ne sont plus dans l’en-tête : seul l’accueil les affiche, sous son titre,
+après « Un service porté par » (décision de Yash du 4 décembre 2026). Sur téléphone, l’accroche est masquée et la navigation principale défile de côté.
 
 - **Soulignement** : un lien dans un texte reste souligné (règle ECL, accessibilité). Un élément de
   menu, de navigation ou d’en-tête n’est pas souligné, sauf au survol.
