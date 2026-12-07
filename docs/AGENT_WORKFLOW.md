@@ -40,8 +40,8 @@ Réutiliser les services et validations métier, hors couche web.
 Ne pas ajouter une bibliothèque pour quelques lignes déjà couvertes par Django.
 Pour les migrations : préserver les données existantes et permissions,
 ne pas réécrire une migration publiée et éprouver le retour arrière quand applicable.
-Pour les JSON persistés et les correctifs urgents indépendants, appliquer la
-[procédure de compatibilité et de revue](JSON_COMPATIBILITY.md) avant publication.
+Pour les JSON persistés, appliquer la
+[procédure de compatibilité](JSON_COMPATIBILITY.md) avant publication.
 Les identifiants cryptographiques/protocolaires ne sont pas des libellés à remplacer
 aveuglément ; documenter leur compatibilité.
 
@@ -71,6 +71,12 @@ garantissent pas seuls la qualité du parcours, du sens ou de l'accessibilité.
 Signaler les vérifications visuelles/manuelles réellement réalisées et restantes.
 
 ## PR, revue et livraison
+
+Un correctif urgent indépendant d’une amélioration fonctionnelle a sa propre PR,
+avec son test de régression et sa procédure de livraison. Avant ouverture,
+vérifier si chaque changement peut être relu, livré ou annulé séparément. Si oui,
+séparer les PR. Deux changements peuvent se suivre dans la pile si l’un dépend
+de l’autre. Documenter une dépendance réelle lorsque la séparation est impossible.
 
 À chaque entretien de pile et avant livraison, examiner
 [les routes vestiges et leurs échéances](LEGACY_ROUTES.md). Leur compatibilité

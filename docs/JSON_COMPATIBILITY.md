@@ -24,9 +24,3 @@ enregistré comme texte de temps de travail alors qu’un lecteur attend désorm
 un objet avec `arrangement`. Une activité technique peut porter `reference`
 dans `presented` seulement. Tester les deux formes dans chaque cas : `TypeError`
 et `KeyError` sont deux manifestations du même contrat de lecture incomplet.
-
-Un correctif urgent indépendant d’une amélioration fonctionnelle a sa propre PR,
-avec son test de régression et sa procédure de livraison. Avant ouverture,
-vérifier si chaque changement peut être relu, livré ou annulé séparément. Si oui,
-séparer les PR. Deux changements peuvent se suivre dans la pile si l’un dépend
-de l’autre. Documenter une dépendance réelle lorsque la séparation est impossible.
