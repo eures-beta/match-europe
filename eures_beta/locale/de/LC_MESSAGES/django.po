@@ -10564,3 +10564,9 @@ msgstr "Stellenangebot"
 
 msgid "Title"
 msgstr "Titel"
+
+msgid "Home"
+msgstr "Start"
+
+msgid "Question"
+msgstr "Frage"
