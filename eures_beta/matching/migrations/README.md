@@ -40,7 +40,8 @@ Historique versionné du schéma ; les migrations déplacent les tables en conse
 - [0032_rename_match_followup.py](0032_rename_match_followup.py) — Migration historique à conserver pour les mises à jour et retours arrière.
 - [0033_remove_match_followup_review.py](0033_remove_match_followup_review.py) — Migration historique à conserver pour les mises à jour et retours arrière.
 - [0034_merge_employer_review_and_followup.py](0034_merge_employer_review_and_followup.py) — Migration historique à conserver pour les mises à jour et retours arrière.
-- [0035_extract_introductions_and_followup.py](0035_extract_introductions_and_followup.py) — Migration historique à conserver pour les mises à jour et retours arrière.
+- [0035_candidateofferreview_dialogue_progress.py](0035_candidateofferreview_dialogue_progress.py) — Ajoute la progression du dialogue au modèle historique avant son déplacement.
+- [0035_extract_introductions_and_followup.py](0035_extract_introductions_and_followup.py) — Déplace les modèles de mise en relation et de suivi en conservant la progression du dialogue.
 - [0036_complete_domain_extraction.py](0036_complete_domain_extraction.py) — Migration historique à conserver pour les mises à jour et retours arrière.
 - [__init__.py](__init__.py) — Déclare le paquet Python.
 - [_domain_transfer.py](_domain_transfer.py) — Fige le transfert des ContentTypes et le renommage des objets PostgreSQL.
