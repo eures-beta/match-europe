@@ -7,8 +7,8 @@ from django.test import TransactionTestCase
 
 class CandidateProfileMigrationTests(TransactionTestCase):
     def test_pwa_retirement_removes_only_subscription_data(self):
-        before = ('candidates', '0011_immutable_candidate_account')
-        after = ('candidates', '0012_remove_candidate_push_subscription')
+        before = ('candidates', '0013_candidateprofile_matching_answers_and_more')
+        after = ('candidates', '0014_remove_candidate_push_subscription')
         executor = MigrationExecutor(connection)
         executor.migrate([before])
         historical = executor.loader.project_state([before]).apps
