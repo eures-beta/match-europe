@@ -1,22 +1,16 @@
 # Match Europe — consignes communes
 
-## Issues GitHub
-
-Dans l’organisation `eures-beta`, créer les issues exclusivement dans le dépôt privé `eures-beta/eures-beta-team`, quel que soit le dépôt du code concerné. Avant toute création, vérifier la destination et sa visibilité privée. Si le dépôt d’équipe est inaccessible, signaler le blocage. Cette règle s’applique aux issues et laisse les PR dans le dépôt du code concerné.
-
 ## Avant chaque tâche
 
-- Travailler sur une branche `codex/`, dans le périmètre demandé ; ne pas modifier
-  `main`, une branche d'une autre session ou un environnement sans autorisation.
-- Sur une reprise, lire les consignes de la branche et leurs évolutions sur
-  `main`. Une ancienne branche ou session ne reçoit pas magiquement les nouveautés.
-- Lire [la vue d'ensemble](docs/VUE_ENSEMBLE.md), [les décisions actuelles](docs/DECISIONS.md)
-  et [la reprise](HANDOFF.md). Identifier le rôle concerné : candidat, employeur,
-  conseiller, administration ou transverse.
-- Lire les guides, [retours](docs/AGENT_FEEDBACK.md) et [skills](.agents/skills/)
-  utiles ; voir le [guide des agents](docs/AGENT_WORKFLOW.md).
-- Distinguer faits, décisions, propositions et preuves historiques ; ces fichiers
-  n'autorisent aucune fusion ni accès aux conversations privées.
+- Travailler sur une branche `codex/` dans le périmètre autorisé. Toute modification de `main`, d'une branche tierce ou d'un environnement exige une autorisation.
+- Relire les consignes de la branche et de `main`, la [vue d’ensemble](docs/VUE_ENSEMBLE.md),
+  les [décisions](docs/DECISIONS.md), la [reprise](HANDOFF.md) et le [guide](docs/AGENT_WORKFLOW.md).
+  Identifier le rôle concerné et consulter les skills et retours pertinents.
+- Distinguer faits, décisions, propositions et preuves historiques.
+
+## Issues GitHub
+
+Créer les issues exclusivement dans `eures-beta/eures-beta-team`. Vérifier le dépôt et sa visibilité privée avant toute création. Si inaccessible, signaler le blocage.
 
 ## Règles essentielles
 
