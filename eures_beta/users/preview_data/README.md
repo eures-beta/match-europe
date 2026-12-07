@@ -150,8 +150,7 @@ la PR270 ; les seize en ont un après la simplification des employeurs dans la P
 Trois invitations illustrent attente, expiration et acceptation. Deux suggestions
 de préférences et deux suggestions de compétences complètent les interfaces.
 
-Les modèles techniques ont également des exemples : abonnements Push `.invalid`
-non livrables, sessions de confirmation sans authentification, compteurs anti-abus
+Les modèles techniques ont également des exemples : sessions de confirmation sans authentification, compteurs anti-abus
 expirés et journal d’initialisation explicitement fictif. Aucun envoi réel n’a lieu.
 Voir [les compteurs et les limites détaillées](../../../docs/PREVIEW_DATASET.md).
 

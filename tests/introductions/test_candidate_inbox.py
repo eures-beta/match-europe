@@ -22,7 +22,7 @@ class CandidateInboxTests(TestCase):
         call_command('seed_test_accounts', minimal=True, stdout=StringIO())
 
     def setUp(self):
-        self.user = prepared_user('candidate-pwa')
+        self.user = prepared_user('candidate-profile-complete')
         self.match = CandidateOfferMatch.objects.get(candidate__user=self.user)
         record_review(
             prepared_user('adviser'),
@@ -90,7 +90,7 @@ class CandidateInboxTests(TestCase):
         self.assertFalse(self.review.profile_sharings.exists())
 
     def test_offer_cards_do_not_expose_another_candidates_reviews(self):
-        other = prepared_user('candidate-pwa-replay')
+        other = prepared_user('candidate-profile-incomplete')
         self.client.force_login(other)
         page = self.client.get(self.url)
         self.assertNotIn(

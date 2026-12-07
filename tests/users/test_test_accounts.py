@@ -54,7 +54,7 @@ class TestAccountAccessTests(TestCase):
         self.seed()
         self.seed()
         self.assertEqual(CandidateOfferReview.objects.count(), 1)
-        for key in ('candidate-pwa', 'candidate-pwa-replay'):
+        for key in ('candidate-profile-complete', 'candidate-profile-incomplete'):
             client = Client()
             response = client.post(
                 reverse('test_account_sign_in'), {'account': key}, follow=True
@@ -62,7 +62,7 @@ class TestAccountAccessTests(TestCase):
             self.assertEqual(response.request['PATH_INFO'], '/candidate/profile/')
             user = prepared_user(key)
             self.assertEqual(client.session['_auth_user_id'], str(user.pk))
-            if key == 'candidate-pwa-replay':
+            if key == 'candidate-profile-incomplete':
                 from eures_beta.introductions.offer_review_services import review_state
 
                 confirmation = CandidateOfferReview.objects.get(
@@ -79,23 +79,20 @@ class TestAccountAccessTests(TestCase):
         ALBERT_SIMULATED=True,
     )
     def test_web_dialogue_starts_after_validation_without_push(self):
-        from unittest.mock import patch
         from eures_beta.introductions.models import CandidateOfferReview
         from eures_beta.www.adviser.matching import pending_pairs
 
         self.seed()
-        user = prepared_user('candidate-pwa')
+        user = prepared_user('candidate-profile-complete')
         match = pending_pairs().get(candidate__user=user)
         adviser = Client()
         adviser.force_login(prepared_user('adviser'))
         detail = reverse('adviser_match', args=[match.pk])
-        with patch('eures_beta.candidates.push.notify') as push:
-            with self.captureOnCommitCallbacks(execute=True):
-                response = adviser.post(
-                    detail, {'action': 'retained', 'evaluation': match.evaluation_id}
-                )
-            self.assertEqual(response.status_code, 302)
-            push.assert_not_called()
+        with self.captureOnCommitCallbacks(execute=True):
+            response = adviser.post(
+                detail, {'action': 'retained', 'evaluation': match.evaluation_id}
+            )
+        self.assertEqual(response.status_code, 302)
         review = CandidateOfferReview.objects.get(match=match)
         self.assertEqual(review.email_status, 'disabled')
         candidate = Client()
@@ -108,40 +105,6 @@ class TestAccountAccessTests(TestCase):
         page = candidate.post(dialogue, {'action': 'start_now'}, follow=True)
         self.assertEqual(page.status_code, 200)
         self.assertEqual(page.context['current']['kind'], 'occupation')
-
-    @override_settings(ALBERT_SIMULATED=True)
-    def test_web_profile_is_universal_and_push_subscription_is_optional(self):
-        from unittest.mock import patch
-        from eures_beta.candidates import push
-        from eures_beta.introductions.models import CandidateOfferReview
-        from eures_beta.www.adviser.matching import pending_pairs, record_review
-
-        self.seed()
-        user = prepared_user("candidate-pwa")
-        user.email = "candidate@example.org"
-        user.save(update_fields=["email"])
-        adviser = prepared_user("adviser")
-        match = pending_pairs().get(candidate__user=user)
-        with patch.object(push, "notify") as notify:
-            for environment in ("local", "preview", "production"):
-                with (
-                    self.subTest(environment=environment),
-                    self.settings(
-                        DJANGO_ENVIRONMENT=environment, DEMO_ACCOUNTS_ENABLED=False
-                    ),
-                ):
-                    self.assertTrue(push.available())
-                    self.client.force_login(user)
-                    page = self.client.get(reverse("candidate_profile"))
-                    self.assertTemplateUsed(page, "candidates/profile.html")
-                    self.assertNotContains(
-                        page, reverse("candidate_push_subscriptions")
-                    )
-            with self.captureOnCommitCallbacks(execute=True):
-                record_review(adviser, match, match.evaluation_id, "retained")
-                notify.assert_not_called()
-            notify.assert_not_called()
-            self.assertTrue(CandidateOfferReview.objects.filter(match=match).exists())
 
     @override_settings(DJANGO_ENVIRONMENT='local')
     def test_seed_is_idempotent_and_preserves_edits(self):
@@ -170,7 +133,7 @@ class TestAccountAccessTests(TestCase):
         from eures_beta.candidates.models import CandidateProfile
         from eures_beta.matching.models import CandidateOfferMatch
         from eures_beta.introductions.models import CandidateOfferReview
-        from eures_beta.users.test_accounts import PWA_ACCOUNTS
+        from eures_beta.users.test_accounts import CANDIDATE_ACCOUNTS
 
         identities = None
         for environment in ('local', 'preview'):
@@ -187,7 +150,7 @@ class TestAccountAccessTests(TestCase):
                 self.assertEqual(CandidateProfile.objects.count(), 5)
                 self.assertEqual(CandidateOfferMatch.objects.count(), 5)
                 self.assertEqual(CandidateOfferReview.objects.count(), 1)
-                for key in PWA_ACCOUNTS:
+                for key in CANDIDATE_ACCOUNTS:
                     self.assertIsNotNone(prepared_user(key))
         self.assertEqual(len(mail.outbox), 0)
 
@@ -390,8 +353,8 @@ class TestAccountAccessTests(TestCase):
                     [
                         'adviser',
                         'employer',
-                        'candidate-pwa',
-                        'candidate-pwa-replay',
+                        'candidate-profile-complete',
+                        'candidate-profile-incomplete',
                         'staff',
                         'admin',
                     ],

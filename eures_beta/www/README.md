@@ -10,13 +10,13 @@ Les modèles, services, validations partagées et commandes restent dans les app
 
 - [accounts/](accounts/) — Connexion, déconnexion, compte et orientation vers le tableau de bord du rôle connecté.
 - [adviser/](adviser/) — Écrans du conseiller : suivi des rapprochements et historique ; les invitations ont leur propre paquet web.
-- [candidate/](candidate/) — Accueil, questionnaire, confirmation, profil et installation PWA du candidat.
+- [candidate/](candidate/) — Accueil, questionnaire, confirmation, profil du candidat.
 - [employer/](employer/) — Import, relecture, offres et tableau de bord de l’employeur.
 - [invitations/](invitations/) — Acceptation et préparation des invitations ; les comptes et invitations restent dans leur domaine métier.
 - [matching/](matching/) — Pages de rapprochement, confirmations par offre et conversations partagées.
 - [occupations/](occupations/) — Adaptateur HTTP de la recherche de métiers ; le catalogue et son moteur restent dans occupations.
 - [skills/](skills/) — Adaptateur HTTP des suggestions de compétences ; les références et services restent dans skills.
-- [public/](public/) — Accueil et pages publiques, manifeste PWA, service worker et redirections des anciennes adresses.
+- [public/](public/) — Accueil et pages publiques et redirections des anciennes adresses.
 
 ## Fichiers
 

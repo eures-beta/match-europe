@@ -1,5 +1,4 @@
 from io import StringIO
-from unittest.mock import patch
 
 from django.core.management import call_command
 from django.test import TestCase, override_settings
@@ -18,10 +17,8 @@ class DemoBannerTests(TestCase):
     def setUpTestData(cls):
         call_command('seed_test_accounts', minimal=True, stdout=StringIO())
 
-    @patch('eures_beta.candidates.push.available', return_value=True)
-    @patch('eures_beta.candidates.push.public_key', return_value='fictional-push-key')
-    def test_candidate_web_profile_and_selector_keep_the_demo_banner(self, *mocks):
-        self.client.force_login(prepared_user('candidate-pwa'))
+    def test_candidate_web_profile_and_selector_keep_the_demo_banner(self):
+        self.client.force_login(prepared_user('candidate-profile-complete'))
         for language in ('fr', 'en', 'de'):
             for route in ('candidate_profile', 'test_accounts'):
                 with self.subTest(language=language, route=route):
@@ -35,10 +32,8 @@ class DemoBannerTests(TestCase):
                         self.assertTemplateUsed(response, 'candidates/profile.html')
 
     @override_settings(DEMO_ACCOUNTS_ENABLED=False, DJANGO_ENVIRONMENT='production')
-    @patch('eures_beta.candidates.push.available', return_value=True)
-    @patch('eures_beta.candidates.push.public_key', return_value='fictional-push-key')
-    def test_production_profile_has_no_demo_banner_or_demo_styles(self, *mocks):
-        self.client.force_login(prepared_user('candidate-pwa'))
+    def test_production_profile_has_no_demo_banner_or_demo_styles(self):
+        self.client.force_login(prepared_user('candidate-profile-complete'))
         response = self.client.get(reverse('candidate_profile'))
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, 'class="test-accounts-banner"')

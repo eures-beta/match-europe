@@ -49,16 +49,6 @@
       </form>
     {% elif thread.state == "requested" %}
       <p>{% translate "Waiting for the candidate’s agreement." %}</p>
-      {% if can_resend %}
-        <form method="post">
-          {% csrf_token %}
-          <button class="btn btn-primary"
-                  name="action"
-                  value="resend"
-                  type="submit">{% translate "Resend notification" %}</button>
-        </form>
-      {% endif %}
-      {% if push_result %}<p role="status">{{ push_result }}</p>{% endif %}
     {% elif thread.state == "declined" %}
       <p>{% translate "The candidate declined the shared conversation." %}</p>
     {% elif thread.state == "approved" %}

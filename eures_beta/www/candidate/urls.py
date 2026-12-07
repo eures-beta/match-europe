@@ -3,7 +3,6 @@ from eures_beta.www.matching import offer_reviews, dialogue
 from eures_beta.www.candidate import (
     landing,
     journey,
-    push,
     registration as registration_views,
 )
 
@@ -23,11 +22,6 @@ urlpatterns = [
         'candidate/offer-reviews/<int:pk>/dialogue/',
         dialogue.conversation,
         name='candidate_offer_dialogue',
-    ),
-    path(
-        'candidate/push-subscriptions/',
-        push.subscribe,
-        name='candidate_push_subscriptions',
     ),
     path(
         'candidate/profile/compare/',
@@ -51,6 +45,5 @@ urlpatterns = [
         name='candidate_profile_edit',
     ),
     path('candidate/prepare/', journey.journey, name='candidate_prepare'),
-    path('candidate/install-pwa/', landing.install_pwa, name='candidate_install_pwa'),
     path('candidate/', landing.landing, name='candidate_landing'),
 ]
