@@ -8,7 +8,7 @@ from django.utils.translation import gettext as _
 
 from eures_beta.candidates.forms import ConditionsForm, MobilityForm, ProjectForm
 from eures_beta.candidates import registration
-from eures_beta.matching import dialogue_scope as service
+from eures_beta.introductions import dialogue_scope as service
 
 
 def question(row):

@@ -3,7 +3,7 @@
 from django.utils.translation import gettext as _
 
 from eures_beta.candidates.forms import ConditionsForm
-from eures_beta.matching import offer_review_services
+from eures_beta.introductions import offer_review_services
 from django.utils.translation import gettext_lazy
 
 ADVISER_LABEL = 'Eric Barthélémy'

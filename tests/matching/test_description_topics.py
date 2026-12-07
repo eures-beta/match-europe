@@ -7,11 +7,10 @@ from django.test import SimpleTestCase, TestCase, Client, override_settings
 from django.urls import reverse
 
 from eures_beta.integrations import albert
-from eures_beta.matching import (
-    description_topics as topics,
-    offer_review_services as service,
-)
-from eures_beta.matching.models import CandidateOfferMatch, CandidateProfileSharing
+from eures_beta.introductions import offer_review_services as service
+from eures_beta.matching import description_topics as topics
+from eures_beta.introductions.models import CandidateProfileSharing
+from eures_beta.matching.models import CandidateOfferMatch
 from eures_beta.matching.services import calculate, StaleEvaluation
 from eures_beta.skills.job_details import reusable, text_topic_reference
 from eures_beta.users.models import User
@@ -311,7 +310,7 @@ class TopicConversationTests(TestCase):
         )
 
     def test_both_conversation_surfaces_show_sources_in_three_languages(self):
-        from eures_beta.matching.dialogue_journey import enter
+        from eures_beta.introductions.dialogue_journey import enter
 
         enter(self.user, self.review.pk, 'start_now')
         self.prepare()

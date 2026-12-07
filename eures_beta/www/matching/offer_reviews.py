@@ -551,7 +551,7 @@ def inbox_groups(entries):
 @sensitive_post_parameters()
 @require_http_methods(['GET', 'POST'])
 def dialogue(request, pk):
-    from eures_beta.matching.dialogue_journey import questions_complete
+    from eures_beta.introductions.dialogue_journey import questions_complete
 
     obj = get_object_or_404(
         service.candidate_reviews(request.user).select_related(

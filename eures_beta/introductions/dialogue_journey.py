@@ -5,7 +5,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from . import offer_review_services as reviews
-from .services import StaleEvaluation
+from eures_beta.matching.services import StaleEvaluation
 
 
 def started(review):

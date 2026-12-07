@@ -7,7 +7,7 @@ from django.db import transaction
 from eures_beta.candidates import registration
 from eures_beta.candidates.schedule_rules import DAYS, inconsistent_conditions
 from . import offer_review_services as reviews
-from .services import StaleEvaluation
+from eures_beta.matching.services import StaleEvaluation
 
 SALT = 'matching.dialogue.scope.v1'
 MAX_AGE = 900

@@ -5,8 +5,9 @@ from django.test import TestCase, Client, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from eures_beta.matching import offer_review_services as service
-from eures_beta.matching.models import CandidateOfferMatch, CandidateProfileSharing
+from eures_beta.introductions import offer_review_services as service
+from eures_beta.introductions.models import CandidateProfileSharing
+from eures_beta.matching.models import CandidateOfferMatch
 from eures_beta.matching.services import calculate
 from eures_beta.occupations.unified import canonical
 from eures_beta.skills.common_source import source_for

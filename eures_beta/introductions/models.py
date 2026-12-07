@@ -57,6 +57,11 @@ class CandidateOfferReview(models.Model):
     summary = models.JSONField(default=dict, blank=True)
     dialogue_progress = models.JSONField(default=dict, blank=True)
 
+    def confirmed_values(self):
+        from .offer_review_services import confirmed_values
+
+        return confirmed_values(self)
+
     def save(self, *args, **kwargs):
         validate_user_roles(
             self, requested_by_adviser='adviser', assigned_to_adviser='adviser'

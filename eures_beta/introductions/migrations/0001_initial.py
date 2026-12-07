@@ -63,7 +63,10 @@ class Migration(migrations.Migration):
                             models.CharField(blank=True, max_length=64),
                         ),
                         ('summary', models.JSONField(blank=True, default=dict)),
-                        ('dialogue_progress', models.JSONField(blank=True, default=dict)),
+                        (
+                            'dialogue_progress',
+                            models.JSONField(blank=True, default=dict),
+                        ),
                         (
                             'workflow_state',
                             models.CharField(
