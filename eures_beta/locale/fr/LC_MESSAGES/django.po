@@ -10546,3 +10546,9 @@ msgstr "Conclusion"
 #, python-format
 msgid "Select %s to view"
 msgstr "Sélectionnez l’objet %s à consulter"
+
+#: eures_beta/introductions/templates/introductions/dialogue.html:144
+#: eures_beta/occupations/templates/occupations/continuous.html:8
+#: eures_beta/templates/users/adviser_conversation.html:128
+msgid "This is taking longer than usual. Thank you for your patience."
+msgstr "Cela prend plus de temps que prévu. Merci de votre patience."

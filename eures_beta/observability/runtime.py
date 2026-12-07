@@ -24,6 +24,7 @@ STAGES = frozenset(
         'document_extract',
         'geocode',
         'external_submission',
+        'albert_completion',
         'import_save',
     }
 )
