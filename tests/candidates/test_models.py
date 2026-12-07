@@ -118,7 +118,7 @@ class CandidateProfileTests(TestCase):
         with transaction.atomic(), self.assertRaises(IntegrityError):
             CandidateProfile.objects.filter(pk=profile.pk).update(user=employer)
 
-    def test_admin_only_exposes_metadata(self):
+    def test_admin_exposes_profile_in_read_only_mode(self):
         profile = self.profile()
         profile.save()
         operator = get_user_model().objects.create_superuser(
@@ -127,9 +127,8 @@ class CandidateProfileTests(TestCase):
         request = RequestFactory().get('/admin/')
         request.user = operator
         model_admin = admin.site._registry[CandidateProfile]
-        self.assertEqual(model_admin.list_display, ('id', 'created_at', 'updated_at'))
         self.assertTrue(model_admin.has_view_permission(request))
-        self.assertFalse(model_admin.has_view_permission(request, profile))
+        self.assertTrue(model_admin.has_view_permission(request, profile))
         self.assertFalse(model_admin.has_add_permission(request))
         self.assertFalse(model_admin.has_change_permission(request, profile))
         self.assertFalse(model_admin.has_delete_permission(request, profile))
