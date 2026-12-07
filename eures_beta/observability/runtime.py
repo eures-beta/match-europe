@@ -1,5 +1,6 @@
 """Bounded, content-free request telemetry shared with the Gunicorn abort hook."""
 
+from collections.abc import Callable
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -67,6 +68,7 @@ class RequestStats:
     stages: dict = field(default_factory=dict)
     active_stages: list = field(default_factory=list)
     lock: RLock = field(default_factory=RLock)
+    resolve_account_id: Callable[[], int | None] | None = None
 
     def fields(self):
         with self.lock:
@@ -141,11 +143,19 @@ def stage(name):
                 item['duration_ms'] = round(item['duration_ms'] + duration, 3)
                 item['failed_count'] += int(failed)
         if is_albert and duration >= ALBERT_SLOW_MS:
+            account_id = None
+            if stats is not None and stats.resolve_account_id is not None:
+                try:
+                    account_id = stats.resolve_account_id()
+                except Exception:
+                    # Resolving an optional diagnostic field must not break the call.
+                    pass
             emit(
                 'albert_call_slow',
                 {
                     'duration_ms': round(duration, 3),
                     'transport_failed': failed,
+                    'account_id': account_id,
                     'route': stats.route if stats is not None else None,
                     'request_id': stats.request_id if stats is not None else None,
                 },

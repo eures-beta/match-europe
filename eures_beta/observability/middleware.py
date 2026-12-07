@@ -41,7 +41,16 @@ class RequestMetricsMiddleware(MiddlewareMixin):
             in {'GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'}
             else 'OTHER'
         )
-        stats = RequestStats(request_id, method, sampled)
+
+        def resolve_account_id():
+            user = getattr(request, 'user', None)
+            if user is not None and user.is_authenticated:
+                return user.pk
+            return None
+
+        stats = RequestStats(
+            request_id, method, sampled, resolve_account_id=resolve_account_id
+        )
         cpu_started = thread_time()
         request._performance_stats = stats
         token = current_request.set(stats)

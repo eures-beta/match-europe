@@ -81,6 +81,7 @@ class RequestTests(SimpleTestCase):
     @override_settings(REQUEST_METRICS_SAMPLE_RATE=0, REQUEST_METRICS_SLOW_MS=10000)
     def test_slow_albert_call_is_logged_without_sampling_the_request(self):
         def view(request):
+            request.user = SimpleNamespace(is_authenticated=True, pk=42)
             with stage('albert_completion'):
                 pass
             return HttpResponse()
@@ -95,6 +96,7 @@ class RequestTests(SimpleTestCase):
         self.assertEqual(event['request_id'], response['X-Request-ID'])
         self.assertEqual(event['route'], 'safe_route')
         self.assertEqual(event['duration_ms'], 3000)
+        self.assertEqual(event['account_id'], 42)
         self.assertFalse(event['transport_failed'])
 
     def test_slow_albert_failure_without_request_context_is_logged(self):
@@ -108,6 +110,7 @@ class RequestTests(SimpleTestCase):
         (event,) = self.events(logs)
         self.assertTrue(event['transport_failed'])
         self.assertIsNone(event['request_id'])
+        self.assertIsNone(event['account_id'])
         self.assertEqual(event['duration_ms'], 4000)
         self.assertNotIn('private exception text', json.dumps(event))
 
