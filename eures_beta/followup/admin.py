@@ -4,7 +4,7 @@ from eures_beta.users.admin_base import (
     BusinessAdmin,
     matching_label,
     offer_label,
-    person_label,
+    candidate_label,
 )
 from .models import MatchConclusion, MatchFollowup, JobOfferSupport, CandidateSupport
 
@@ -48,4 +48,4 @@ class CandidateSupportAdmin(SupportAdmin):
         description=_('Candidate'), ordering='candidate_profile__user__first_name'
     )
     def subject(self, obj):
-        return person_label(obj.candidate_profile.user)
+        return candidate_label(obj.candidate_profile)

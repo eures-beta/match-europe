@@ -2,7 +2,7 @@
 
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
-from eures_beta.users.admin_base import BusinessAdmin, person_label
+from eures_beta.users.admin_base import BusinessAdmin, candidate_label
 from .models import CandidateProfile, CandidateProfileReviewSuggestion
 
 
@@ -14,7 +14,7 @@ class CandidateProfileAdmin(BusinessAdmin):
 
     @admin.display(description=_('Candidate'), ordering='user__first_name')
     def candidate_name(self, obj):
-        return person_label(obj.user)
+        return candidate_label(obj)
 
 
 @admin.register(CandidateProfileReviewSuggestion)
@@ -25,4 +25,4 @@ class CandidateProfileReviewSuggestionAdmin(BusinessAdmin):
 
     @admin.display(description=_('Candidate'), ordering='candidate__user__first_name')
     def candidate_name(self, obj):
-        return person_label(obj.candidate.user)
+        return candidate_label(obj.candidate)
