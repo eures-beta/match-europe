@@ -337,7 +337,9 @@ def questions(review):
             askable=presented['askable'],
         )
     )
-    from .description_topics import questions as description_questions
+    from eures_beta.matching.description_topics import (
+        questions as description_questions,
+    )
 
     rows.extend(description_questions(match.offer, match.candidate))
     languages = [r for r in rows if r['kind'] == 'language' and r['askable']]

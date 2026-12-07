@@ -69,17 +69,17 @@ class EmployerConsentTests(SimpleTestCase):
         )
 
     @patch(
-        'eures_beta.matching.employer_consent.access.can_change_match',
+        'eures_beta.introductions.employer_consent.access.can_change_match',
         return_value=True,
     )
     @patch(
-        'eures_beta.matching.employer_consent.review_workflow.current',
+        'eures_beta.introductions.employer_consent.review_workflow.current',
         return_value=True,
     )
     def test_employer_can_be_sounded_before_validation_but_introduction_is_blocked(
         self, current, permission
     ):
-        from eures_beta.matching.employer_consent import (
+        from eures_beta.introductions.employer_consent import (
             can_prepare,
             introduction_consent,
         )

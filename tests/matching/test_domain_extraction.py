@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from eures_beta.matching.migrations._domain_transfer import DOMAIN_MODELS
 
-BEFORE = ('matching', '0034_merge_employer_review_and_followup')
+BEFORE = ('matching', '0035_candidateofferreview_dialogue_progress')
 AFTER = ('matching', '0036_complete_domain_extraction')
 
 
@@ -103,7 +103,10 @@ class DomainExtractionMigrationTests(TransactionTestCase):
             candidate=profile, offer=offer, candidate_facts={'kept': True}
         )
         review = get('matching', 'CandidateOfferReview').objects.create(
-            match=match, requested_by_adviser=adviser, summary={'kept': 'review'}
+            match=match,
+            requested_by_adviser=adviser,
+            summary={'kept': 'review'},
+            dialogue_progress={'entered': True},
         )
         get('matching', 'CandidateOfferReviewEvent').objects.create(
             review=review,

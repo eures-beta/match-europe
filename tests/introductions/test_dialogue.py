@@ -44,7 +44,7 @@ class DialogueTests(TestCase):
         )
         self.url = reverse('candidate_offer_dialogue', args=[self.obj.pk])
         self.client.force_login(self.user)
-        from eures_beta.matching import dialogue_journey
+        from eures_beta.introductions import dialogue_journey
 
         dialogue_journey.enter(self.user, self.obj.pk, 'start_now')
 
@@ -569,7 +569,7 @@ class DialogueTests(TestCase):
         self.assertFalse(self.obj.profile_sharings.exists())
 
     def test_general_contract_refusal_removes_the_candidate_contract_code(self):
-        from eures_beta.matching import dialogue_scope
+        from eures_beta.introductions import dialogue_scope
 
         self.match.candidate.contract_types = ['permanent', 'fixed']
         self.match.candidate.save()

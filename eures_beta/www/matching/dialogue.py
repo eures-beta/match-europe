@@ -28,7 +28,7 @@ from eures_beta.www.accounts.views import selected_language
 from eures_beta.candidates import registration
 from eures_beta.candidates.forms import KEY, SCHEMA, SCHEDULE_PERIODS, MobilityForm
 from . import dialogue_content, dialogue_scope
-from eures_beta.matching import dialogue_scope as scope_service
+from eures_beta.introductions import dialogue_scope as scope_service
 
 
 class ReplyForm(forms.Form):
