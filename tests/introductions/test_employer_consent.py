@@ -92,7 +92,7 @@ class EmployerConsentTests(SimpleTestCase):
 
     def test_single_unasked_language_is_not_presented_as_candidate_disagreement(self):
         row = dict(askable=True, skip_confirmation=True, answer=None)
-        with patch('eures_beta.matching.dialogue_albert.complete') as model:
+        with patch('eures_beta.introductions.dialogue_albert.complete') as model:
             self.assertEqual(draft_questions([row], 'fr'), [])
             model.assert_not_called()
 
