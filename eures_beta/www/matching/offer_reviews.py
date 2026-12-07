@@ -26,24 +26,6 @@ from eures_beta.introductions import (
 from eures_beta.matching.services import StaleEvaluation
 from eures_beta.matching.presentation import readable_date
 
-LABELS = {
-    'occupation': _('Occupation interest'),
-    'employer': _('Employer interest'),
-    'skill': _('Declared skill'),
-    'skills': _('Declared skills'),
-    'language': _('Language level'),
-    'languages': _('Languages'),
-    'mobility': _('Workplace and mobility'),
-    'availability': _('Start date'),
-    'schedule': _('Required time slots'),
-    'permit': _('Required authorisation'),
-    'permits': _('Driving licences and authorisations'),
-    'work_condition': _('Working condition'),
-    'work_conditions': _('Working conditions'),
-    'contract': _('Contract'),
-    'salary': _('Salary'),
-    'working_time': _('Working time'),
-}
 ANSWERS = [
     ('yes', _('Yes, this is still correct for this offer')),
     ('conditional', _('Yes, under conditions')),
@@ -300,7 +282,7 @@ def display_rows(rows, language):
         return text(choices.get(value, value))
 
     for row in rows:
-        row['label'] = LABELS[row['kind']]
+        row['label'] = service.QUESTION_LABELS[row['kind']]
         row['declared'] = [
             (fields[name].label, declared(name, value))
             for name, value in row['presented']['declared'].items()

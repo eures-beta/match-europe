@@ -323,6 +323,7 @@ class ReadOnlyAdminTests(TestCase):
         self.assertContains(page, str(self.offer.pk))
 
     def test_business_lists_use_readable_links_and_details_show_safe_data(self):
+        self.client.cookies['django_language'] = 'en'
         for record, label in (
             (self.candidate, 'Sam Durand'),
             (self.offer, 'Fictional offer'),
@@ -351,3 +352,15 @@ class ReadOnlyAdminTests(TestCase):
         self.assertContains(answer_page, 'Daytime')
         self.assertNotContains(answer_page, 'never-show-answer-fingerprint')
         self.assertNotContains(answer_page, 'never-show-answer-token')
+
+    def test_answer_labels_follow_the_admin_language(self):
+        for language, prefix in (
+            ('fr', 'Durée du travail'),
+            ('de', 'Arbeitszeit'),
+        ):
+            with self.subTest(language=language):
+                self.client.cookies['django_language'] = language
+                page = self.client.get(self.url(self.answer, 'change'))
+                self.assertEqual(
+                    page.context['subtitle'], f'{prefix} · Sam Durand · Fictional offer'
+                )
