@@ -15,8 +15,7 @@
 
 Un Kio vaut 1 024 octets ; les accents comptent en UTF-8, pas comme un seul octet.
 La chaîne d'AGENTS applicables à un dossier reste sous 20 Kio, overrides compris.
-Ce budget réserve de la marge sous la limite Codex par défaut de 32 Kio ;
-il ne prouve pas ce qu'un autre outil charge ni ce qu'un agent a effectivement lu.
+Ce budget limite la taille des consignes chargées au démarrage. Les limites et le comportement de lecture varient selon l’outil.
 
 Ces maxima ne sont pas des objectifs. Les guides techniques, licences tierces
 et catalogues n'ont pas un plafond uniforme : scinder un guide quand cela améliore
@@ -63,6 +62,6 @@ une hausse de budget reste une modification explicite à justifier en revue.
 Ne pas tronquer automatiquement le texte : les règles utiles doivent être préservées.
 
 Les skills du dépôt sont dans [ce dossier](../.agents/skills/).
-Codex découvre leurs métadonnées puis charge les instructions du skill sélectionné.
-Ils ne remplacent ni les règles impératives du fichier racine ni une autorisation
+Lire le `SKILL.md` indiqué pour la tâche. La découverte automatique dépend de l’outil utilisé.
+Les skills ne remplacent ni les règles impératives du fichier racine ni une autorisation
 d'agir, et leur présence ne garantit pas la notification d'une session déjà ouverte.

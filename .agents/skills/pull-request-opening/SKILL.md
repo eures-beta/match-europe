@@ -53,5 +53,13 @@ sécuriser d'abord les bases concernées selon la maintenance de pile. Si la
 correction exige de changer le travail d'autrui, coordonner ou signaler le blocage.
 Ces deux lectures réduisent les courses ; elles ne constituent pas un verrou GitHub.
 
-Assigner au demandeur identifié, demander la relecture selon AGENTS.md et
+Assigner au demandeur identifié, demander la relecture à `dejafait` et
 signaler les refus. Fournir le lien et les vérifications, sans fusionner.
+
+## Consignes complémentaires
+
+- GitHub : `make pr-description PR=…`, puis lire le fichier produit ; CI :
+  `make ci-status RUN=…` et `make ci-errors RUN=…`. Voir le guide des agents.
+- Décrire le rôle utilisateur, changements, données/modèles/migrations, tests
+  exécutés et limites. Si le modèle est inaccessible, le signaler et utiliser
+  Pourquoi, Comment, À vérifier, Comment tester, sans inventer son contenu.
