@@ -7,7 +7,7 @@ from time import thread_time
 from uuid import uuid4
 
 from django.conf import settings
-from django.db import connections
+from django.db import DatabaseError, connections
 from django.utils.deprecation import MiddlewareMixin
 
 from .runtime import (
@@ -18,6 +18,17 @@ from .runtime import (
     label,
     registry_lock,
 )
+
+
+def authenticated_account_fields(request):
+    user = getattr(request, 'user', None)
+    try:
+        if user is not None and user.is_authenticated:
+            return {'account_id': user.pk, 'account_is_staff': user.is_staff}
+    except DatabaseError:
+        # Authentication may itself be unavailable during a database incident.
+        pass
+    return {}
 
 
 class RequestMetricsMiddleware(MiddlewareMixin):
@@ -71,6 +82,8 @@ class RequestMetricsMiddleware(MiddlewareMixin):
             current_request.reset(token)
             stats.cpu_ms = round((thread_time() - cpu_started) * 1000, 3)
             fields = stats.fields()
+            if status == 500 and settings.DJANGO_ENVIRONMENT == 'production':
+                fields.update(authenticated_account_fields(request))
             slow = fields['duration_ms'] >= settings.REQUEST_METRICS_SLOW_MS
             if sampled or slow or status >= 400:
                 emit(
