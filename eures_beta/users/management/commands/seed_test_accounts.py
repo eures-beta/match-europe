@@ -8,7 +8,7 @@ from eures_beta.matching.models import CandidateOfferMatch
 from eures_beta.users.models import User
 from eures_beta.users.test_accounts import (
     ACCOUNTS,
-    PWA_ACCOUNTS,
+    CANDIDATE_ACCOUNTS,
     enabled,
     fictional_database,
     prepared_user,
@@ -41,7 +41,7 @@ class Command(BaseCommand):
 
             report(self.stdout)
             return
-        accounts = {**ACCOUNTS, **PWA_ACCOUNTS}
+        accounts = {**ACCOUNTS, **CANDIDATE_ACCOUNTS}
         for key, specification in accounts.items():
             if (
                 User.objects.filter(email__iexact=specification['email']).exists()
@@ -70,9 +70,10 @@ class Command(BaseCommand):
         consolidate_employers()
         call_command('sync_group_and_perms', stdout=self.stdout)
         call_command('seed_matching_trial', stdout=self.stdout)
-        # Leave a separate, answered fixture ready for the invitation push trial.
+        # Leave a separate, answered fixture ready for the invitation trial.
         match = CandidateOfferMatch.objects.get(
-            candidate__user=users['candidate-pwa-replay'], offer__source_kind='matching'
+            candidate__user=users['candidate-profile-incomplete'],
+            offer__source_kind='matching',
         )
         if (
             match.decision == 'pending'

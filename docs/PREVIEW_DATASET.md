@@ -29,7 +29,6 @@ ensuite changent ces nombres. Les tables intermédiaires automatiques sont exclu
 | CandidateSupport | 0 | 5 |
 | JobOfferSupport | 0 | 16 |
 | CandidateProfileReviewSuggestion | 0 | 2 |
-| CandidatePushSubscription | 0 | 2 |
 | Invitation | 0 | 3 |
 | OccupationSkillSuggestion | 0 | 2 |
 | Session | 0 | 2 |
@@ -70,9 +69,6 @@ calculé, décidé ou doté d’une revue n’est plus avancé automatiquement :
 de l’utilisateur sont conservés. Les créations utilisent les services métier
 pour calculs, décisions, réponses, accords et historique des revues.
 
-- Les deux abonnements Push appartiennent aux candidats hors sélecteur, avec des
-  destinations `.invalid` rejetées par le transport. Ils ne représentent pas un
-  consentement du navigateur ni une livraison effective.
 - Deux sessions de confirmation ne contiennent aucune identité authentifiée.
   Leur expiration suit la durée de confirmation de l’application.
 - Deux compteurs anti-abus expirés ne bloquent aucun compte.
@@ -82,7 +78,7 @@ pour calculs, décisions, réponses, accords et historique des revues.
 - Les dates d’envoi des invitations sont fictives : aucun message n’a été envoyé.
 
 Le nettoyage normal peut retirer sessions et compteurs. Une page étrangère au
-rôle connecté reste inaccessible. Albert, les e-mails, Push et l’import d’un vrai
+rôle connecté reste inaccessible. Albert, les e-mails et l’import d’un vrai
 PDF restent à tester séparément. Les textes des exemples sont français ; les
 interfaces conservent leurs traductions FR/EN/DE.
 

@@ -10,10 +10,8 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from eures_beta.planning.models import StaffDailyAvailability
-from eures_beta.candidates import push
 from eures_beta.candidates.models import (
     CandidateProfileReviewSuggestion,
-    CandidatePushSubscription,
 )
 from eures_beta.employers.models import JobOffer
 from eures_beta.introductions.models import (
@@ -61,7 +59,7 @@ class PreviewDataTests(TestCase):
 
     def test_every_active_model_has_records_and_reseeding_preserves_all_rows(self):
         counts = model_counts()
-        self.assertEqual(len(counts), 29)
+        self.assertEqual(len(counts), 28)
         self.assertEqual(counts['planning.StaffDailyAvailability'], 1)
         self.assertFalse(
             {label: count for label, count in counts.items() if count == 0}
@@ -158,7 +156,7 @@ class PreviewDataTests(TestCase):
             self.assertEqual(len({row['offer'] for row in suggestion.evidence}), 3)
 
     def test_selectable_accounts_have_owned_records_and_private_conversations(self):
-        for key in ('candidate-pwa', 'candidate-pwa-replay'):
+        for key in ('candidate-profile-complete', 'candidate-profile-incomplete'):
             user = prepared_user(key)
             self.client.force_login(user)
             page = self.client.get(reverse('candidate_offer_inbox'))
@@ -241,18 +239,9 @@ class PreviewDataTests(TestCase):
         for thread in CandidateOfferConversation.objects.all():
             self.assertTrue(review_workflow.current(thread.offer_review))
 
-    def test_push_fixtures_are_undeliverable_and_sessions_are_not_authentication(self):
+    def test_seeded_sessions_are_not_authentication(self):
         from django.contrib.sessions.models import Session
 
-        for subscription in CandidatePushSubscription.objects.all():
-            self.assertFalse(push.valid_endpoint(subscription.endpoint))
-            with patch(
-                'requests.sessions.Session.request',
-                side_effect=AssertionError('No Push to fixture endpoints'),
-            ):
-                self.assertFalse(
-                    push.send(subscription.candidate, {'body': 'Fictional'})
-                )
         for session in Session.objects.all():
             self.assertNotIn('_auth_user_id', session.get_decoded())
 

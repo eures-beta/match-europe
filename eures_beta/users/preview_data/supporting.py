@@ -11,7 +11,7 @@ from django.contrib.sessions.backends.db import SessionStore
 from django.contrib.sessions.models import Session
 from django.utils import timezone
 
-from eures_beta.candidates.models import CandidateProfile, CandidatePushSubscription
+from eures_beta.candidates.models import CandidateProfile
 from eures_beta.candidates.pending import PAYLOAD, session_key
 from eures_beta.employers.models import EmployerProfile, JobOffer
 from eures_beta.invitations.models import Invitation
@@ -60,22 +60,6 @@ def seed_supporting_data(users):
             defaults={
                 'status': 'ready',
                 'skill_uris': [item['skillUri'] for item in card['keySkills'][:3]],
-            },
-        )
-    # These reserved invalid endpoints cannot pass the real Push host allowlist.
-    # Use non-selector profiles so the two selectable candidates can opt in normally.
-    for key in ('date', 'schedule'):
-        profile = CandidateProfile.objects.get(
-            user__email=key + '@matching-trial.invalid'
-        )
-        CandidatePushSubscription.objects.get_or_create(
-            candidate=profile,
-            defaults={
-                'endpoint': f'https://push.preview-dataset.invalid/{key}',
-                'keys': {
-                    'p256dh': 'fictional-not-a-browser-key',
-                    'auth': 'fictional-not-a-browser-secret',
-                },
             },
         )
     for key in ('draft-a', 'draft-b'):

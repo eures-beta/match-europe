@@ -326,13 +326,8 @@ class CandidateRegistrationTests(TestCase):
         restored = mobile.post(reverse('magic_confirm'), secure=True, follow=True)
         self.assertEqual(restored.request['PATH_INFO'], reverse('candidate_profile'))
         self.assertNotContains(restored, 'data-install-pwa-handoff')
-        self.assertNotContains(restored, 'data-install-pwa-phone')
-        secured_profile = mobile.get(reverse('candidate_profile'), secure=True)
-        self.assertNotContains(
-            secured_profile, 'https://testserver/candidate/install-pwa/?lang='
-        )
         self.assertContains(restored, 'Fictional candidate')
-        self.assertContains(restored, 'rel="manifest"')
+        self.assertNotContains(restored, 'rel="manifest"')
 
         self.client.post(reverse('candidate_profile_edit'), secure=True)
         draft = self.client.session[KEY]

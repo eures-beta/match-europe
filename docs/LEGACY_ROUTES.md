@@ -10,7 +10,7 @@ Une route encore reliée aux écrans actuels n’est pas du code mort.
   La création d’une PR, sa fusion et sa livraison sont des événements distincts.
 - Regrouper ces routes dans [legacy_urls.py](../eures_beta/www/public/legacy_urls.py).
   Commenter chaque groupe avec sa date ou son jalon de retrait et son échéance.
-  Les liens, formulaires, e-mails et nouveaux Push utilisent les noms canoniques.
+  Les liens, formulaires et e-mails utilisent les noms canoniques.
 - Lors de la première livraison, renseigner les dates calendaires du groupe en
   attente. Une retouche, un renommage ou un rebase ne relance jamais les 30 jours.
 - À chaque entretien de pile et avant livraison, examiner les échéances. À J+30,
@@ -79,9 +79,6 @@ l’ancienne entrée employeur utilisent 301 pour GET/HEAD et refusent les écri
 Les anciens noms de pages reconnus sont `{fr,en,de}.html`,
 `import-{fr,en,de}.html`, `import-v2-{fr,en,de}.html` et
 `privacy-{fr,en,de}.html`. Aucun autre fragment de template n’est exposé.
-
-Le filtre `legacyNotificationUrl` du service worker accompagne uniquement les
-anciennes adresses Push de ce groupe ; il doit disparaître à la même échéance.
 
 ## Vérification
 
