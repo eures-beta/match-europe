@@ -364,3 +364,14 @@ class ReadOnlyAdminTests(TestCase):
                 self.assertEqual(
                     page.context['subtitle'], f'{prefix} · Sam Durand · Fictional offer'
                 )
+
+    def test_candidate_list_uses_the_profile_name_when_account_name_is_missing(self):
+        User.objects.filter(pk=self.candidate_account.pk).update(
+            first_name='', last_name=''
+        )
+        page = self.client.get(self.url(self.candidate, 'changelist'))
+        self.assertContains(
+            page,
+            f'<a href="{self.url(self.candidate, "change")}">Sam D.</a>',
+            html=True,
+        )
