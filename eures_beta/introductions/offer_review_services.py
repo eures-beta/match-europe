@@ -22,6 +22,27 @@ from eures_beta.matching.presentation import readable_date
 VERSION = 'offer-confirmation-v1'
 VALUES = {'yes', 'conditional', 'no', 'changed', 'clarify'}
 
+QUESTION_LABELS = {
+    'offer_topic': _('Technical mention in the offer — outside the score'),
+    'technical_detail': _('Job-specific experience'),
+    'occupation': _('Occupation interest'),
+    'employer': _('Employer interest'),
+    'skill': _('Declared skill'),
+    'skills': _('Declared skills'),
+    'language': _('Language level'),
+    'languages': _('Languages'),
+    'mobility': _('Workplace and mobility'),
+    'availability': _('Start date'),
+    'schedule': _('Required time slots'),
+    'permit': _('Required authorisation'),
+    'permits': _('Driving licences and authorisations'),
+    'work_condition': _('Working condition'),
+    'work_conditions': _('Working conditions'),
+    'contract': _('Contract'),
+    'salary': _('Salary'),
+    'working_time': _('Working time'),
+}
+
 QUESTION_TEMPLATES = {
     'offer_topic': _(
         'The offer mentions “%(requirement)s”. Have you already practised this independently?'
