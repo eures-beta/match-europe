@@ -183,6 +183,10 @@ def person_label(user):
     return user.get_full_name() or user.email
 
 
+def candidate_label(profile):
+    return profile.user.get_full_name() or profile.display_name or profile.user.email
+
+
 def offer_label(offer):
     data = offer.data if isinstance(offer.data, dict) else {}
     for key in ('title', 'companyName'):
@@ -193,7 +197,7 @@ def offer_label(offer):
 
 
 def matching_label(match):
-    return f'{person_label(match.candidate.user)} · {offer_label(match.offer)}'
+    return f'{candidate_label(match.candidate)} · {offer_label(match.offer)}'
 
 
 class MetadataOnlyAdmin(ReadOnlyAdmin):

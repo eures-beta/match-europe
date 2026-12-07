@@ -4,8 +4,8 @@ Les modèles applicatifs et techniques sont enregistrés explicitement. Les
 superadministrateurs actifs peuvent rechercher et filtrer leurs listes dans
 `/admin/`. Le premier lien identifie les fiches par les données métier :
 titre de l'offre, nom du compte, ou candidat et offre pour le matching et les
-mises en relation. Le prénom et le nom priment sur l'adresse e-mail lorsqu'ils
-sont renseignés.
+mises en relation. Le prénom et le nom du compte priment sur l’adresse e-mail. Pour un
+candidat, le nom affiché du profil sert de relais si le compte est sans nom.
 
 La fiche du profil candidat permet de retrouver son compte. Les fiches de
 réponse montrent le choix, la précision éventuelle et le contexte présenté

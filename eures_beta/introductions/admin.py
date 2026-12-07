@@ -33,6 +33,14 @@ class CandidateOfferReviewAnswerAdmin(BusinessAdmin):
     list_display = ('answer_label', 'value', 'created_at')
     list_select_related = ('review__match__candidate__user', 'review__match__offer')
 
+    def get_fields(self, request, obj=None):
+        fields = super().get_fields(request, obj)
+        return (
+            'value',
+            'detail',
+            *(field for field in fields if field not in ('value', 'detail')),
+        )
+
     @admin.display(description=_('Question'))
     def answer_label(self, obj):
         kind = obj.question_key.partition(':')[0]
