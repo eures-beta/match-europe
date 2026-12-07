@@ -549,10 +549,8 @@ class LocalMatchingTests(TestCase):
         self.assertNotContains(response, 'saturday:morning')
         self.assertNotContains(response, 'weekend</h4>')
 
-    def test_matching_models_are_metadata_only_in_readonly_admin(self):
+    def test_matching_models_can_be_viewed_but_not_edited_in_admin(self):
         from django.contrib.auth import get_user_model
-        from django.contrib import admin
-        from eures_beta.users.admin_base import MetadataOnlyAdmin
 
         person = get_user_model().objects.create_user(
             'operator@example.invalid', kind='adviser', is_staff=True, is_superuser=True
@@ -563,8 +561,10 @@ class LocalMatchingTests(TestCase):
             match,
             match.evaluations.latest('id'),
         ):
-            self.assertIsInstance(admin.site._registry[type(obj)], MetadataOnlyAdmin)
             name = obj._meta.model_name
+            page = self.client.get(f'/admin/matching/{name}/{obj.pk}/change/')
+            self.assertEqual(page.status_code, 200)
+            self.assertNotContains(page, 'name="_save"')
             self.assertEqual(
                 self.client.post(f'/admin/matching/{name}/add/', {}).status_code, 403
             )
