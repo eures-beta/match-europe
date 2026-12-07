@@ -9,6 +9,7 @@
 {% endblock %}
 {% block page_title %}{% if live_dialogue %}{% translate "Dialogue with Albert" %}{% else %}{% translate "Simulated Albert dialogue" %}{% endif %} — Match Europe{% endblock %}
 {% block public_content %}
+  <script src="{% static 'js/albert-wait.js' %}" defer></script>
   <div class="confirmation-flow">
     <header class="conversation-header">
       <a class="conversation-back"
@@ -124,7 +125,9 @@
         <details class="dialogue-precision"
                  {% if clarification or form.is_bound or form.history_token.value %} open{% endif %}>
           <summary>{% translate "It depends / I have a question" %}</summary>
-          <form method="post" class="confirmation-form dialogue-composer">
+          <form method="post"
+                class="confirmation-form dialogue-composer"
+                data-albert-form>
             {% csrf_token %}
             {% for field in form.hidden_fields %}{{ field }}{% endfor %}
             {{ form.text.as_field_group }}
@@ -136,6 +139,10 @@
               </details>
             {% endif %}
             <button class="btn btn-primary" name="action" value="reply" type="submit">{% translate "Send" %}</button>
+            <p role="status"
+               data-albert-wait
+               data-slow-message="{% translate 'This is taking longer than usual. Thank you for your patience.' %}">
+            </p>
           </form>
         </details>
       </section>

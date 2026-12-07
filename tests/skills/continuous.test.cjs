@@ -41,6 +41,7 @@ function harness(fetch, initial = '{}', role = 'candidate') {
     skills: 'Skills',
     behaviours: 'Behaviours',
     wait: 'Please wait',
+    slow: 'Taking longer than usual',
     error: 'Try later',
     retry: 'Retry',
     simulation: 'Simulation',
@@ -59,6 +60,7 @@ function harness(fetch, initial = '{}', role = 'candidate') {
       },
     }));
   form.querySelector = () => ({ value: 'private-draft-token' });
+  const timers = new Map();
   const context = {
     document: {
       querySelector: () => root,
@@ -71,8 +73,11 @@ function harness(fetch, initial = '{}', role = 'candidate') {
     fetch,
     Map,
     AbortController,
-    setTimeout: () => 1,
-    clearTimeout: () => {},
+    setTimeout(callback, delay) {
+      timers.set(delay, callback);
+      return delay;
+    },
+    clearTimeout: (delay) => timers.delete(delay),
   };
   vm.runInNewContext(
     fs.readFileSync(
@@ -94,7 +99,7 @@ function harness(fetch, initial = '{}', role = 'candidate') {
     walk(jobs);
     return out;
   };
-  return { root, jobs, field, selected, change, all, context };
+  return { root, jobs, field, selected, change, all, context, timers };
 }
 const settle = async () => {
   for (let i = 0; i < 12; i++) await Promise.resolve();
@@ -204,4 +209,24 @@ test('ROME baker and ESCO baker share one list and preserve choices when one ref
   h.change();
   assert.equal(h.jobs.children.length, 1);
   assert.deepEqual(calls, [uri]);
+});
+
+test('shows a slow-service hint while keeping the result usable', async () => {
+  let finish;
+  const h = harness(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  h.selected.push('occupation');
+  h.change();
+  const status = h.all().find((node) => node.role === 'status');
+  assert.equal(status.textContent, 'Please wait');
+  h.timers.get(5000)();
+  assert.equal(status.textContent, 'Taking longer than usual');
+  finish(response);
+  await settle();
+  assert.equal(h.timers.size, 0);
+  assert.ok(h.all().some((node) => node.tag === 'fieldset'));
 });
