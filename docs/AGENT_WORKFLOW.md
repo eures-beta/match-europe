@@ -40,6 +40,8 @@ Réutiliser les services et validations métier, hors couche web.
 Ne pas ajouter une bibliothèque pour quelques lignes déjà couvertes par Django.
 Pour les migrations : préserver les données existantes et permissions,
 ne pas réécrire une migration publiée et éprouver le retour arrière quand applicable.
+Pour les JSON persistés et les correctifs urgents indépendants, appliquer la
+[procédure de compatibilité et de revue](JSON_COMPATIBILITY.md) avant publication.
 Les identifiants cryptographiques/protocolaires ne sont pas des libellés à remplacer
 aveuglément ; documenter leur compatibilité.
 
