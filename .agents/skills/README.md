@@ -2,6 +2,7 @@
 
 Procédures à lire selon le travail, en complément du fichier AGENTS racine.
 
+- [update-python-version/](update-python-version/) : runtime Python et livraison Clever.
 - [django-change/](django-change/) : changement de code, service ou modèle Django.
 - [interface-change/](interface-change/) : interface, gettext, accessibilité et marque.
 - [stack-maintenance/](stack-maintenance/) : revue, rafraîchissement et fusion autorisée.
