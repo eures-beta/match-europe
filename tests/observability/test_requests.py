@@ -78,6 +78,47 @@ class RequestTests(SimpleTestCase):
         self.assertEqual(active_requests, {})
         self.assertIsNone(current_request.get())
 
+    @override_settings(REQUEST_METRICS_SAMPLE_RATE=0, REQUEST_METRICS_SLOW_MS=10000)
+    def test_slow_albert_call_is_logged_without_sampling_the_request(self):
+        def view(request):
+            with stage('albert_completion'):
+                pass
+            return HttpResponse()
+
+        with patch(
+            'eures_beta.observability.runtime.perf_counter', side_effect=[10, 13, 14]
+        ):
+            with self.assertLogs(LOG, level='WARNING') as logs:
+                response = self.request(view)
+        (event,) = self.events(logs)
+        self.assertEqual(event['event'], 'albert_call_slow')
+        self.assertEqual(event['request_id'], response['X-Request-ID'])
+        self.assertEqual(event['route'], 'safe_route')
+        self.assertEqual(event['duration_ms'], 3000)
+        self.assertFalse(event['transport_failed'])
+
+    def test_slow_albert_failure_without_request_context_is_logged(self):
+        with patch(
+            'eures_beta.observability.runtime.perf_counter', side_effect=[10, 14]
+        ):
+            with self.assertLogs(LOG, level='WARNING') as logs:
+                with self.assertRaises(TimeoutError):
+                    with stage('albert_completion'):
+                        raise TimeoutError('private exception text')
+        (event,) = self.events(logs)
+        self.assertTrue(event['transport_failed'])
+        self.assertIsNone(event['request_id'])
+        self.assertEqual(event['duration_ms'], 4000)
+        self.assertNotIn('private exception text', json.dumps(event))
+
+    def test_fast_albert_call_has_no_dedicated_log(self):
+        with patch(
+            'eures_beta.observability.runtime.perf_counter', side_effect=[10, 12.99]
+        ):
+            with self.assertNoLogs(LOG):
+                with stage('albert_completion'):
+                    pass
+
     @override_settings(REQUEST_METRICS_SAMPLE_RATE=0)
     def test_sampling_keeps_slow_requests_and_errors(self):
         with self.assertNoLogs(LOG):

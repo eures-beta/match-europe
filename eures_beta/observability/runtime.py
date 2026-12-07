@@ -17,6 +17,7 @@ logger = logging.getLogger('match_europe.performance')
 current_request = ContextVar('performance_request', default=None)
 active_requests = {}
 registry_lock = RLock()
+ALBERT_SLOW_MS = 3000
 STAGES = frozenset(
     {
         'source_download',
@@ -110,15 +111,18 @@ def stage(name):
     if name not in STAGES:
         raise ValueError('Unknown fixed performance stage')
     stats = current_request.get()
-    if stats is None:
+    is_albert = name == 'albert_completion'
+    if stats is None and not is_albert:
         yield
         return
     started = perf_counter()
     failed = False
-    with stats.lock:
-        tracked = len(stats.active_stages) < 16
-        if tracked:
-            stats.active_stages.append(name)
+    tracked = False
+    if stats is not None:
+        with stats.lock:
+            tracked = len(stats.active_stages) < 16
+            if tracked:
+                stats.active_stages.append(name)
     try:
         yield
     except BaseException:
@@ -126,15 +130,27 @@ def stage(name):
         raise
     finally:
         duration = (perf_counter() - started) * 1000
-        with stats.lock:
-            if tracked:
-                stats.active_stages.remove(name)
-            item = stats.stages.setdefault(
-                name, {'count': 0, 'duration_ms': 0, 'failed_count': 0}
+        if stats is not None:
+            with stats.lock:
+                if tracked:
+                    stats.active_stages.remove(name)
+                item = stats.stages.setdefault(
+                    name, {'count': 0, 'duration_ms': 0, 'failed_count': 0}
+                )
+                item['count'] += 1
+                item['duration_ms'] = round(item['duration_ms'] + duration, 3)
+                item['failed_count'] += int(failed)
+        if is_albert and duration >= ALBERT_SLOW_MS:
+            emit(
+                'albert_call_slow',
+                {
+                    'duration_ms': round(duration, 3),
+                    'transport_failed': failed,
+                    'route': stats.route if stats is not None else None,
+                    'request_id': stats.request_id if stats is not None else None,
+                },
+                logging.WARNING,
             )
-            item['count'] += 1
-            item['duration_ms'] = round(item['duration_ms'] + duration, 3)
-            item['failed_count'] += int(failed)
 
 
 def timed_stage(name):
