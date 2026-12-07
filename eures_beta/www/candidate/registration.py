@@ -170,25 +170,15 @@ def owned_profile(request):
 def profile(request):
     obj = owned_profile(request)
     from eures_beta.www.matching.offer_reviews import candidate_entries
-    from eures_beta.candidates.models import CandidatePushSubscription
-    from eures_beta.candidates.push import public_key, available
 
     language = selected_language(request)
-    push_key = public_key() if available() else ''
     with translation.override(language):
         offers = candidate_entries(request.user)
         return render(
             request,
-            ('candidates/pwa_profile.html' if push_key else 'candidates/profile.html'),
+            'candidates/profile.html',
             {
                 'profile': obj,
-                'candidate_push_key': push_key,
-                'candidate_push_endpoint': (
-                    CandidatePushSubscription.objects.filter(candidate=obj)
-                    .values_list('endpoint', flat=True)
-                    .first()
-                    or ''
-                ),
                 'page_language': language,
                 'groups': answer_groups(registration.profile_answers(obj), language),
                 'offer_confirmations_available': bool(offers),

@@ -15,11 +15,3 @@ def landing(request):
         language = 'fr'
     with translation.override(language):
         return render(request, 'candidates/landing.html')
-
-
-@require_safe
-def install_pwa(request):
-    from eures_beta.www.accounts.views import selected_language
-
-    with translation.override(selected_language(request)):
-        return render(request, 'candidates/install_pwa.html')

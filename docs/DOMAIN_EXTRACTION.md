@@ -46,8 +46,7 @@ conversations et permissions dans les deux sens.
 ## Retrait du module métier historique
 
 Le dossier `journeys` est supprimé. Les formulaires candidat/offre vivent dans
-leurs applications, l’extraction PDF dans `documents`, les vues communes et
-ressources PWA au niveau du projet. La commande `seed_demo` appartient à
+leurs applications, l’extraction PDF dans `documents`, les vues communes au niveau du projet. La commande `seed_demo` appartient à
 `accounts`. Les tests sont rangés par application ; les scénarios transverses
 et leur préparation commune restent dans le paquet du projet.
 

@@ -35,15 +35,15 @@ ACCOUNTS = {
     },
 }
 
-PWA_ACCOUNTS = {
-    'candidate-pwa': {
+CANDIDATE_ACCOUNTS = {
+    'candidate-profile-complete': {
         'email': 'compatible@matching-trial.invalid',
         'kind': User.Kind.CANDIDATE,
         'is_staff': False,
         'is_superuser': False,
         'label': _('Candidate (complete profile)'),
     },
-    'candidate-pwa-replay': {
+    'candidate-profile-incomplete': {
         'email': 'unknown@matching-trial.invalid',
         'kind': User.Kind.CANDIDATE,
         'is_staff': False,
@@ -57,7 +57,7 @@ def account_specs():
     return {
         'adviser': ACCOUNTS['adviser'],
         'employer': ACCOUNTS['employer'],
-        **PWA_ACCOUNTS,
+        **CANDIDATE_ACCOUNTS,
         'staff': ACCOUNTS['staff'],
         'admin': ACCOUNTS['admin'],
     }

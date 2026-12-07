@@ -153,12 +153,6 @@ class CandidateProfile(models.Model):
         return super().save(*args, **kwargs)
 
 
-class CandidatePushSubscription(models.Model):
-    candidate = models.OneToOneField(CandidateProfile, on_delete=models.CASCADE)
-    endpoint = models.URLField(max_length=2048, unique=True)
-    keys = models.JSONField()
-
-
 class CandidateProfileReviewSuggestion(models.Model):
     """Three distinct current refusals invite review, never infer a new preference."""
 

@@ -6,6 +6,38 @@ from django.test import TransactionTestCase
 
 
 class CandidateProfileMigrationTests(TransactionTestCase):
+    def test_pwa_retirement_removes_only_subscription_data(self):
+        before = ('candidates', '0011_immutable_candidate_account')
+        after = ('candidates', '0012_remove_candidate_push_subscription')
+        executor = MigrationExecutor(connection)
+        executor.migrate([before])
+        historical = executor.loader.project_state([before]).apps
+        user = historical.get_model('users', 'User').objects.create(
+            email='retired-push@example.invalid', kind='candidate', password='!'
+        )
+        profile = historical.get_model('candidates', 'CandidateProfile').objects.create(
+            user_id=user.pk, display_name='Preserved profile'
+        )
+        subscription = historical.get_model('candidates', 'CandidatePushSubscription')
+        subscription.objects.create(
+            candidate_id=profile.pk,
+            endpoint='https://push.example.invalid/old',
+            keys={},
+        )
+        MigrationExecutor(connection).migrate([after])
+        self.assertNotIn(
+            subscription._meta.db_table, connection.introspection.table_names()
+        )
+        self.assertTrue(
+            historical.get_model('users', 'User').objects.filter(pk=user.pk).exists()
+        )
+        self.assertEqual(
+            historical.get_model('candidates', 'CandidateProfile')
+            .objects.get(pk=profile.pk)
+            .display_name,
+            'Preserved profile',
+        )
+
     def test_push_subscription_rename_preserves_data_and_can_be_reversed(self):
         before = ('candidates', '0007_previewpushsubscription')
         after = ('candidates', '0008_rename_candidate_push_subscription')

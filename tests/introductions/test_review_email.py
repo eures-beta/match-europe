@@ -37,7 +37,7 @@ class ReviewEmailTests(TestCase):
 
     def setUp(self):
         self.adviser = prepared_user('adviser')
-        self.candidate = prepared_user('candidate-pwa')
+        self.candidate = prepared_user('candidate-profile-complete')
         self.match = pending_pairs().get(candidate__user=self.candidate)
         self.client.force_login(self.adviser)
 
@@ -60,9 +60,8 @@ class ReviewEmailTests(TestCase):
         )
 
     def test_validation_sends_once_after_commit_without_push(self):
-        with self.email_settings(), patch('eures_beta.candidates.push.notify') as push:
+        with self.email_settings():
             self.validate()
-            push.assert_not_called()
             self.assertEqual(self.review.email_status, 'sent')
             self.assertIsNotNone(self.review.email_sent_at)
             self.assertEqual(mail.outbox[0].to, [self.candidate.email])

@@ -66,10 +66,6 @@ N'ajouter ici que ce qui change concrètement la prochaine reprise.
   non fusionnée n'est pas une résolution sur `main`.
 - Migration : données existantes, relations, ContentTypes et permissions conservés,
   aller-retour testé quand applicable ; pas de réécriture d'une migration publiée.
-- Push : réception et reprise sur les téléphones ciblés à vérifier manuellement.
-  Le modèle garde actuellement un seul abonnement par profil.
-  Le changement de contexte VAPID change la clé ; préserver le renouvellement décrit
-  dans [le guide Push](docs/CANDIDATE_PUSH.md), pas un remplacement textuel aveugle.
 - Albert : clé et sources officielles préparées pour les appels réels ; les tests
   utilisent une frontière simulée. Un test simulé ne prouve pas la disponibilité externe.
 - Production/recette : configuration et secrets dans les dépôts privés.

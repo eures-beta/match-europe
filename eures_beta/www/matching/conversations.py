@@ -2,7 +2,6 @@
 
 from django import forms
 from django.contrib.auth.decorators import login_required
-from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Exists, F, OuterRef
 from django.http import Http404
@@ -14,7 +13,6 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods
 
-from eures_beta.candidates import push
 from eures_beta.www.accounts.views import selected_language
 from eures_beta.followup import match_lifecycle
 from eures_beta.matching import access
@@ -202,8 +200,6 @@ def start(request, pk):
             CandidateOfferConversationMessage.objects.create(
                 conversation=thread, author=request.user, body=thread.introduction
             )
-            if push.available():
-                transaction.on_commit(lambda: push.notify_shared(thread))
             return redirect(destination('shared_conversation', thread.pk, language))
         return render(
             request,
@@ -255,30 +251,11 @@ def detail(request, pk):
         state = thread.state
         form = MessageForm()
         status = 200
-        push_result = ''
-        can_resend = (
-            role == 'adviser'
-            and can_write
-            and state == State.REQUESTED
-            and push.available()
-        )
         if request.method == 'POST':
             if not can_write:
                 raise Http404
             action = request.POST.get('action')
-            message = None
-            if action == 'resend' and can_resend:
-                if not cache.add(f'shared-invitation-push:{pk}', True, 30):
-                    push_result = _('Wait a moment before resending.')
-                    status = 429
-                elif push.notify_shared(thread, invitation=True):
-                    push_result = _('The push service accepted the notification.')
-                else:
-                    push_result = _(
-                        'The notification could not be sent. Enable notifications again on the candidate’s phone.'
-                    )
-                    status = 503
-            elif (
+            if (
                 role == 'candidate'
                 and action in ('approve', 'decline')
                 and state == State.REQUESTED
@@ -289,22 +266,20 @@ def detail(request, pk):
             elif role == 'adviser' and action == 'open' and state == State.APPROVED:
                 thread.state = State.OPEN
                 thread.save(update_fields=['state'])
-                message = CandidateOfferConversationMessage.objects.create(
+                CandidateOfferConversationMessage.objects.create(
                     conversation=thread, author=user, body=thread.introduction
                 )
             elif action == 'send' and state == State.OPEN:
                 form = MessageForm(request.POST)
                 if form.is_valid():
-                    message = CandidateOfferConversationMessage.objects.create(
+                    CandidateOfferConversationMessage.objects.create(
                         conversation=thread, author=user, body=form.cleaned_data['body']
                     )
                 else:
                     status = 400
             else:
                 raise Http404
-            if message and role != 'candidate' and push.available():
-                transaction.on_commit(lambda: push.notify_shared(thread))
-            if status == 200 and action != 'resend':
+            if status == 200:
                 return redirect(destination('shared_conversation', pk, language))
         messages = []
         if state == State.OPEN:
@@ -352,8 +327,6 @@ def detail(request, pk):
                 'form': form,
                 'role': role,
                 'can_write': can_write,
-                'can_resend': can_resend,
-                'push_result': push_result,
                 'page_language': language,
                 'base_template': 'conversation_base.html',
             },

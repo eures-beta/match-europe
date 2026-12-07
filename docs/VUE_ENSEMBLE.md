@@ -30,7 +30,7 @@ ne constitue pas une restriction permanente du produit.
 ## Organisation du code
 
 - `users` porte les comptes, rôles et connexion ; `invitations` les invitations.
-- `candidates` porte questionnaire, profil, consentements du parcours et abonnement Push.
+- `candidates` porte questionnaire, profil, consentements du parcours.
 - `employers` porte offres et profil employeur.
 - `occupations` porte la recherche métiers ESCO/ROME ; `skills` les compétences
   et suggestions appuyées sur les sources officielles.
