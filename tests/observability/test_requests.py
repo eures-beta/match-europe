@@ -5,9 +5,10 @@ from threading import Barrier
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from django.db import connection
+from django.db import DatabaseError, connection
 from django.http import HttpResponse, StreamingHttpResponse
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
+from django.utils.functional import SimpleLazyObject
 
 from eures_beta.observability.middleware import RequestMetricsMiddleware
 from eures_beta.observability.runtime import (
@@ -136,6 +137,63 @@ class RequestTests(SimpleTestCase):
         for path in ('/health/', '/static/site.css'):
             with self.subTest(path=path), self.assertNoLogs(LOG):
                 self.request(lambda r: HttpResponse(), path)
+
+    def test_account_fields_only_on_authenticated_production_500(self):
+        for environment, status, authenticated, staff in (
+            ('production', 500, True, True),
+            ('production', 500, True, False),
+            ('production', 500, False, False),
+            ('production', 502, True, True),
+            ('production', 404, True, True),
+            ('production', 200, True, True),
+            ('preview', 500, True, True),
+        ):
+
+            def view(request):
+                request.user = SimpleNamespace(
+                    pk=123,
+                    is_authenticated=authenticated,
+                    is_staff=staff,
+                    email='never-log@example.invalid',
+                )
+                return HttpResponse(status=status)
+
+            with (
+                self.subTest(
+                    environment=environment,
+                    status=status,
+                    authenticated=authenticated,
+                    staff=staff,
+                ),
+                override_settings(DJANGO_ENVIRONMENT=environment),
+                self.assertLogs(LOG) as logs,
+            ):
+                self.request(view)
+            event = self.events(logs)[-1]
+            if environment == 'production' and status == 500 and authenticated:
+                self.assertEqual(event['account_id'], 123)
+                self.assertIs(event['account_is_staff'], staff)
+            else:
+                self.assertNotIn('account_id', event)
+                self.assertNotIn('account_is_staff', event)
+            self.assertNotIn('never-log@example.invalid', json.dumps(event))
+
+    @override_settings(DJANGO_ENVIRONMENT='production')
+    def test_database_failure_during_identity_lookup_preserves_500(self):
+        def unavailable():
+            raise DatabaseError('private database details')
+
+        def view(request):
+            request.user = SimpleLazyObject(unavailable)
+            return HttpResponse(status=500)
+
+        with self.assertLogs(LOG) as logs:
+            response = self.request(view)
+        event = self.events(logs)[-1]
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(event['request_id'], response['X-Request-ID'])
+        self.assertNotIn('account_id', event)
+        self.assertNotIn('private database details', json.dumps(event))
 
     @override_settings(REQUEST_METRICS_ENABLED=False)
     def test_can_disable_without_affecting_response(self):
