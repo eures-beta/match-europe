@@ -12,10 +12,18 @@ from django.urls import reverse
 from django.utils import timezone
 from io import StringIO
 
+from eures_beta.candidates.models import CandidateProfile
+from eures_beta.candidates.skill_choices import skill_groups
+from eures_beta.introductions.models import (
+    CandidateOfferReview,
+    CandidateOfferReviewAnswer,
+)
 from eures_beta.invitations.models import Invitation
+from eures_beta.matching.models import CandidateOfferMatch
 from eures_beta.users.models import User, LoginRateLimit
 from eures_beta.users.admin_base import MetadataOnlyAdmin
 from eures_beta.skills.models import OccupationSkillSuggestion
+from eures_beta.skills.skills_pilot import catalogue
 from eures_beta.employers.models import (
     EmployerProfile,
     JobOffer,
@@ -31,7 +39,10 @@ class ReadOnlyAdminTests(TestCase):
             'staff@example.invalid', kind='adviser', is_staff=True
         )
         self.employer = User.objects.create_user(
-            'employer@example.invalid', kind='employer'
+            'employer@example.invalid',
+            kind='employer',
+            first_name='Ada',
+            last_name='Martin',
         )
         self.offer = JobOffer.objects.create(
             employer=self.employer,
@@ -72,7 +83,49 @@ class ReadOnlyAdminTests(TestCase):
             response_coverage='all',
             response_time='under_week',
         )
+        self.candidate_account = User.objects.create_user(
+            'candidate@example.invalid',
+            kind='candidate',
+            first_name='Sam',
+            last_name='Durand',
+        )
+        self.candidate = CandidateProfile.objects.create(
+            user=self.candidate_account,
+            display_name='Sam D.',
+            project_mode='open',
+            acquired_skills=[catalogue()[0]['nettoyage']['keySkills'][0]['skillUri']],
+            professional_behaviours=list(skill_groups()[0]['professional_behaviours'])[
+                :3
+            ],
+            desired_countries=['FR'],
+            mobility='discuss',
+            availability='discuss',
+            contract_types=['permanent'],
+            working_time=['full'],
+            working_conditions=['weekend'],
+            salary_preference='discuss',
+            schedule_preference='discuss',
+        )
+        match = CandidateOfferMatch.objects.create(
+            candidate=self.candidate, offer=self.offer
+        )
+        review = CandidateOfferReview.objects.create(
+            match=match,
+            requested_by_adviser=self.superuser,
+        )
+        self.answer = CandidateOfferReviewAnswer.objects.create(
+            review=review,
+            question_key='working_time:',
+            value='conditional',
+            fingerprint='never-show-answer-fingerprint',
+            presented={'expected': 'Daytime', 'token': 'never-show-answer-token'},
+            detail='I can work mornings.',
+        )
         self.records = [
+            self.candidate,
+            match,
+            review,
+            self.answer,
             StaffDailyAvailability.objects.create(
                 user=self.superuser, day=timezone.localdate(), present=True
             ),
@@ -226,7 +279,7 @@ class ReadOnlyAdminTests(TestCase):
             self.assertNotContains(page, secret)
         self.assertNotContains(page, '<script>alert(1)</script>')
         self.assertContains(page, '&lt;script&gt;alert(1)&lt;/script&gt;')
-        self.assertContains(page, self.employer.email)
+        self.assertContains(page, 'Ada Martin')
         self.assertContains(page, 'reference=public')
         self.assertNotContains(
             self.client.get(self.url(self.invitation, 'change')),
@@ -268,3 +321,33 @@ class ReadOnlyAdminTests(TestCase):
             self.url(self.offer, 'changelist'), {'source_kind': 'manual'}
         )
         self.assertContains(page, str(self.offer.pk))
+
+    def test_business_lists_use_readable_links_and_details_show_safe_data(self):
+        for record, label in (
+            (self.candidate, 'Sam Durand'),
+            (self.offer, 'Fictional offer'),
+            (self.profile, 'Ada Martin'),
+            (self.answer, 'Working time · Sam Durand · Fictional offer'),
+        ):
+            with self.subTest(model=record._meta.label):
+                page = self.client.get(self.url(record, 'changelist'))
+                self.assertContains(
+                    page,
+                    f'<a href="{self.url(record, "change")}">{label}</a>',
+                    html=True,
+                )
+                detail = self.client.get(self.url(record, 'change'))
+                self.assertEqual(detail.context['subtitle'], label)
+        candidate_page = self.client.get(self.url(self.candidate, 'change'))
+        self.assertContains(candidate_page, 'Sam D.')
+        self.assertContains(
+            candidate_page,
+            f'<a href="{self.url(self.candidate_account, "change")}">Sam Durand</a>',
+            html=True,
+        )
+        self.assertNotContains(candidate_page, str(self.candidate.pk))
+        answer_page = self.client.get(self.url(self.answer, 'change'))
+        self.assertContains(answer_page, 'I can work mornings.')
+        self.assertContains(answer_page, 'Daytime')
+        self.assertNotContains(answer_page, 'never-show-answer-fingerprint')
+        self.assertNotContains(answer_page, 'never-show-answer-token')

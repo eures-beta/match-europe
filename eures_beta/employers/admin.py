@@ -2,7 +2,7 @@
 
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
-from eures_beta.users.admin_base import ReadOnlyAdmin, json_display, redact
+from eures_beta.users.admin_base import BusinessAdmin, offer_label, person_label, redact
 from .models import (
     EmployerProfile,
     JobOffer,
@@ -10,43 +10,28 @@ from .models import (
 
 
 @admin.register(JobOffer)
-class JobOfferAdmin(ReadOnlyAdmin):
+class JobOfferAdmin(BusinessAdmin):
     list_display = (
-        'id',
-        'employer',
+        'offer_title',
+        'employer_name',
         'source_kind',
         'revision',
         'created',
         'updated',
     )
     list_filter = ('source_kind',)
-    search_fields = ('data__companyName', 'employer__email')
-    list_select_related = ('employer', 'adviser', 'duplicated_from')
+    search_fields = ('data__title', 'data__companyName', 'employer__email')
+    list_select_related = ('employer',)
     ordering = ('-created',)
-    replacements = {
-        'data': 'safe_data',
-        'contact': 'safe_contact',
-        'sandbox_response': 'safe_response',
-        'source_url': 'safe_source_url',
-    }
+    field_displays = {'source_url': 'safe_source_url'}
 
-    def get_readonly_fields(self, request, obj=None):
-        return tuple(
-            self.replacements.get(field, field)
-            for field in super().get_readonly_fields(request, obj)
-        )
+    @admin.display(description=_('Title'))
+    def offer_title(self, obj):
+        return offer_label(obj)
 
-    @admin.display(description=_('Data'))
-    def safe_data(self, obj):
-        return json_display(obj.data)
-
-    @admin.display(description=_('Contact'))
-    def safe_contact(self, obj):
-        return json_display(obj.contact)
-
-    @admin.display(description=_('External response'))
-    def safe_response(self, obj):
-        return json_display(obj.sandbox_response)
+    @admin.display(description=_('Employer'), ordering='employer__first_name')
+    def employer_name(self, obj):
+        return person_label(obj.employer) if obj.employer else None
 
     @admin.display(description=_('Source URL'))
     def safe_source_url(self, obj):
@@ -54,9 +39,9 @@ class JobOfferAdmin(ReadOnlyAdmin):
 
 
 @admin.register(EmployerProfile)
-class EmployerProfileAdmin(ReadOnlyAdmin):
+class EmployerProfileAdmin(BusinessAdmin):
     list_display = (
-        'user',
+        'employer_name',
         'response_coverage',
         'response_time',
         'revision',
@@ -65,3 +50,9 @@ class EmployerProfileAdmin(ReadOnlyAdmin):
     list_filter = ('response_coverage', 'response_time')
     list_select_related = ('user',)
     ordering = ('-updated',)
+
+    search_fields = ('user__first_name', 'user__last_name', 'user__email')
+
+    @admin.display(description=_('Employer'), ordering='user__first_name')
+    def employer_name(self, obj):
+        return person_label(obj.user)

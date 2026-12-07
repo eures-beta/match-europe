@@ -1,15 +1,25 @@
 from django.contrib import admin
-from eures_beta.users.admin_base import ReadOnlyAdmin
+from django.utils.translation import get_language
+from eures_beta.occupations.catalog import occupation_index
+from eures_beta.users.admin_base import BusinessAdmin
 from .models import OccupationSkillSuggestion
 
 
 @admin.register(OccupationSkillSuggestion)
-class OccupationSkillSuggestionAdmin(ReadOnlyAdmin):
+class OccupationSkillSuggestionAdmin(BusinessAdmin):
     list_display = (
-        'occupation_uri',
+        'occupation_reference',
         'source_version',
         'method',
         'status',
         'updated_at',
     )
-    exclude = (*ReadOnlyAdmin.exclude, 'lease')
+    exclude = (*BusinessAdmin.exclude, 'lease')
+
+    @admin.display(description='ESCO', ordering='occupation_uri')
+    def occupation_reference(self, obj):
+        occupation = occupation_index().get(obj.occupation_uri)
+        if occupation:
+            labels = occupation['labels']
+            return labels.get(get_language(), labels['en'])
+        return f'{obj.method} · {obj.occupation_uri.rsplit("/", 1)[-1][:12]}'

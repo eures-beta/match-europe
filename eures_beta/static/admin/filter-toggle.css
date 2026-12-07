@@ -1,5 +1,5 @@
 /* Only the explicit toggle changes the existing Django layout. */
-#changelist-filter[hidden] {
+#changelist #changelist-filter[hidden] {
   display: none;
 }
 
@@ -10,4 +10,6 @@
 
 #admin-filter-toggle {
   margin: 0 0 12px;
+  min-height: 2rem;
+  white-space: normal;
 }

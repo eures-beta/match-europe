@@ -1,15 +1,16 @@
 # Consulter les données dans Django Admin
 
-Les neuf modèles applicatifs et cinq modèles techniques Django installés sont
-enregistrés explicitement. La page `/admin/` permet aux superadministrateurs actifs
-avec `is_staff=True` de les consulter, rechercher et filtrer. Les relations restent
-navigables lorsque leur modèle autorise la consultation détaillée.
+Les modèles applicatifs et techniques sont enregistrés explicitement. Les
+superadministrateurs actifs peuvent rechercher et filtrer leurs listes dans
+`/admin/`. Le premier lien identifie les fiches par les données métier :
+titre de l'offre, nom du compte, ou candidat et offre pour le matching et les
+mises en relation. Le prénom et le nom priment sur l'adresse e-mail lorsqu'ils
+sont renseignés.
 
-- Employeurs : entreprises, appartenances, imports, vérifications e-mail,
-  opérations de recherche et événements.
-- Utilisateurs : comptes, invitations employeurs et compteurs anti-abus.
-- Django : groupes, permissions, types de contenu, métadonnées des sessions et
-  du journal d'administration.
+La fiche du profil candidat permet de retrouver son compte. Les fiches de
+réponse montrent le choix, la précision éventuelle et le contexte présenté
+au candidat. Les relations vers les autres fiches s'affichent lorsque la fiche
+liée est consultable.
 
 Les autres comptes staff habilités conservent uniquement la consultation des
 conseillers. Les nouveaux écrans sont réservés aux superadministrateurs, même
@@ -67,8 +68,8 @@ Un bouton sur les listes avec filtres masque ou réaffiche leur panneau, en
 conservant les filtres actifs. Le choix est mémorisé pour les listes de cette
 administration dans le navigateur (`localStorage`, un booléen sans donnée métier).
 Si le stockage est indisponible, le bouton reste utilisable sur la page courante.
-Sans JavaScript, les filtres restent visibles. Aucune modification de la barre
-de navigation, des e-mails, des permissions ou du comportement selon la largeur.
+Sans JavaScript, les filtres restent visibles. Le bouton est placé avant la recherche et reste accessible lorsque le panneau de
+filtres passe sous la liste. Une fois replié, le panneau libère la largeur de la liste.
 
 Vérifications : `make test` pour les pages et traductions, `make check-js` pour
 les interactions et leur mémorisation.

@@ -20,7 +20,8 @@ class AdminFilterToggleTests(TestCase):
             with self.subTest(language=language), translation.override(language):
                 self.client.cookies['django_language'] = language
                 response = self.client.get(
-                    reverse('admin:users_user_changelist'), {'kind__exact': 'adviser'}
+                    reverse('admin:employers_joboffer_changelist'),
+                    {'source_kind': 'manual'},
                 )
                 self.assertContains(response, 'id="admin-filter-toggle"')
                 self.assertContains(response, 'aria-controls="changelist-filter"')

@@ -9,7 +9,6 @@
   <script src="{% static 'admin/filter-toggle.js' %}" defer></script>
 {% endblock %}
 {% block search %}
-  {{ block.super }}
   {% if cl.has_filters %}
     <button id="admin-filter-toggle"
             type="button"
@@ -19,4 +18,5 @@
             data-hide-label="{% translate 'Hide filters' %}"
             hidden>{% translate "Hide filters" %}</button>
   {% endif %}
+  {{ block.super }}
 {% endblock %}

@@ -1,26 +1,38 @@
 from django.contrib import admin
-from eures_beta.users.admin_base import MetadataOnlyAdmin
+from django.utils.translation import gettext_lazy as _
+from eures_beta.users.admin_base import BusinessAdmin, matching_label
 from .models import CandidateOfferMatch, MatchEvaluation, MatchDecision, MatchEvent
 
 
+class MatchRelatedAdmin(BusinessAdmin):
+    list_select_related = ('match__candidate__user', 'match__offer')
+
+    @admin.display(description=_('Candidate / Job Offer'))
+    def match_label(self, obj):
+        return matching_label(obj.match)
+
+
 @admin.register(CandidateOfferMatch)
-class CandidateOfferMatchAdmin(MetadataOnlyAdmin):
-    list_display = ('id', 'decision', 'created_at')
-    exclude = ('candidate', 'offer', 'candidate_facts')
+class CandidateOfferMatchAdmin(BusinessAdmin):
+    list_display = ('match_label', 'decision', 'created_at')
+    list_select_related = ('candidate__user', 'offer')
+
+    @admin.display(description=_('Candidate / Job Offer'))
+    def match_label(self, obj):
+        return matching_label(obj)
 
 
 @admin.register(MatchEvaluation)
-class MatchEvaluationAdmin(MetadataOnlyAdmin):
-    list_display = ('id', 'rules_version', 'created_at')
-    exclude = ('match', 'fingerprint', 'result')
+class MatchEvaluationAdmin(MatchRelatedAdmin):
+    list_display = ('match_label', 'rules_version', 'created_at')
 
 
 @admin.register(MatchDecision)
-class MatchDecisionAdmin(MetadataOnlyAdmin):
-    list_display = ('id', 'value', 'created_at')
-    exclude = ('match', 'evaluation', 'by_adviser')
+class MatchDecisionAdmin(MatchRelatedAdmin):
+    list_display = ('match_label', 'value', 'created_at')
 
 
 @admin.register(MatchEvent)
-class MatchEventAdmin(MetadataOnlyAdmin):
-    list_display = ('id', 'kind', 'action', 'created_at')
+class MatchEventAdmin(MatchRelatedAdmin):
+    exclude = (*BusinessAdmin.exclude, 'source_id')
+    list_display = ('match_label', 'kind', 'action', 'created_at')
