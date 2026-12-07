@@ -9442,3 +9442,9 @@ msgstr "Offre d’emploi"
 
 msgid "Title"
 msgstr "Titre"
+
+msgid "Home"
+msgstr "Accueil"
+
+msgid "Question"
+msgstr "Question"
