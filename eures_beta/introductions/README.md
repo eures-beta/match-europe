@@ -18,6 +18,8 @@ Mise en relation : revue de l’offre par le candidat, partage explicite du prof
 - [adviser_opinion.py](adviser_opinion.py) — Prépare un avis Albert à relire par le conseiller.
 - [apps.py](apps.py) — Déclare l’application et son libellé traduit dans l’administration.
 - [dialogue_albert.py](dialogue_albert.py) — Adapte le dialogue candidat au client Albert commun.
+- [dialogue_journey.py](dialogue_journey.py) — Enregistre l’entrée dans le dialogue, la lecture de l’offre et la clôture du parcours.
+- [dialogue_scope.py](dialogue_scope.py) — Valide la portée des réponses et applique les changements de profil explicitement confirmés.
 - [dialogue_services.py](dialogue_services.py) — Valide les réponses proposées et les modifications explicites du profil.
 - [employer_consent.py](employer_consent.py) — Recueille la réponse employeur et vérifie les accords avant la conversation.
 - [models.py](models.py) — Définit les modèles persistants de ce domaine et leurs contraintes.
