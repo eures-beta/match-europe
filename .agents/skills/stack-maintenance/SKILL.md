@@ -35,3 +35,13 @@ active sans PR fusionnées. Pas de rebase spontané des PR indépendantes.
 
 Dans le retour, distinguer ce qui a été rebasé, testé, publié, fusionné et déployé.
 Liens des PR et preuves actuelles ; ne pas présenter une intention comme un résultat.
+
+## Consignes complémentaires
+
+- Pas de rebase automatique pendant une revue, sauf demande/préparation de fusion.
+  Préserver commits concurrents, auteurs, brouillons et comportement après conflit.
+  Ne pas modifier une autre PR indépendante sous prétexte de rafraîchissement.
+- Après fusion, retargeter les descendantes directes et vérifier leur diff.
+  Supprimer une branche fusionnée seulement si elle n'est plus nécessaire.
+  Au point quotidien demandé, maintenir une pile d'actives sans essais, backups ou PR fusionnées ;
+  pas de surveillance en arrière-plan. Voir le skill de maintenance de pile.

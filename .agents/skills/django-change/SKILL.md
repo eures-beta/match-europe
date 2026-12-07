@@ -28,3 +28,27 @@ par domaine. Voir [les dispositifs de test](../../../docs/TESTS.md).
 Décrire le changement de comportement, les modèles/migrations, les données
 sauvegardées et les preuves réellement exécutées. Actualiser le guide métier
 et seulement les points encore utiles à la reprise, pas un journal de commandes.
+
+## Consignes complémentaires
+
+- `ALBERT_SIMULATED` est explicite et désactivé par défaut.
+  `EMAIL_DELIVERY_ENABLED` est l'unique autorisation d'envoi, avec le transport configuré.
+  Tous les e-mails passent par le backend Django commun, jamais par un accès direct.
+- `DEMO_ACCOUNTS_ENABLED` concerne seulement les comptes et données fictifs :
+  local/recette, base fictive, envoi réel désactivé ; jamais en production.
+  Ces protections ne doivent pas restreindre un parcours métier.
+- Renommer ensemble modèle, fichiers, relations, colonnes et objets SQL ; conserver
+  données, droits et migrations historiques. Vérifier `make check` et l'aller-retour
+  PostgreSQL ; [convention](../../../docs/MODEL_NAMING.md). Traiter la cryptographie à part.
+- Une seule entrée Django : `make run PORT=…`. Tests : `make test`,
+  `make test TESTS=module.Classe.methode` ou `TEST_ARGS='-k motif'` ;
+  JavaScript : `make test-js JS_TESTS=chemin.test.cjs`. Pas de cible par catégorie de test.
+- Chaque worktree a son `.venv` (`make install-test`), son `.env` ignoré et sa base
+  `PGDATABASE` unique. `PGHOST`, `PGPORT`, `PGUSER` sont explicites.
+  Réutiliser le serveur/rôle identifié, jamais des identifiants de production.
+- `make db-check` diagnostique ; `make db-create` prépare la seule base locale
+  absente. `make test` exécute le précontrôle. Pas de création de rôle, attribution
+  de droits, arrêt d'un serveur partagé ou recherche automatique d'un autre compte.
+- Valider le comportement réel et les refus d'accès, pas seulement HTTP 200.
+  Corriger le contrat d'un test erroné ; ajouter une régression pour un bug important.
+  Utiliser PostgreSQL, tester les migrations et les données non vides quand pertinent.
