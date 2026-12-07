@@ -1,8 +1,10 @@
-# Match Europe — consignes communes
+# Match Europe — consignes du dépôt
+
+Lire d’abord les [consignes communes EURES Beta](docs/AGENTS_COMMON.md), puis les règles propres à ce dépôt ci-dessous.
 
 ## Avant chaque tâche
 
-- Travailler sur une branche `codex/`, dans le périmètre demandé ; ne pas modifier
+- Travailler sur une branche de travail dédiée, dans le périmètre demandé ; ne pas modifier
   `main`, une branche d'une autre session ou un environnement sans autorisation.
 - Sur une reprise, lire les consignes de la branche et leurs évolutions sur
   `main`. Une ancienne branche ou session ne reçoit pas magiquement les nouveautés.
