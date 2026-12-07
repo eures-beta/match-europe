@@ -7,16 +7,27 @@ from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.sessions.models import Session
 from django.utils.translation import gettext_lazy as _
-from .admin_base import ReadOnlyAdmin, MetadataOnlyAdmin
+from .admin_base import ReadOnlyAdmin, MetadataOnlyAdmin, person_label
 from .models import User, LoginRateLimit
 
 
 @admin.register(User)
 class AccountAdmin(ReadOnlyAdmin):
-    list_display = ('email', 'kind', 'is_active', 'is_staff', 'is_superuser')
+    list_display = (
+        'account_name',
+        'email',
+        'kind',
+        'is_active',
+        'is_staff',
+        'is_superuser',
+    )
     list_filter = ('kind', 'is_active', 'is_staff', 'is_superuser')
     search_fields = ('email', 'first_name', 'last_name')
     ordering = ('email',)
+
+    @admin.display(description=_('Name'), ordering='first_name')
+    def account_name(self, obj):
+        return person_label(obj)
 
     def allowed(self, request):
         user = request.user
@@ -40,7 +51,8 @@ class AccountAdmin(ReadOnlyAdmin):
 
 @admin.register(LoginRateLimit)
 class RateLimitAdmin(ReadOnlyAdmin):
-    list_display = ('key', 'attempts', 'expires')
+    list_display = ('expires', 'attempts')
+    exclude = (*ReadOnlyAdmin.exclude, 'key')
     ordering = ('-expires',)
 
 
@@ -57,7 +69,7 @@ class PermissionInspectionAdmin(ReadOnlyAdmin):
 
 
 class ContentTypeInspectionAdmin(ReadOnlyAdmin):
-    list_display = ('app_label', 'model')
+    list_display = ('model', 'app_label')
     search_fields = ('app_label', 'model')
 
 

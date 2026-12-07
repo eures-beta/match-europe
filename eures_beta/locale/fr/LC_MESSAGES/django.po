@@ -9430,3 +9430,15 @@ msgstr "Sélectionnez l’objet %s à consulter"
 #: eures_beta/templates/users/adviser_conversation.html:128
 msgid "This is taking longer than usual. Thank you for your patience."
 msgstr "Cela prend plus de temps que prévu. Merci de votre patience."
+
+msgid "Candidate / Job Offer"
+msgstr "Candidat / Offre d’emploi"
+
+msgid "Author / Job Offer"
+msgstr "Auteur / Offre d’emploi"
+
+msgid "Job Offer"
+msgstr "Offre d’emploi"
+
+msgid "Title"
+msgstr "Titre"
