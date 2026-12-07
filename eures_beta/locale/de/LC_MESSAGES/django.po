@@ -10552,3 +10552,15 @@ msgstr "%s zur Ansicht auswählen"
 #: eures_beta/templates/users/adviser_conversation.html:128
 msgid "This is taking longer than usual. Thank you for your patience."
 msgstr "Das dauert länger als erwartet. Vielen Dank für Ihre Geduld."
+
+msgid "Candidate / Job Offer"
+msgstr "Bewerber / Stellenangebot"
+
+msgid "Author / Job Offer"
+msgstr "Autor / Stellenangebot"
+
+msgid "Job Offer"
+msgstr "Stellenangebot"
+
+msgid "Title"
+msgstr "Titel"
