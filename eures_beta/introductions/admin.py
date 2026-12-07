@@ -6,6 +6,7 @@ from eures_beta.users.admin_base import (
     offer_label,
     person_label,
 )
+from .offer_review_services import QUESTION_LABELS
 from .models import (
     CandidateOfferReview,
     CandidateOfferReviewAnswer,
@@ -34,8 +35,9 @@ class CandidateOfferReviewAnswerAdmin(BusinessAdmin):
 
     @admin.display(description=_('Question'))
     def answer_label(self, obj):
-        kind = obj.question_key.partition(':')[0].replace('_', ' ').capitalize()
-        return f'{kind} · {matching_label(obj.review.match)}'
+        kind = obj.question_key.partition(':')[0]
+        label = QUESTION_LABELS.get(kind, _('Question'))
+        return f'{label} · {matching_label(obj.review.match)}'
 
 
 @admin.register(CandidateProfileSharing)
