@@ -20,7 +20,7 @@
           <textarea id="callback-time" name="callback" rows="2" maxlength="500" required></textarea>
           <p>{% translate "This preference will be saved for Eric Barthélémy; it does not schedule an automatic reminder." %}</p>
           <button type="submit"
-                  class="primary-action"
+                  class="btn btn-primary"
                   name="action"
                   value="callback">{% translate "Save my preferred time" %}</button>
         </form>
@@ -28,20 +28,23 @@
       <form method="post">
         {% csrf_token %}
         <button type="submit"
-                class="primary-action"
+                class="btn btn-primary"
                 name="action"
                 value="start_now">{% translate "I’m ready now" %}</button>
       </form>
     {% else %}
       <form method="post" class="dialogue-quick-replies">
         {% csrf_token %}
-        <button type="submit" class="primary-action" name="action" value="start_now">{% translate "Yes, now" %}</button>
         <button type="submit"
-                class="primary-action"
+                class="btn btn-primary"
+                name="action"
+                value="start_now">{% translate "Yes, now" %}</button>
+        <button type="submit"
+                class="btn btn-primary"
                 name="action"
                 value="start_later">{% translate "Not now" %}</button>
         <button type="submit"
-                class="primary-action"
+                class="btn btn-primary"
                 name="action"
                 value="not_interested">{% translate "This job does not interest me" %}</button>
       </form>

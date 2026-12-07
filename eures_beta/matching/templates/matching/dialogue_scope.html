@@ -22,7 +22,7 @@
         <input type="hidden"
                name="scope_token"
                value="{{ scope_confirmation.token }}">
-        <button class="primary-action"
+        <button class="btn btn-primary"
                 name="action"
                 value="scope_confirm"
                 type="submit">
@@ -50,7 +50,7 @@
         {% else %}
           {{ scope_confirmation.form.as_div }}
         {% endif %}
-        <button class="primary-action"
+        <button class="btn btn-primary"
                 name="action"
                 value="scope_preview"
                 type="submit">{% translate "Review this change" %}</button>
@@ -59,7 +59,7 @@
     <form method="post">
       {% csrf_token %}
       <input type="hidden" name="context" value="{{ state.fingerprint }}">
-      <button class="primary-action"
+      <button class="btn btn-primary"
               name="action"
               value="scope_offer"
               type="submit">{% translate "Keep my profile unchanged and continue for this offer" %}</button>
@@ -70,11 +70,11 @@
     <form method="post" class="dialogue-quick-replies">
       {% csrf_token %}
       <input type="hidden" name="context" value="{{ state.fingerprint }}">
-      <button class="primary-action"
+      <button class="btn btn-primary"
               name="action"
               value="scope_offer"
               type="submit">{% translate "Only for this job" %}</button>
-      <button class="primary-action"
+      <button class="btn btn-primary"
               name="action"
               value="scope_profile"
               type="submit">{% translate "In general" %}</button>

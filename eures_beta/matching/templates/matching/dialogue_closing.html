@@ -17,11 +17,11 @@
       <form method="post">
         {% csrf_token %}
         <input type="hidden" name="fingerprint" value="{{ state.fingerprint }}">
-        <button class="primary-action"
+        <button class="btn btn-primary"
                 type="submit"
                 name="action"
                 value="show_offer">{% translate "Read the full offer" %}</button>
-        <button class="primary-action"
+        <button class="btn btn-primary"
                 type="submit"
                 name="action"
                 value="skip_offer">{% translate "Continue without reading it" %}</button>
@@ -42,11 +42,11 @@
       <form method="post" class="confirmation-form">
         {% csrf_token %}
         <input type="hidden" name="fingerprint" value="{{ state.fingerprint }}">
-        <button class="primary-action"
+        <button class="btn btn-primary"
                 type="submit"
                 name="action"
                 value="final_yes">{% translate "Yes, I would like to be introduced" %}</button>
-        <button class="primary-action"
+        <button class="btn btn-primary"
                 type="submit"
                 name="action"
                 value="final_no"
@@ -63,7 +63,7 @@
                     maxlength="2000"
                     rows="3"
                     required></textarea>
-          <button class="primary-action"
+          <button class="btn btn-primary"
                   type="submit"
                   name="action"
                   value="final_question">{% translate "Save my question for Eric Barthélémy" %}</button>
