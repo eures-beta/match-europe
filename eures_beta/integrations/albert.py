@@ -10,6 +10,8 @@ from urllib.request import Request, build_opener, HTTPRedirectHandler
 from django.conf import settings
 from django.views.decorators.debug import sensitive_variables
 
+from eures_beta.observability.runtime import stage
+
 ENDPOINT = 'https://albert.api.etalab.gouv.fr/v1/chat/completions'
 
 
@@ -64,10 +66,11 @@ def complete_json(messages, *, max_tokens=3500, model=None, limits=Limits()):
     )
     started = time.monotonic()
     try:
-        with build_opener(NoRedirect()).open(
-            request, timeout=limits.timeout
-        ) as response:
-            raw = response.read(limits.response_bytes + 1)
+        with stage('albert_completion'):
+            with build_opener(NoRedirect()).open(
+                request, timeout=limits.timeout
+            ) as response:
+                raw = response.read(limits.response_bytes + 1)
         if (
             len(raw) > limits.response_bytes
             or time.monotonic() - started > limits.max_elapsed

@@ -127,6 +127,9 @@
         ?.split('=')[1] || '';
     const controller = new AbortController();
     record.controller = controller;
+    const slow = setTimeout(() => {
+      status.textContent = root.dataset.slow;
+    }, 5000);
     const deadline = setTimeout(() => controller.abort(), 45000);
     try {
       const response = await fetch('/api/occupation-skills/', {
@@ -155,6 +158,7 @@
       retry.type = 'button';
       retry.addEventListener('click', () => prepare(uri, record));
     } finally {
+      clearTimeout(slow);
       clearTimeout(deadline);
     }
   }

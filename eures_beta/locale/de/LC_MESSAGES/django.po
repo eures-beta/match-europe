@@ -10546,3 +10546,9 @@ msgstr "Abschluss"
 #, python-format
 msgid "Select %s to view"
 msgstr "%s zur Ansicht auswählen"
+
+#: eures_beta/introductions/templates/introductions/dialogue.html:144
+#: eures_beta/occupations/templates/occupations/continuous.html:8
+#: eures_beta/templates/users/adviser_conversation.html:128
+msgid "This is taking longer than usual. Thank you for your patience."
+msgstr "Das dauert länger als erwartet. Vielen Dank für Ihre Geduld."

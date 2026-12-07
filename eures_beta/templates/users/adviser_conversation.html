@@ -11,6 +11,7 @@
   <p>{{ match.offer.data.companyName }} · {{ match.offer.data.city }}</p>
 {% endblock %}
 {% block adviser_content %}
+  <script src="{% static 'js/albert-wait.js' %}" defer></script>
   <p><a class="btn btn-outline-primary"
         href="{% url 'adviser_match_lifecycle' conversation.match_id %}?lang={{ dashboard_language }}">{% translate "View the matching life line" %}</a></p>
   <div class="adviser-record conversation-followup">
@@ -130,13 +131,17 @@
           </ul>
           <p>{% translate "The adviser decides what to do next. Sharing the profile requires separate candidate permission." %}</p>
         {% elif can_analyse %}
-          <form method="post">
+          <form method="post" data-albert-form>
             {% csrf_token %}
             <input type="hidden" name="fingerprint" value="{{ analysis_fingerprint }}">
             <button class="btn btn-primary"
                     name="action"
                     value="analyse"
                     type="submit">{% translate "Analyse the replies" %}</button>
+            <p role="status"
+               data-albert-wait
+               data-slow-message="{% translate 'This is taking longer than usual. Thank you for your patience.' %}">
+            </p>
           </form>
         {% else %}
           <p>{% translate "Analysis is unavailable." %}</p>
