@@ -3,7 +3,11 @@
 from django.contrib import admin
 from django.urls import include, path
 from eures_beta.www.accounts import views as account_views
+from eures_beta.www.public import errors
 from .health import health
+
+handler404 = errors.not_found
+handler500 = errors.server_error
 
 urlpatterns = [
     path('staff/planning/', include('eures_beta.planning.urls')),

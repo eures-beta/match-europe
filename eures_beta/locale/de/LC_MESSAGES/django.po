@@ -10570,3 +10570,16 @@ msgstr "Start"
 
 msgid "Question"
 msgstr "Frage"
+
+#: eures_beta/templates/500.html
+msgid "Unexpected technical error"
+msgstr "Unerwarteter technischer Fehler"
+
+#: eures_beta/templates/500.html
+msgid "An unexpected technical error occurred. You can try your last action again."
+msgstr "Ein unerwarteter technischer Fehler ist aufgetreten. Sie können Ihre letzte Aktion erneut versuchen."
+
+#: eures_beta/templates/500.html
+#, python-format
+msgid "If the problem persists, contact the team at <a href=\"mailto:%(email)s\">%(email)s</a>."
+msgstr "Wenn das Problem weiterhin besteht, kontaktieren Sie das Team unter <a href=\"mailto:%(email)s\">%(email)s</a>."

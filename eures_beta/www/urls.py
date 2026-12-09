@@ -1,10 +1,12 @@
 """Application routes, independent of technical Django endpoints."""
 
 from django.urls import include, path
-from eures_beta.www.public import views
+from eures_beta.www.public import errors, views
 from eures_beta.www.skills.views import suggestions as skill_suggestions
 
 urlpatterns = [
+    path("404.html", errors.example_not_found, name="example_not_found"),
+    path("500.html", errors.example_server_error, name="example_server_error"),
     path('matching/', include('eures_beta.www.matching.urls')),
     path(
         'api/occupation-skills/', skill_suggestions, name='occupation_skill_suggestions'
