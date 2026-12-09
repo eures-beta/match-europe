@@ -6,6 +6,8 @@ from django.template.loader import render_to_string
 from django.utils import translation
 from django.views.decorators.http import require_safe
 
+from eures_beta.users.test_accounts import enabled as demo_accounts_enabled
+
 
 def render_error(request, template, status):
     language = getattr(request, "LANGUAGE_CODE", None)
@@ -19,6 +21,7 @@ def render_error(request, template, status):
             {
                 "request": request,
                 "team_contact_email": settings.TEAM_CONTACT_EMAIL,
+                "test_accounts_enabled": demo_accounts_enabled(),
             },
         )
     response = HttpResponse(html, status=status)
