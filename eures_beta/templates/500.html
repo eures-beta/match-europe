@@ -1,0 +1,18 @@
+{% extends "eures_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Unexpected technical error" %} — Match Europe{% endblock %}
+{% block content %}
+  <section class="mb-5" aria-labelledby="error-title">
+    <h1 id="error-title">{% translate "Unexpected technical error" %}</h1>
+    <p class="lead">{% translate "An unexpected technical error occurred. You can try your last action again." %}</p>
+    <p>
+      {% blocktranslate trimmed with email=team_contact_email %}
+        If the problem persists, contact the team at <a href="mailto:{{ email }}">{{ email }}</a>.
+      {% endblocktranslate %}
+    </p>
+    <div class="ds-actions">
+      <a class="btn btn-primary"
+         href="{% url 'home' %}?lang={{ page_language }}">{% translate "Home" context "employer landing" %}</a>
+    </div>
+  </section>
+{% endblock %}
