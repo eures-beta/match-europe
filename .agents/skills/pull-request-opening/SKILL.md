@@ -27,6 +27,13 @@ jamais dans un commit ou une branche d'hébergement. Vérifier ensuite leur rend
 et leur accessibilité aux relecteurs. « Sans objet » seulement si une capture
 n'apporte aucune information utile ; annoncer une limite réelle au lieu d'inventer.
 
+## Labels de pull request
+
+Les seuls labels autorisés dans Match Europe sont `recette 4h`, `recette 8h`,
+`recette 24h` et `recette 7j`. Appliquer le label correspondant uniquement
+si une recette a été demandée. Sinon, laisser la PR sans label. Ne jamais
+créer ni recréer de label à l’initiative de l’agent.
+
 ## Choisir la base au dernier moment
 
 Par défaut, les PR actives forment une unique pile linéaire : ouvrir au-dessus
