@@ -98,8 +98,6 @@
                    {% if history_kind == kind %}aria-current="page"{% endif %}>{{ label }}</a>
               {% endfor %}
             </div>
-            <a href="{{ adviser_history_url }}"
-               {% if history_kind == "adviser" %}aria-current="page"{% endif %}>{% translate "Adviser invitations" %}</a>
           </nav>
           <p class="invitation-hint">
             {% blocktranslate count count=invitations.paginator.count trimmed %}

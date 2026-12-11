@@ -351,9 +351,6 @@ def invitations_tab(request):
                     (RecipientKind.CANDIDATE, _('Candidate')),
                 )
             ],
-            adviser_history_url=(
-                f'{create_url}&{urlencode({**filters, "kind": RecipientKind.ADVISER})}'
-            ),
             history_action_url=history_action_url,
             filtered_history_url=history_url,
             mine_only=mine_only,
