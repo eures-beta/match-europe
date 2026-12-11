@@ -1,6 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: docker
+    labels: []
     directories: ['/**/e2e']
     schedule:
       interval: weekly
@@ -13,6 +14,7 @@ updates:
       - dependency-name: python
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
   - package-ecosystem: pip
+    labels: []
     directories: ['/', '/requirements']
     schedule:
       interval: weekly
@@ -27,6 +29,7 @@ updates:
         patterns: ['*']
         update-types: [minor, patch]
   - package-ecosystem: npm
+    labels: []
     directory: /
     schedule:
       interval: weekly
@@ -41,6 +44,7 @@ updates:
         patterns: ['*']
         update-types: [minor, patch]
   - package-ecosystem: github-actions
+    labels: []
     directory: /
     schedule:
       interval: weekly
