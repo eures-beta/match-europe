@@ -180,3 +180,8 @@ invitation ni aucun compte. Identifiants, jetons, dates et relations sont conser
 Les ContentTypes et permissions sont renommés en conservant leurs identifiants
 et les attributions existantes. La synchronisation versionnée reste appliquée
 au déploiement. L’URL publique et le sel de signature historiques restent inchangés.
+
+En recette, le suivi propose les onglets Employeur, Candidat et Conseiller.
+Le peuplement de démonstration inclut, dans chaque onglet, des invitations du
+conseiller de démonstration et du conseiller staff fictif pour vérifier le filtre
+« Mes invitations uniquement » sans saisir ni envoyer de nouvelle invitation.

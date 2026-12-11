@@ -349,6 +349,7 @@ def invitations_tab(request):
                 for kind, label in (
                     (RecipientKind.EMPLOYER, _('Employer')),
                     (RecipientKind.CANDIDATE, _('Candidate')),
+                    (RecipientKind.ADVISER, _('Adviser')),
                 )
             ],
             history_action_url=history_action_url,

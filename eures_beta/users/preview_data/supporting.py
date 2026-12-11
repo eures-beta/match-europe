@@ -26,10 +26,14 @@ def seed_supporting_data(users):
         user=users['employer'],
         defaults={'response_coverage': 'all', 'response_time': 'under_week'},
     )
-    for key, kind, accepted, expired in (
-        ('waiting', 'employer', False, False),
-        ('expired', 'candidate', False, True),
-        ('accepted', 'employer', True, False),
+    for key, kind, accepted, expired, sender in (
+        ('waiting', 'employer', False, False, 'adviser'),
+        ('expired', 'candidate', False, True, 'adviser'),
+        ('accepted', 'employer', True, False, 'adviser'),
+        ('own-adviser', 'adviser', False, False, 'adviser'),
+        ('colleague-employer', 'employer', False, False, 'staff'),
+        ('colleague-candidate', 'candidate', False, False, 'staff'),
+        ('colleague-adviser', 'adviser', False, False, 'staff'),
     ):
         email = (
             users['employer'].email
@@ -39,7 +43,7 @@ def seed_supporting_data(users):
         Invitation.objects.get_or_create(
             email=email,
             defaults={
-                'sender_adviser': users['adviser'],
+                'sender_adviser': users[sender],
                 'recipient_kind': kind,
                 'first_name': 'Invitation fictive',
                 'last_name': key,
