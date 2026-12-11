@@ -12,12 +12,15 @@ Une ouverture ne donne aucune autorisation de fusion ou déploiement.
 
 À chaque ouverture, récupérer sur GitHub la version actuelle de
 `eures-beta/.github`, branche `main`, fichier `pull_request_template.md`.
-Ne pas réutiliser une copie locale, une ancienne description ou un template
-chargé au début d'une longue tâche sans en vérifier les changements juste avant
-publication. Si le template est inaccessible, signaler cette limite.
+Vérifier sa version juste avant publication. Signaler si elle est inaccessible.
 
 Remplir en français toutes les sections pertinentes, remplacer les aides,
 décrire données/modèles/migrations, tests effectivement exécutés et limites.
+Pour chaque changement visible, préciser dans « Comment tester ? » le compte
+fictif, les actions et les résultats attendus sur une recette neuve. Si les
+données ne permettent pas de distinguer les cas, compléter leur peuplement
+dans la même PR, sans préparation manuelle.
+
 Respecter les instructions visuelles du template actuel : avant/après avec
 données et cadrage comparables, légendes claires, six images maximum au total.
 Utiliser des données fictives et préciser aperçu local ou application réelle.
@@ -58,7 +61,6 @@ lease explicite si nécessaire ; préserver le travail et les auteurs concurrent
 Ne jamais pousser une tête qui deviendrait ancêtre de la base d'une PR ouverte :
 sécuriser d'abord les bases concernées selon la maintenance de pile. Si la
 correction exige de changer le travail d'autrui, coordonner ou signaler le blocage.
-Ces deux lectures réduisent les courses ; elles ne constituent pas un verrou GitHub.
 
 Assigner au demandeur identifié, demander la relecture à `dejafait` et
 signaler les refus. Fournir le lien et les vérifications, sans fusionner.
@@ -67,6 +69,5 @@ signaler les refus. Fournir le lien et les vérifications, sans fusionner.
 
 - GitHub : `make pr-description PR=…`, puis lire le fichier produit ; CI :
   `make ci-status RUN=…` et `make ci-errors RUN=…`. Voir le guide des agents.
-- Décrire le rôle utilisateur, changements, données/modèles/migrations, tests
-  exécutés et limites. Si le modèle est inaccessible, le signaler et utiliser
-  Pourquoi, Comment, À vérifier, Comment tester, sans inventer son contenu.
+- Si le template est inaccessible, utiliser Pourquoi, Comment, À vérifier
+  et Comment tester, sans inventer son contenu.
