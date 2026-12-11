@@ -256,7 +256,21 @@ def invitations_tab(request):
 
     tracking = request.GET.get('view') == 'history'
     create_url = f'{dashboard_url}?{urlencode({"lang": language, "tab": "invite"})}'
-    history_url = create_url + '&view=history'
+    history_kind = request.GET.get('kind', RecipientKind.EMPLOYER)
+    if history_kind not in RecipientKind.values:
+        history_kind = RecipientKind.EMPLOYER
+    mine_only = request.GET.get('mine') == '1'
+    search = request.GET.get('q', '').strip()[:254]
+    filters = {'view': 'history'}
+    if search:
+        filters['q'] = search
+    if mine_only:
+        filters['mine'] = '1'
+    history_filters = urlencode({**filters, 'kind': history_kind})
+    history_url = f'{create_url}&{history_filters}'
+    history_action_url = (
+        f'{reverse("adviser_invitations")}?lang={language}&{history_filters}'
+    )
     form = RecipientForm()
     recipient_kind = RecipientKind.EMPLOYER
     mode = 'csv' if request.GET.get('mode') == 'csv' else 'manual'
@@ -323,11 +337,26 @@ def invitations_tab(request):
             errors.extend(error.messages)
 
     if tracking:
-        invitations = Invitation.objects.all()
-        search = request.GET.get('q', '').strip()[:254]
+        invitations = Invitation.objects.filter(recipient_kind=history_kind)
+        if mine_only:
+            invitations = invitations.filter(sender_adviser=request.user)
         if search:
             invitations = invitations.filter(email__icontains=search)
         context.update(
+            history_kind=history_kind,
+            history_tabs=[
+                (kind, label, f'{create_url}&{urlencode({**filters, "kind": kind})}')
+                for kind, label in (
+                    (RecipientKind.EMPLOYER, _('Employer')),
+                    (RecipientKind.CANDIDATE, _('Candidate')),
+                )
+            ],
+            adviser_history_url=(
+                f'{create_url}&{urlencode({**filters, "kind": RecipientKind.ADVISER})}'
+            ),
+            history_action_url=history_action_url,
+            filtered_history_url=history_url,
+            mine_only=mine_only,
             search=search,
             invitations=Paginator(
                 invitations.order_by('-created_at', 'pk'), 20
@@ -342,7 +371,7 @@ def invitations_tab(request):
             'recipient_kinds': RecipientKind.choices,
             'tracking': tracking,
             'create_url': create_url,
-            'history_url': history_url,
+            'history_url': create_url + '&view=history',
             'errors': errors,
             'local_outbox': local_outbox_enabled(),
         }
