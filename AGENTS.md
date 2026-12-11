@@ -15,6 +15,7 @@ Lire d’abord les [consignes communes EURES Beta](docs/AGENTS_COMMON.md), puis 
   utiles ; voir le [guide des agents](docs/AGENT_WORKFLOW.md).
 - Distinguer faits, décisions, propositions et preuves historiques ; ces fichiers
   n'autorisent aucune fusion ni accès aux conversations privées.
+- Pour une revue ou une livraison qui touche au runtime Python, charger la skill [update-python-version](.agents/skills/update-python-version/SKILL.md) avant de demander une recette, même si la PR a été créée par un bot.
 
 ## Règles essentielles
 
