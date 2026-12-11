@@ -152,10 +152,10 @@
   line-height: var(--me-line-height-2xl);
 }
 
-/* Numbered pillars: 01, 02, 03 */
+/* Numbered pillars: 01, 02, 03, with a vertical rule between them */
 .home-pillars {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: var(--me-space-l);
   padding: 0;
   margin: 0;
@@ -163,9 +163,11 @@
   counter-reset: home-pillar;
 }
 .home-pillars li {
-  padding-top: var(--me-space-m);
-  border-top: var(--me-border-width) solid var(--me-color-text);
   counter-increment: home-pillar;
+}
+.home-pillars li + li {
+  padding-left: var(--me-space-l);
+  border-left: var(--me-border-width) solid var(--me-color-border);
 }
 .home-pillars li::before {
   display: block;
@@ -184,7 +186,7 @@
   margin: 0;
 }
 
-/* Outlook: one yellow dot per item */
+/* Outlook: columns with a thin rule on top, like the pillars but unnumbered */
 .home-outlook {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
@@ -193,15 +195,9 @@
   margin: 0;
   list-style: none;
 }
-.home-outlook li::before {
-  display: block;
-  width: var(--me-space-m);
-  height: var(--me-space-m);
-  margin-bottom: var(--me-space-s);
-  background: var(--me-color-accent);
-  border: var(--me-border-width-strong) solid var(--me-color-text);
-  border-radius: var(--me-radius-round);
-  content: '';
+.home-outlook li {
+  padding-top: var(--me-space-s);
+  border-top: var(--me-border-width) solid var(--me-color-text);
 }
 
 /* Closing call to action on a dark band */
@@ -256,6 +252,14 @@
 }
 
 @media (max-width: 700px) {
+  /* Pillars stacked: no vertical rule */
+  .home-pillars {
+    grid-template-columns: 1fr;
+  }
+  .home-pillars li + li {
+    padding-left: 0;
+    border-left: 0;
+  }
   .home-hero,
   .home-section,
   .home-figures {
@@ -292,17 +296,7 @@
   .home-partners .ds-partners img {
     width: 100%;
   }
-  /* Outlook as a plain list, dot on the left of each line */
   .home-outlook {
-    gap: var(--me-space-s);
-  }
-  .home-outlook li {
-    display: flex;
-    gap: var(--me-space-s);
-    align-items: baseline;
-  }
-  .home-outlook li::before {
-    flex-shrink: 0;
-    margin-bottom: 0;
+    gap: var(--me-space-m);
   }
 }
