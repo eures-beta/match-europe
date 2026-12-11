@@ -155,6 +155,32 @@ class PreviewDataTests(TestCase):
         for suggestion in CandidateProfileReviewSuggestion.objects.all():
             self.assertEqual(len({row['offer'] for row in suggestion.evidence}), 3)
 
+    def test_invitation_history_is_demonstrable_for_all_recipient_types(self):
+        adviser = prepared_user('adviser')
+        colleague = prepared_user('staff')
+        self.client.force_login(adviser)
+        dashboard = reverse('dashboard')
+        params = {'tab': 'invite', 'view': 'history'}
+        for kind in ('employer', 'candidate', 'adviser'):
+            with self.subTest(kind=kind):
+                response = self.client.get(dashboard, {**params, 'kind': kind})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(
+                    [tab[0] for tab in response.context['history_tabs']],
+                    ['employer', 'candidate', 'adviser'],
+                )
+                self.assertEqual(
+                    {row.sender_adviser_id for row in response.context['invitations']},
+                    {adviser.pk, colleague.pk},
+                )
+                filtered = self.client.get(
+                    dashboard, {**params, 'kind': kind, 'mine': '1'}
+                )
+                self.assertEqual(
+                    {row.sender_adviser_id for row in filtered.context['invitations']},
+                    {adviser.pk},
+                )
+
     def test_selectable_accounts_have_owned_records_and_private_conversations(self):
         for key in ('candidate-profile-complete', 'candidate-profile-incomplete'):
             user = prepared_user(key)
