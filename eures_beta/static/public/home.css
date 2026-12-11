@@ -32,7 +32,7 @@
   gap: var(--me-space-3xl);
 }
 .home-hero-text {
-  flex: 999 1 35rem;
+  flex: 1 1 100%;
 }
 .home-hero h1 {
   margin-bottom: var(--me-space-l);
@@ -43,27 +43,43 @@
   max-width: 40rem;
   margin-bottom: 0;
 }
+/* Under the lead-in: one dark card per journey, side by side, like the closing band */
 .home-journeys {
-  display: flex;
-  flex: 1 1 18rem;
-  flex-direction: column;
-  gap: var(--me-space-s);
-  padding: var(--me-space-l);
-  background: var(--me-color-surface-subtle);
-  border-left: var(--me-space-2xs) solid var(--me-color-accent);
+  display: grid;
+  flex: 1 1 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--me-space-l);
 }
+/* Named for screen readers; shown on phones only */
 .home-journeys-title {
-  margin-bottom: var(--me-space-2xs);
-  font-weight: var(--me-font-weight-bold);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.home-journeys .btn {
+.home-journey {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--me-space-s);
-  text-align: left;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--me-space-xl);
+  color: var(--me-color-text-inverse);
+  background: var(--me-color-surface-inverse);
+  border-radius: var(--me-radius-card);
 }
-.home-journeys svg {
+.home-journey h2 {
+  color: var(--me-color-text-inverse);
+}
+.home-journey p {
+  flex-grow: 1;
+}
+.home-journey .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--me-space-s);
+}
+.home-journey svg {
   flex-shrink: 0;
 }
 .home-partners {
@@ -245,8 +261,9 @@
   --bs-btn-hover-border-color: var(--me-color-surface-subtle);
   --bs-btn-active-bg: var(--me-color-surface-subtle);
 }
-/* Keyboard focus must stay visible on the dark band */
-.home-cta .btn:focus-visible {
+/* Keyboard focus must stay visible on the dark band and cards */
+.home-cta .btn:focus-visible,
+.home-journeys .btn:focus-visible {
   outline: var(--me-focus-outline-width) solid var(--me-color-text-inverse);
   outline-offset: var(--me-focus-outline-offset);
 }
@@ -280,6 +297,40 @@
   .home-hero-grid,
   .home-split {
     gap: var(--me-space-xl);
+  }
+  /* Compact block: "You are…" above the two buttons, stacked */
+  .home-journeys {
+    grid-template-columns: 1fr;
+    gap: var(--me-space-s);
+    padding: var(--me-space-l);
+    color: var(--me-color-text-inverse);
+    background: var(--me-color-surface-inverse);
+    border-radius: var(--me-radius-card);
+  }
+  .home-journeys-title {
+    position: static;
+    width: auto;
+    height: auto;
+    margin-bottom: var(--me-space-2xs);
+    overflow: visible;
+    clip-path: none;
+    font-weight: var(--me-font-weight-bold);
+  }
+  .home-journey {
+    display: block;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .home-journey h2,
+  .home-journey p {
+    display: none;
+  }
+  .home-journey .btn {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
   }
   .home-cta {
     padding: var(--me-space-l);
