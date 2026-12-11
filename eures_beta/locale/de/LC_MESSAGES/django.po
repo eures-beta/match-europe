@@ -10608,10 +10608,6 @@ msgstr "Wenn das Problem weiterhin besteht, kontaktieren Sie das Team unter <a h
 msgid "Track invitations"
 msgstr "Einladungen verfolgen"
 
-#: eures_beta/invitations/templates/invitations/adviser_invitations.html:102
-msgid "Adviser invitations"
-msgstr "Einladungen für Beratende"
-
 #: eures_beta/invitations/templates/invitations/adviser_invitations.html:105
 #, python-format
 msgid "%(count)s invitation"

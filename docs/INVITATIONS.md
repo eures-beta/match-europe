@@ -46,7 +46,7 @@ traitement en arrière-plan ni renvoi automatique n’est ajouté.
 
 Le suivi affiche les invitations en attente d’envoi, sans réponse, expirées
 ou acceptées. Les onglets **Employeur** et **Candidat** affichent chacun les invitations
-du type choisi. Le lien **Invitations de conseillers** ouvre leur suivi.
+du type choisi.
 La case **Mes invitations uniquement** filtre la liste sur le conseiller à
 l’origine de l’invitation et se combine avec la recherche par e-mail.
 Le tableau indique séparément la date et l’heure de l’envoi initial et
