@@ -70,6 +70,81 @@ class AdviserInvitationsTests(TestCase):
         )
         self.assertContains(history, '<td>10/01/2026 08:17</td> <td>—</td>', html=True)
 
+    def test_history_filters_by_recipient_kind_and_original_sender(self):
+        colleague = User.objects.create_user(
+            'colleague@example.invalid', kind=User.Kind.ADVISER
+        )
+        for kind in Invitation.RecipientKind.values:
+            for sender, prefix in ((self.adviser, 'own'), (colleague, 'other')):
+                Invitation.objects.create(
+                    email=f'{prefix}-{kind}@example.invalid',
+                    recipient_kind=kind,
+                    sender_adviser=sender,
+                )
+        dashboard = reverse('dashboard')
+        params = {'tab': 'invite', 'view': 'history'}
+        for kind in Invitation.RecipientKind.values:
+            with self.subTest(kind=kind):
+                response = self.client.get(dashboard, {**params, 'kind': kind})
+                self.assertEqual(
+                    {item.email for item in response.context['invitations']},
+                    {f'own-{kind}@example.invalid', f'other-{kind}@example.invalid'},
+                )
+                response = self.client.get(
+                    dashboard, {**params, 'kind': kind, 'mine': '1'}
+                )
+                self.assertEqual(
+                    [item.email for item in response.context['invitations']],
+                    [f'own-{kind}@example.invalid'],
+                )
+        for kind in (None, 'unknown'):
+            response = self.client.get(
+                dashboard, params if kind is None else {**params, 'kind': kind}
+            )
+            self.assertEqual(response.context['history_kind'], 'employer')
+
+    def test_history_preserves_filters_in_pagination_and_reminder_preview(self):
+        Invitation.objects.bulk_create(
+            Invitation(
+                email=f'candidate-{index}@example.invalid',
+                recipient_kind=Invitation.RecipientKind.CANDIDATE,
+                sender_adviser=self.adviser,
+            )
+            for index in range(21)
+        )
+        Invitation.objects.create(
+            email='excluded@example.invalid',
+            recipient_kind=Invitation.RecipientKind.CANDIDATE,
+            sender_adviser=self.adviser,
+        )
+        response = self.client.get(
+            reverse('dashboard'),
+            {
+                'tab': 'invite',
+                'view': 'history',
+                'kind': 'candidate',
+                'mine': '1',
+                'q': 'candidate-',
+                'lang': 'de',
+            },
+        )
+        self.assertEqual(response.context['invitations'].paginator.count, 21)
+        history_url = response.context['filtered_history_url']
+        self.assertContains(response, history_url.replace('&', '&amp;') + '&amp;page=2')
+        second_page = self.client.get(history_url + '&page=2')
+        self.assertEqual(len(second_page.context['invitations']), 1)
+        action_url = response.context['history_action_url']
+        invitation = second_page.context['invitations'][0]
+        preview = self.client.post(
+            action_url, {'action': 'preview_reminder', 'invitation': invitation.pk}
+        )
+        self.assertEqual(preview.context['history_action_url'], action_url)
+        self.assertContains(preview, action_url.replace('&', '&amp;'))
+        removed = self.client.post(
+            action_url, {'action': 'remove', 'invitation': invitation.pk}
+        )
+        self.assertRedirects(removed, history_url)
+
     def preview(self, recipient_kind, email='person@example.invalid'):
         return self.client.post(
             self.tab,

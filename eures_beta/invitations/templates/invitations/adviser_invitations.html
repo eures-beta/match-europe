@@ -71,7 +71,7 @@
             </details>
           {% endfor %}
           <form method="post"
-                action="{% url 'adviser_invitations' %}?lang={{ dashboard_language }}{% if tracking %}&amp;view=history{% endif %}">
+                action="{% if tracking %}{{ history_action_url }}{% else %}{% url 'adviser_invitations' %}?lang={{ dashboard_language }}{% endif %}">
             {% csrf_token %}
             <input type="hidden" name="preview" value="{{ preview_token }}">
             <button class="btn btn-primary" name="action" value="send">{% if reminder_preview %}Confirmer l’envoi{% else %}Envoyer {{ previews|length }} invitation{{ previews|length|pluralize }}{% endif %}</button>
@@ -89,20 +89,42 @@
              aria-labelledby="history-title">
       <div class="invitation-history-heading">
         <div>
-          <h2 id="history-title">Suivi des invitations</h2>
-          <p class="invitation-hint">{{ invitations.paginator.count }} invitation{{ invitations.paginator.count|pluralize }}</p>
+          <h2 id="history-title">{% translate "Track invitations" %}</h2>
+          <nav aria-labelledby="history-title">
+            <div class="nav nav-tabs mb-2">
+              {% for kind, label, url in history_tabs %}
+                <a class="nav-link{% if history_kind == kind %} active{% endif %}"
+                   href="{{ url }}"
+                   {% if history_kind == kind %}aria-current="page"{% endif %}>{{ label }}</a>
+              {% endfor %}
+            </div>
+            <a href="{{ adviser_history_url }}"
+               {% if history_kind == "adviser" %}aria-current="page"{% endif %}>{% translate "Adviser invitations" %}</a>
+          </nav>
+          <p class="invitation-hint">
+            {% blocktranslate count count=invitations.paginator.count trimmed %}
+              {{ count }} invitation
+            {% plural %}
+              {{ count }} invitations
+            {% endblocktranslate %}
+          </p>
         </div>
         <form method="get" class="invitation-search">
           <input type="hidden" name="tab" value="invite">
           <input type="hidden" name="view" value="history">
           <input type="hidden" name="lang" value="{{ dashboard_language }}">
-          <label for="invitation-search">Rechercher par e-mail</label>
-          <div>
-            <input id="invitation-search"
-                   name="q"
-                   type="search"
-                   value="{{ search }}"><button type="submit">Rechercher</button>
-          </div>
+          <input type="hidden" name="kind" value="{{ history_kind }}">
+          <label for="invitation-search">{% translate "Search by email" %}</label>
+          <input id="invitation-search" name="q" type="search" value="{{ search }}">
+          <label for="invitation-mine">
+            <input id="invitation-mine"
+                   type="checkbox"
+                   name="mine"
+                   value="1"
+                   {% if mine_only %}checked{% endif %}>
+            {% translate "My invitations only" %}
+          </label>
+          <button type="submit">{% translate "Apply filters" %}</button>
         </form>
       </div>
       <div class="account-table-scroll">
@@ -137,7 +159,7 @@
       {% if not invitation.accepted_at %}
         <form method="post"
               class="invitation-actions"
-              action="{% url 'adviser_invitations' %}?lang={{ dashboard_language }}&amp;view=history#preview-title">
+              action="{{ history_action_url }}#preview-title">
           {% csrf_token %}
           <input type="hidden" name="invitation" value="{{ invitation.pk }}">
           <button name="action"
@@ -145,8 +167,7 @@
         </form>
         <details class="invitation-remove">
           <summary>Supprimer</summary>
-          <form method="post"
-                action="{% url 'adviser_invitations' %}?lang={{ dashboard_language }}&amp;view=history">
+          <form method="post" action="{{ history_action_url }}">
             {% csrf_token %}
             <input type="hidden" name="invitation" value="{{ invitation.pk }}">
             <p>Le lien sera révoqué.</p>
@@ -159,10 +180,10 @@
   {% empty %}
     <tr>
       <td colspan="6">
-        {% if search %}
-          Aucune invitation pour cette recherche.
+        {% if search or mine_only %}
+          {% translate "No invitations match these filters." %}
         {% else %}
-          Aucune invitation enregistrée.
+          {% translate "No invitations recorded." %}
         {% endif %}
       </td>
     </tr>
@@ -171,10 +192,15 @@
   </table>
   </div>
   {% if invitations.has_other_pages %}
-    <nav class="invitation-pages" aria-label="Pages des invitations">
-      {% if invitations.has_previous %}<a href="?tab=invite&amp;view=history&amp;lang={{ dashboard_language }}&amp;q={{ search|urlencode }}&amp;page={{ invitations.previous_page_number }}">Précédente</a>{% endif %}
+    <nav class="invitation-pages"
+         aria-label="{% translate 'Invitation pages' %}">
+      {% if invitations.has_previous %}
+        <a href="{{ filtered_history_url }}&amp;page={{ invitations.previous_page_number }}">{% translate "Previous" %}</a>
+      {% endif %}
       <span>{{ invitations.number }} / {{ invitations.paginator.num_pages }}</span>
-      {% if invitations.has_next %}<a href="?tab=invite&amp;view=history&amp;lang={{ dashboard_language }}&amp;q={{ search|urlencode }}&amp;page={{ invitations.next_page_number }}">Suivante</a>{% endif %}
+      {% if invitations.has_next %}
+        <a href="{{ filtered_history_url }}&amp;page={{ invitations.next_page_number }}">{% translate "Next" %}</a>
+      {% endif %}
     </nav>
   {% endif %}
   </section>

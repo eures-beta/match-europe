@@ -10603,3 +10603,42 @@ msgstr "Ein unerwarteter technischer Fehler ist aufgetreten. Sie können Ihre le
 #, python-format
 msgid "If the problem persists, contact the team at <a href=\"mailto:%(email)s\">%(email)s</a>."
 msgstr "Wenn das Problem weiterhin besteht, kontaktieren Sie das Team unter <a href=\"mailto:%(email)s\">%(email)s</a>."
+
+#: eures_beta/invitations/templates/invitations/adviser_invitations.html:92
+msgid "Track invitations"
+msgstr "Einladungen verfolgen"
+
+#: eures_beta/invitations/templates/invitations/adviser_invitations.html:102
+msgid "Adviser invitations"
+msgstr "Einladungen für Beratende"
+
+#: eures_beta/invitations/templates/invitations/adviser_invitations.html:105
+#, python-format
+msgid "%(count)s invitation"
+msgid_plural "%(count)s invitations"
+msgstr[0] "%(count)s Einladung"
+msgstr[1] "%(count)s Einladungen"
+
+#: eures_beta/invitations/templates/invitations/adviser_invitations.html:117
+msgid "Search by email"
+msgstr "Nach E-Mail-Adresse suchen"
+
+#: eures_beta/invitations/templates/invitations/adviser_invitations.html:125
+msgid "My invitations only"
+msgstr "Nur meine Einladungen"
+
+#: eures_beta/invitations/templates/invitations/adviser_invitations.html:127
+msgid "Apply filters"
+msgstr "Filter anwenden"
+
+#: eures_beta/invitations/templates/invitations/adviser_invitations.html:184
+msgid "No invitations match these filters."
+msgstr "Keine Einladungen entsprechen diesen Filtern."
+
+#: eures_beta/invitations/templates/invitations/adviser_invitations.html:186
+msgid "No invitations recorded."
+msgstr "Keine Einladungen erfasst."
+
+#: eures_beta/invitations/templates/invitations/adviser_invitations.html:196
+msgid "Invitation pages"
+msgstr "Einladungsseiten"
