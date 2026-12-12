@@ -1,5 +1,5 @@
 -r base.txt
 # Certificats TLS du serveur Albert fictif dans le banc E2E isolé.
-cryptography==50.0.2
+cryptography==51.0.1
 # Client du rafraîchissement ESCO et de ses tests.
 requests==2.34.2
