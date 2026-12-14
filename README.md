@@ -9,31 +9,24 @@ rapprocher candidats et employeurs, préparer leur mise en relation avec les
 conseillers et leur permettre d’échanger dans une messagerie de confiance.
 Le service est en cours de développement.
 
-## Développement local
+## À qui s’adresse le service ?
 
-Prérequis : le Python déclaré dans [`.python-version`](.python-version) et PostgreSQL
-démarré, avec un rôle autorisé à créer des bases.
-Copier `.env.example` en `.env`, puis renseigner `DJANGO_SECRET_KEY` et les
-paramètres PostgreSQL (`PGUSER`, `PGPASSWORD`, `PGDATABASE`, `PGHOST`, `PGPORT`).
-Les parcours utilisent les mêmes comptes et protections dans chaque environnement.
+- **Candidats** : décrire leur projet et leurs compétences, examiner les offres
+  proposées et choisir les informations qu’ils souhaitent transmettre.
+- **Employeurs** : saisir ou importer une offre, puis suivre les échanges liés à
+  leur recrutement.
+- **Conseillers EURES** : examiner les rapprochements entre profils et offres,
+  puis accompagner la mise en relation et les échanges.
 
-```bash
-make install-test
-make db-create
-make migrate
-make run
-```
+Pour l’équipe projet, la [vue d’ensemble des parcours](docs/VUE_ENSEMBLE.md)
+décrit les étapes et les responsabilités de chaque rôle.
 
-Ouvrir [localhost:8000](http://127.0.0.1:8000/). `make test` lance les tests ;
-`make help` présente les autres commandes. Pour plusieurs sessions simultanées,
-utiliser `make run PORT=9041` avec un port et une base propres à chaque worktree.
+## Développement et contribution
 
-Pour aller plus loin : [guide de développement détaillé](docs/DEVELOPPEMENT.md).
-Pour les revues : [lire une description de PR avec Make](docs/PR_DESCRIPTION.md).
-La [maintenance Python](docs/PYTHON_RUNTIME.md) propose les mises à jour en PR.
-
-## Commandes du dépôt
-
-Le [Makefile](Makefile) inclut les fragments du dossier [mk/](mk/), classés par
-domaine : exécution, bases, tests, qualité, traductions, catalogues et intégrations.
-Les noms et paramètres des commandes restent communs à tous les worktrees.
+- [Guide de développement](docs/DEVELOPPEMENT.md) : installation, démarrage
+  local sur [localhost:8000](http://127.0.0.1:8000/) et travail en parallèle.
+- [Tests](docs/TESTS.md), [revue des pull requests](docs/PR_DESCRIPTION.md)
+  et [maintenance Python](docs/PYTHON_RUNTIME.md).
+- [Automatisation GitHub](.github/AUTOMATION.md) : contrôles et recettes jetables.
+- `make help` présente les commandes du [Makefile](Makefile), organisées dans
+  [mk/](mk/). La version de Python est indiquée dans [`.python-version`](.python-version).

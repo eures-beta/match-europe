@@ -80,6 +80,11 @@ Lire d’abord les [consignes communes EURES Beta](docs/AGENTS_COMMON.md), puis 
 
 ## Collaboration, documentation et publication
 
+- Le README public doit d’abord expliquer le produit, son public et ses usages.
+  Garder le README racine visible sur GitHub en réservant un autre nom aux
+  notes de `.github/`. Orienter les détails techniques vers le [guide de développement](docs/DEVELOPPEMENT.md).
+  Pour chaque modification du README, comparer l’introduction à la version de
+  base, conserver son propos et vérifier le rendu Markdown et les liens avant publication.
 - Une création/relecture de PR n'autorise ni fusion ni déploiement. Pas de merge
   commit, ni squash sans demande. Avant fusion autorisée : destination à jour,
   rebase, résolution revue et contrôles réussis ; réécriture par lease explicite.
