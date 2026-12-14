@@ -3651,10 +3651,15 @@ msgstr "Abbrechen"
 msgid "This offer has changed. Open the current version before duplicating it."
 msgstr "Dieses Angebot wurde geändert. Öffnen Sie die aktuelle Version, bevor Sie es duplizieren."
 
-#: eures_beta/templates/home.html:5
+#: eures_beta/templates/home.html:18
 msgctxt "public home"
-msgid "An experiment in the Greater Region"
-msgstr "Ein Experiment in der Großregion"
+msgid "An experiment in"
+msgstr "Ein Experiment in"
+
+#: eures_beta/templates/home.html:19
+msgctxt "public home"
+msgid "the Greater Region"
+msgstr "der Großregion"
 
 #: eures_beta/templates/home.html:27
 msgctxt "public home"

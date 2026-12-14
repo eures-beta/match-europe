@@ -75,3 +75,21 @@ class PublicHomeTests(SimpleTestCase):
                 home = self.client.get(target, secure=True)
                 self.assertTemplateUsed(home, 'home.html')
                 self.assertContains(home, f'<html lang="{language}">')
+
+
+class GreaterRegionTests(SimpleTestCase):
+    def test_only_region_name_links_to_external_map(self):
+        for language, prefix, region in (
+            ('fr', 'Une expérimentation dans', 'la Grande Région'),
+            ('en', 'An experiment in', 'the Greater Region'),
+            ('de', 'Ein Experiment in', 'der Großregion'),
+        ):
+            with self.subTest(language=language):
+                home = self.client.get(reverse('home'), {'lang': language})
+                self.assertContains(
+                    home,
+                    f'<p class="ds-eyebrow">{prefix} '
+                    f'<a class="text-reset" href="https://lotrproject.com/map/">'
+                    f'{region}</a></p>',
+                    html=True,
+                )
