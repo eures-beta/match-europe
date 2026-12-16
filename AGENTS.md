@@ -6,6 +6,10 @@ Lire d’abord les [consignes communes EURES Beta](docs/AGENTS_COMMON.md), puis 
 
 - Travailler sur une branche de travail dédiée, dans le périmètre demandé ; ne pas modifier
   `main`, une branche d'une autre session ou un environnement sans autorisation.
+- Pour une nouvelle branche de travail, utiliser `<login-github>/<sujet-en-kebab-case>`.
+  Le préfixe est le login GitHub exact du responsable de la PR, y compris si un
+  agent prépare la branche. Exemple : `dejafait/staff-weekend-defaults`.
+  Garder les branches existantes et les préfixes des robots (`automation/`, `dependabot/`).
 - Sur une reprise, lire les consignes de la branche et leurs évolutions sur
   `main`. Une ancienne branche ou session ne reçoit pas magiquement les nouveautés.
 - Lire [la vue d'ensemble](docs/VUE_ENSEMBLE.md), [les décisions actuelles](docs/DECISIONS.md)
