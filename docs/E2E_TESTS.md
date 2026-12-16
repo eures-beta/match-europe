@@ -67,7 +67,7 @@ la même condition indépendamment.
 ## CI et diagnostics
 
 Le job « Parcours HTTP — 256 Mio » appartient au workflow de vérification de main
-avant déploiement. Il tourne sur les PR, les pushes des branches `codex/**` et
+avant déploiement. Il tourne sur les PR, les pushes de toutes les branches du dépôt et
 les changements de main : le workflow
 ne réussit que si les tests PostgreSQL et ces parcours passent. Le témoin ancien
 est également exécuté pour vérifier que le détecteur reste sensible au défaut.
