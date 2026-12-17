@@ -10673,3 +10673,6 @@ msgstr "Linkaufrufe und bestätigte Registrierungen pro QR-Code"
 
 msgid "Registrations"
 msgstr "Registrierungen"
+
+msgid "Destination language"
+msgstr "Zielsprache"

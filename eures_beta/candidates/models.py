@@ -193,6 +193,7 @@ class CandidateProfileReviewSuggestion(models.Model):
 class PartnerQRCode(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     partner = models.CharField(max_length=150)
+    language = models.CharField(max_length=2, choices=settings.LANGUAGES, default="fr")
     created_at = models.DateTimeField(auto_now_add=True)
     scans = models.PositiveBigIntegerField(default=0)
     registrations = models.PositiveBigIntegerField(default=0)
