@@ -86,6 +86,50 @@ class CandidateJourneyTests(TestCase):
         self.assertEqual(draft['data']['transport_modes'], ['train'])
         self.assertEqual(draft['data']['commute_time'], '1h')
 
+    def test_commute_origin_is_distinct_from_work_location_and_can_be_cleared(self):
+        self.get()
+        self.post(1, occupation_references=['rome:D1102'], desired_locations='Metz')
+        for language, label in (
+            ('fr', 'De quelle commune pars-tu habituellement pour aller travailler ?'),
+            ('en', 'Which town do you usually travel to work from?'),
+            ('de', 'Von welchem Ort fährst du normalerweise zur Arbeit?'),
+        ):
+            self.assertContains(self.get(2, lang=language), label)
+
+        commuting = {
+            'mobility': 'both',
+            'commute_time': '30min',
+            'transport_modes': ['bus'],
+        }
+        response = self.post(2, **commuting, commute_origin_postcode='54800')
+        self.assertIn('commute_origin_city', response.context['form'].errors)
+        response = self.post(
+            2,
+            **commuting,
+            commute_origin_city=' Jarny ',
+            commute_origin_postcode='54800',
+        )
+        self.assertEqual(response.status_code, 302)
+        self.post(3)
+        recap = self.get(4, lang='fr')
+        self.assertContains(recap, 'Jarny')
+        self.assertContains(recap, '54800')
+        self.assertContains(recap, 'Metz')
+        self.assertEqual(
+            self.get(2).context['form']['commute_origin_city'].value(), 'Jarny'
+        )
+
+        # Disabled controls are also ignored on the server when mobility changes.
+        response = self.post(
+            2,
+            mobility='move',
+            commute_origin_city='Jarny',
+            commute_origin_postcode='54800',
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.client.session[KEY]['data']['commute_origin_city'], '')
+        self.assertNotContains(self.get(4, lang='fr'), 'Jarny')
+
     def test_explicit_language_or_discussion_never_triggers_the_empty_reminder(self):
         import json
 

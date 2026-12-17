@@ -56,6 +56,8 @@ class CandidateProfile(models.Model):
     desired_countries = models.JSONField(default=list)
     desired_locations = models.CharField(max_length=500, blank=True)
     mobility = models.CharField(max_length=16)
+    commute_origin_city = models.CharField(max_length=120, blank=True)
+    commute_origin_postcode = models.CharField(max_length=16, blank=True)
     commute_time = models.CharField(max_length=16, blank=True)
     transport_modes = models.JSONField(default=list, blank=True)
     transport_details = models.CharField(max_length=500, blank=True)

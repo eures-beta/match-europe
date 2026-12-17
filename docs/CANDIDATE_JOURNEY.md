@@ -11,13 +11,19 @@
 ### Quatre étapes
 
 1. **Projet** : recherche ESCO FR/EN/DE et ROME direct en français, sélections multiples indépendantes ; pays proposés, précision de lieux et métier libre si nécessaire.
-2. **Mobilité et langues** : déplacements depuis le domicile ou installation ; durée maximale de trajet et transports conditionnels ; niveaux de langue déclarés, permis détenus et autre autorisation. Aucun permis n’est déduit du choix voiture.
+2. **Mobilité et langues** : déplacements depuis le domicile ou installation ; commune de départ et code postal facultatifs, durée maximale de trajet et transports conditionnels ; niveaux de langue déclarés, permis détenus et autre autorisation. Aucun permis n’est déduit du choix voiture.
 3. **Conditions** : disponibilité, contrats et quotité séparés, horaires variés ou grille hebdomadaire, conditions acceptées et attente salariale éventuelle structurée.
 4. **Récapitulatif** : relecture modifiable et confirmation explicite. La création du compte et du profil durable est
    soumise à la vérification de l’adresse e-mail et à une confirmation POST.
    Voir [l’inscription candidat](CANDIDATE_EMAIL_REGISTRATION.md).
 
 Les descriptions de parcours et l’envoi de fichier ne sont plus acceptés. Le lecteur brut et les tests introduits spécifiquement pour l’essai CV ont été retirés ; aucun changement du lecteur PDF/image employeur.
+
+Le point de départ est distinct des lieux de travail souhaités. Il est proposé
+uniquement si le candidat envisage de faire le trajet en gardant son domicile.
+Sans commune, le point de départ reste inconnu. Aucune adresse précise n’est
+demandée ; la réponse est visible sur le profil et la fiche conseiller, mais
+elle ne change pas encore le calcul du matching.
 
 ### Catalogue
 

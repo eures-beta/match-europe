@@ -10745,3 +10745,19 @@ msgstr "Link zum Fortfahren öffnen"
 
 msgid "A phone link is not available here. You can still access your saved profile."
 msgstr "Hier ist kein Link für dein Smartphone verfügbar. Du kannst weiterhin auf dein gespeichertes Profil zugreifen."
+
+#: eures_beta/candidates/forms.py
+msgid "Which town do you usually travel to work from?"
+msgstr "Von welchem Ort fährst du normalerweise zur Arbeit?"
+
+#: eures_beta/candidates/forms.py
+msgid "Town only, no street address. Add the country if needed."
+msgstr "Gib nur den Ort an, keine Straße oder Hausnummer. Ergänze bei Bedarf das Land."
+
+#: eures_beta/candidates/forms.py
+msgid "Postcode of your departure town"
+msgstr "Postleitzahl des Abfahrtsorts"
+
+#: eures_beta/candidates/forms.py
+msgid "Enter the town for this postcode."
+msgstr "Gib den Ort zu dieser Postleitzahl an."
