@@ -20,9 +20,13 @@ class PartnerQRTests(TestCase):
                     self.client.post(url, {'partner': 'Test'}, secure=True).status_code,
                     403,
                 )
-        self.client.post(url, {'partner': '   '}, secure=True)
+        self.client.post(url, {'partner': '   ', 'language': 'fr'}, secure=True)
         self.assertRedirects(
-            self.client.post(url + '?lang=fr', {'partner': 'Agence test'}, secure=True),
+            self.client.post(
+                url + '?lang=fr',
+                {'partner': 'Agence test', 'language': 'fr'},
+                secure=True,
+            ),
             url + '?lang=fr',
         )
         code = PartnerQRCode.objects.get()
@@ -42,6 +46,26 @@ class PartnerQRTests(TestCase):
         self.assertEqual(self.client.get(image, secure=True).status_code, 403)
         code.refresh_from_db()
         self.assertEqual(code.scans, 0)
+
+    def test_partner_destination_is_a_supported_language(self):
+        user = User.objects.create_user(email='agent@example.invalid', kind='adviser')
+        self.client.force_login(user)
+        for lang in ('es', 'fr', 'en', 'de'):
+            self.client.post(
+                reverse('partner_qr_codes'),
+                {'partner': 'Test', 'language': lang},
+                secure=True,
+            )
+            if lang == 'es':
+                self.assertFalse(PartnerQRCode.objects.exists())
+                continue
+            code = PartnerQRCode.objects.get(language=lang)
+            self.assertRedirects(
+                self.client.get(
+                    reverse('partner_qr_scan', args=[code.pk]), secure=True
+                ),
+                f'/candidate/?lang={lang}',
+            )
 
     def test_confirmation_only_once(self):
         code = PartnerQRCode.objects.create(partner='Test')

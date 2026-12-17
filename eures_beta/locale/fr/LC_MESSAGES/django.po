@@ -10673,3 +10673,6 @@ msgstr "Ouvertures du lien et inscriptions confirmées par QR code"
 
 msgid "Registrations"
 msgstr "Inscriptions"
+
+msgid "Destination language"
+msgstr "Langue de destination"
