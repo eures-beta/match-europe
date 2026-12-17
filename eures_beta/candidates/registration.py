@@ -12,6 +12,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import F
 from django.forms.models import model_to_dict
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -21,7 +22,7 @@ from django.utils.translation import gettext as _
 from eures_beta.emails.origins import validate_origin
 from eures_beta.emails.rendering import html_email
 from eures_beta.users.models import User
-from .models import CandidateProfile
+from .models import CandidateProfile, PartnerQRCode
 from . import pending as pending_store
 from dataclasses import dataclass
 
@@ -73,14 +74,14 @@ def find_registration(token, *, lock=False):
 
 
 @transaction.atomic
-def create_request(email, data, language):
+def create_request(email, data, language, *, qr_id=None):
     email = email.strip().lower()
     validate_email(email)
     answers = validated_answers(data, language)
     pending_store.expired().delete()
     # Independent packages: a second visitor cannot overwrite another draft.
     # Account existence is only disclosed after proving possession of the email.
-    return pending_store.store(email, answers, language)
+    return pending_store.store(email, answers, language, qr_id)
 
 
 @dataclass
@@ -104,6 +105,10 @@ def confirm_registration(token):
     created = create_verified_profile(
         user, pending.answers, pending.language, pending.created_at
     )
+    if created and pending.qr_id:
+        PartnerQRCode.objects.filter(pk=pending.qr_id).update(
+            registrations=F('registrations') + 1
+        )
     pending.delete()
     return Confirmation(user, pending, 'created' if created else 'review')
 

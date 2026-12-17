@@ -188,3 +188,11 @@ class CandidateProfileReviewSuggestion(models.Model):
                 name='candidates_candidateprofilereviewsuggestion_condition_unique',
             )
         ]
+
+
+class PartnerQRCode(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    partner = models.CharField(max_length=150)
+    created_at = models.DateTimeField(auto_now_add=True)
+    scans = models.PositiveBigIntegerField(default=0)
+    registrations = models.PositiveBigIntegerField(default=0)
