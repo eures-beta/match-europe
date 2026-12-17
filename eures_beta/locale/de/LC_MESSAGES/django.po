@@ -10670,3 +10670,6 @@ msgstr "Noch keine QR-Codes vorhanden."
 
 msgid "Link openings and confirmed registrations per QR code"
 msgstr "Linkaufrufe und bestätigte Registrierungen pro QR-Code"
+
+msgid "Registrations"
+msgstr "Registrierungen"
