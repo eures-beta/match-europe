@@ -270,7 +270,7 @@ class AdviserInvitationsTests(TestCase):
                         'contact_email': 'other@example.invalid',
                     },
                 ),
-                reverse('candidate_profile'),
+                reverse('candidate_app_setup'),
             )
             profile = invitation.recipient.candidate_profile
             self.assertEqual(profile.display_name, 'Camille')

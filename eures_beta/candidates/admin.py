@@ -7,7 +7,12 @@ from eures_beta.users.admin_base import (
     MetadataOnlyAdmin,
     candidate_label,
 )
-from .models import CandidateProfile, CandidateProfileReviewSuggestion, PartnerQRCode
+from .models import (
+    CandidateDeviceSubscription,
+    CandidateProfile,
+    CandidateProfileReviewSuggestion,
+    PartnerQRCode,
+)
 
 
 @admin.register(CandidateProfile)
@@ -30,6 +35,22 @@ class CandidateProfileReviewSuggestionAdmin(BusinessAdmin):
     @admin.display(description=_('Candidate'), ordering='candidate__user__first_name')
     def candidate_name(self, obj):
         return candidate_label(obj.candidate)
+
+
+@admin.register(CandidateDeviceSubscription)
+class CandidateDeviceSubscriptionAdmin(MetadataOnlyAdmin):
+    exclude = (
+        *MetadataOnlyAdmin.exclude,
+        'candidate',
+        'endpoint',
+        'public_key',
+        'auth_secret',
+    )
+    list_display = ('created_at',)
+
+    def lookup_allowed(self, lookup, value, request):
+        # Even a filtered count could expose part of a subscription credential.
+        return False
 
 
 @admin.register(PartnerQRCode)

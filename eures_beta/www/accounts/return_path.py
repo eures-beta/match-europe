@@ -38,6 +38,8 @@ def canonical_destination(destination):
                 match = None
             if match and match.url_name in {
                 'staff_planning',
+                'candidate_app_setup',
+                'candidate_app_open',
                 'candidate_offer_dialogue',
                 'candidate_offer_confirmation',
                 'adviser_followup_list',

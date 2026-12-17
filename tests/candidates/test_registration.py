@@ -139,7 +139,9 @@ class CandidateRegistrationTests(TestCase):
             1,
         )
         self.assertRedirects(
-            self.confirm(), reverse('candidate_profile'), fetch_redirect_response=False
+            self.confirm(),
+            reverse('candidate_app_setup'),
+            fetch_redirect_response=False,
         )
         user = User.objects.get()
         profile = user.candidate_profile

@@ -91,7 +91,7 @@ def confirm(request):
                 return redirect('candidate_profile_compare')
     except (IntegrityError, ValidationError):
         return page(request, 'invalid')
-    return redirect('candidate_profile')
+    return redirect('candidate_app_setup')
 
 
 def restore_draft(request, pending):
@@ -125,7 +125,7 @@ def compare(request):
     if request.method == 'POST':
         if request.POST.get('action') == 'keep':
             request.session.pop(key, None)
-            return redirect('candidate_profile')
+            return redirect('candidate_app_setup')
         if request.POST.get('action') != 'replace':
             raise PermissionDenied
         try:
@@ -139,7 +139,7 @@ def compare(request):
         except ValidationError:
             return page(request, 'changed')
         request.session.pop(key, None)
-        return redirect('candidate_profile')
+        return redirect('candidate_app_setup')
     with translation.override(selected_language(request)):
         old_groups = answer_groups(
             registration.profile_answers(obj), selected_language(request)

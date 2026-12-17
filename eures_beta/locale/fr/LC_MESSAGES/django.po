@@ -10676,3 +10676,72 @@ msgstr "Inscriptions"
 
 msgid "Destination language"
 msgstr "Langue de destination"
+
+msgid "Match Europe on this device"
+msgstr "Match Europe sur cet appareil"
+
+msgid "Notifications are off on this device."
+msgstr "Les notifications sont désactivées sur cet appareil."
+
+msgid "Notifications are blocked. You can change this in your device or browser settings."
+msgstr "Les notifications sont bloquées. Tu peux modifier ce choix dans les réglages de ton appareil ou de ton navigateur."
+
+msgid "Could not change notifications. You can try again or go to your profile."
+msgstr "Impossible de modifier les notifications. Tu peux réessayer ou accéder à ton profil."
+
+msgid "Your career plans are saved"
+msgstr "Ton projet est enregistré"
+
+msgid "Get notified when a job matches your plans, even when Match Europe is closed."
+msgstr "Les notifications te permettent d’être prévenu quand une offre correspond à ton projet, même si Match Europe est fermé."
+
+msgid "Add Match Europe to your home screen"
+msgstr "Ajoute Match Europe à ton écran d’accueil"
+
+msgid "Install Match Europe"
+msgstr "Installer Match Europe"
+
+msgid "In Safari, tap Share, then Add to Home Screen. Keep Open as Web App on. Open Match Europe from its new icon to enable notifications."
+msgstr "Dans Safari, touche Partager, puis Sur l’écran d’accueil. Laisse « Ouvrir comme app web » activé. Ouvre ensuite Match Europe depuis sa nouvelle icône pour activer les notifications."
+
+msgid "If you do not see an install button, look for Install or Add to Home Screen in your browser menu. Then open Match Europe from its new icon."
+msgstr "Si le bouton n’apparaît pas, cherche Installer ou Ajouter à l’écran d’accueil dans le menu du navigateur. Ouvre ensuite Match Europe depuis sa nouvelle icône."
+
+msgid "To receive alerts on this device, enable notifications and allow them when asked."
+msgstr "Pour recevoir les alertes sur cet appareil, active les notifications puis autorise-les quand on te le demande."
+
+msgid "Turn off notifications"
+msgstr "Désactiver les notifications"
+
+msgid "Notifications are not available here right now."
+msgstr "Les notifications ne sont pas disponibles ici pour le moment."
+
+msgid "Continue to my profile"
+msgstr "Accéder à mon profil"
+
+msgid "Manage the app and notifications"
+msgstr "Gérer l’application et les notifications"
+
+msgid "You can review the offer and tell us if you are interested. If you and the employer both agree, Match Europe puts you in touch and can notify you of new messages."
+msgstr "Tu peux consulter l’offre et nous dire si elle t’intéresse. Si l’employeur et toi êtes d’accord, Match Europe vous met en relation et peut te signaler les nouveaux messages."
+
+msgid "Step 1 of 2"
+msgstr "Étape 1 sur 2"
+
+msgid "Step 2 of 2"
+msgstr "Étape 2 sur 2"
+
+msgid "Continue on your phone"
+msgstr "Continuer sur ton téléphone"
+
+msgid "Scan this QR code, then sign in with the same email address. Your project is already saved."
+msgstr "Scanne ce QR code, puis connecte-toi avec la même adresse e-mail. Ton projet est déjà enregistré."
+
+msgid "QR code to continue on your phone"
+msgstr "QR code pour continuer sur ton téléphone"
+
+msgid "Open the link to continue"
+msgstr "Ouvrir le lien de reprise"
+
+msgid "A phone link is not available here. You can still access your saved profile."
+msgstr "Le lien pour continuer sur ton téléphone n’est pas disponible ici. Tu peux toujours accéder à ton profil."

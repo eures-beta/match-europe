@@ -214,3 +214,15 @@ class PartnerQRCode(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     scans = models.PositiveBigIntegerField(default=0)
     registrations = models.PositiveBigIntegerField(default=0)
+
+
+class CandidateDeviceSubscription(models.Model):
+    """One explicitly opted-in browser subscription, owned by one candidate."""
+
+    candidate = models.ForeignKey(
+        CandidateProfile, on_delete=models.CASCADE, related_name='device_subscriptions'
+    )
+    endpoint = models.URLField(max_length=1024, unique=True)
+    public_key = models.CharField(max_length=100)
+    auth_secret = models.CharField(max_length=100)
+    created_at = models.DateTimeField(auto_now_add=True)

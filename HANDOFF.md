@@ -39,3 +39,11 @@ un événement historique (`KeyError: reference`, observé dans Clever sur 4b04c
 Le rendu relit la référence conservée dans `presented`, sans réécriture des données.
 Régression reproduite avant correction en FR/EN/DE ; 27 tests suivi/technique réussis.
 Publication et déploiement des deux correctifs autorisés ; PR en préparation.
+
+## Parcours candidat
+
+Entrée publique unique, puis affichage adapté après sauvegarde. Sur ordinateur,
+la reprise par QR nécessite une origine HTTPS configurée et une connexion normale
+sur le téléphone ; l’installation et la demande de notifications sont réservées
+aux mobiles et tablettes. Aucun envoi métier ni déploiement à ce stade.
+Voir [le contrat](docs/CANDIDATE_AGENCY_APP.md).

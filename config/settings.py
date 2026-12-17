@@ -39,6 +39,7 @@ EMAIL_DELIVERY_ENABLED = os.environ.get('EMAIL_DELIVERY_ENABLED', '0') == '1'
 ALBERT_API_KEY = os.environ.get('ALBERT_API_KEY', '')
 ALBERT_MODEL = os.environ.get('ALBERT_MODEL', 'openweight-medium')
 CANDIDATE_REGISTRATION_MAX_AGE = 60 * 60
+CANDIDATE_PUSH_PUBLIC_KEY = os.environ.get('CANDIDATE_PUSH_PUBLIC_KEY', '').strip()
 # Simulation is explicit; real calls require the private API key.
 ALBERT_DIALOGUE_MODEL = os.environ.get('ALBERT_DIALOGUE_MODEL', ALBERT_MODEL)
 SKILLS_ALBERT_SOURCE_DIR = BASE_DIR / '.runtime' / 'catalog-sources'

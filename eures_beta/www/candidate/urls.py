@@ -3,6 +3,7 @@ from eures_beta.www.matching import offer_reviews, dialogue
 from eures_beta.www.candidate import (
     landing,
     journey,
+    app,
     registration as registration_views,
 )
 
@@ -43,6 +44,25 @@ urlpatterns = [
         'candidate/profile/edit/',
         registration_views.edit,
         name='candidate_profile_edit',
+    ),
+    path('candidate/agency/', landing.legacy_agency, name='candidate_agency'),
+    path('candidate/app/', app.setup, name='candidate_app_setup'),
+    path(
+        'candidate/app/open/',
+        app.setup,
+        {'from_launcher': True},
+        name='candidate_app_open',
+    ),
+    path(
+        'candidate/app/manifest.webmanifest',
+        app.manifest,
+        name='candidate_app_manifest',
+    ),
+    path('candidate/app/sw.js', app.worker, name='candidate_app_worker'),
+    path(
+        'candidate/app/subscription/',
+        app.subscription,
+        name='candidate_app_subscription',
     ),
     path('candidate/prepare/', journey.journey, name='candidate_prepare'),
     path('candidate/', landing.landing, name='candidate_landing'),
