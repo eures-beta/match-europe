@@ -223,7 +223,7 @@ def workflow(request, language):
                     request.user, draft['data'], language, timezone.now()
                 )
                 request.session.pop(KEY, None)
-                return redirect('candidate_profile')
+                return redirect('candidate_app_setup')
             else:
                 from eures_beta.users.rate_limits import allow_request
 

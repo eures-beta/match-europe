@@ -1,0 +1,78 @@
+{% extends "eures_base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Match Europe on this device" %} — Match Europe{% endblock %}
+{% block head %}
+  <link rel="apple-touch-icon"
+        href="{% static 'candidate/app/icon-192.png' %}">
+  <script src="{% static 'candidate/app/setup.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+  <div class="row">
+    <div class="col-lg-8">
+      <section id="candidate-app"
+               class="ds-card p-4"
+               data-manifest-url="{% url 'candidate_app_manifest' %}"
+               data-worker-url="{% url 'candidate_app_worker' %}"
+               data-subscription-url="{% url 'candidate_app_subscription' %}"
+               data-push-key="{{ push_key }}"
+               data-launch="{% if from_launcher %}1{% else %}0{% endif %}"
+               data-enabled="{% translate 'Notifications are enabled on this device.' %}"
+               data-disabled="{% translate 'Notifications are off on this device.' %}"
+               data-denied="{% translate 'Notifications are blocked. You can change this in your device or browser settings.' %}"
+               data-error="{% translate 'Could not change notifications. You can try again or go to your profile.' %}">
+        {% csrf_token %}
+        <h1>{% translate "Your career plans are saved" %}</h1>
+        <div id="app-phone-handoff" class="mb-4">
+          <h2 class="h4">{% translate "Continue on your phone" %}</h2>
+          {% if resume_url %}
+            <p>{% translate "Scan this QR code, then sign in with the same email address. Your project is already saved." %}</p>
+            <img class="d-block mb-2"
+                 src="{{ resume_qr }}"
+                 width="168"
+                 height="168"
+                 alt="{% translate 'QR code to continue on your phone' %}">
+            <a href="{{ resume_url }}">{% translate "Open the link to continue" %}</a>
+          {% else %}
+            <p>{% translate "A phone link is not available here. You can still access your saved profile." %}</p>
+          {% endif %}
+        </div>
+        <div id="app-mobile-steps" hidden>
+          <p class="lead">{% translate "Get notified when a job matches your plans, even when Match Europe is closed." %}</p>
+          <p>{% translate "You can review the offer and tell us if you are interested. If you and the employer both agree, Match Europe puts you in touch and can notify you of new messages." %}</p>
+          <div id="app-install-step" class="mb-4" hidden>
+            <p class="small mb-1">{% translate "Step 1 of 2" %}</p>
+            <h2 class="h4">{% translate "Add Match Europe to your home screen" %}</h2>
+            <button type="button"
+                    class="btn btn-primary"
+                    id="app-install"
+                    hidden>{% translate "Add Match Europe to your home screen" %}</button>
+            <p id="app-apple-help" hidden>
+              {% translate "In Safari, tap Share, then Add to Home Screen. Keep Open as Web App on. Open Match Europe from its new icon to enable notifications." %}
+            </p>
+            <p id="app-generic-help">
+              {% translate "If you do not see an install button, look for Install or Add to Home Screen in your browser menu. Then open Match Europe from its new icon." %}
+            </p>
+          </div>
+          <div id="app-notification-step" class="mb-4" hidden>
+            <p class="small mb-1">{% translate "Step 2 of 2" %}</p>
+            <h2 class="h4">{% translate "Enable notifications" %}</h2>
+            <p>{% translate "To receive alerts on this device, enable notifications and allow them when asked." %}</p>
+            <button type="button"
+                    class="btn btn-primary"
+                    id="app-enable"
+                    hidden>{% translate "Enable notifications" %}</button>
+            <button type="button"
+                    class="btn btn-outline-primary"
+                    id="app-disable"
+                    hidden>{% translate "Turn off notifications" %}</button>
+            <p id="app-no-push" hidden>{% translate "Notifications are not available here right now." %}</p>
+            <p class="mt-2 mb-0" id="app-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+        <a class="btn btn-link px-0"
+           id="app-continue"
+           href="{% url 'candidate_profile' %}?lang={{ page_language }}">{% translate "Continue to my profile" %}</a>
+      </section>
+    </div>
+  </div>
+{% endblock %}

@@ -115,6 +115,11 @@ def confirm_registration(token):
         PartnerQRCode.objects.filter(pk=qr_code.pk).update(
             registrations=F('registrations') + 1
         )
+    if not created:
+        # The confirmed address can verify a legacy profile without replacing its answers.
+        CandidateProfile.objects.filter(
+            user=user, email_verified_at__isnull=True
+        ).update(email_verified_at=timezone.now())
     pending.delete()
     return Confirmation(user, pending, 'created' if created else 'review')
 

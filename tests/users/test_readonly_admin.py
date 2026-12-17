@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 from io import StringIO
 
-from eures_beta.candidates.models import CandidateProfile
+from eures_beta.candidates.models import CandidateDeviceSubscription, CandidateProfile
 from eures_beta.candidates.skill_choices import skill_groups
 from eures_beta.introductions.models import (
     CandidateOfferReview,
@@ -289,6 +289,22 @@ class ReadOnlyAdminTests(TestCase):
         self.employer.save()
         self.assertNotContains(
             self.client.get(self.url(self.employer, 'change')), self.employer.password
+        )
+
+    def test_push_credentials_cannot_be_read_or_filtered_in_admin(self):
+        record = CandidateDeviceSubscription.objects.create(
+            candidate=self.candidate,
+            endpoint='https://fcm.googleapis.com/fcm/send/hidden-fictional-token',
+            public_key='hidden-fictional-public-key',
+            auth_secret='hidden-fictional-auth-secret',
+        )
+        url = self.url(record, 'changelist')
+        page = self.client.get(url)
+        for value in (record.endpoint, record.public_key, record.auth_secret):
+            self.assertNotContains(page, value)
+        self.assertEqual(self.client.get(self.url(record, 'change')).status_code, 403)
+        self.assertEqual(
+            self.client.get(url, {'auth_secret__startswith': 'hidden'}).status_code, 400
         )
 
     def test_sessions_and_log_entries_expose_only_safe_list_metadata(self):

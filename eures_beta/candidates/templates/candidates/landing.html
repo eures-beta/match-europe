@@ -43,7 +43,7 @@
         </p>
         <div class="entry-choices">
           <a class="import-choice"
-             href="/candidate/prepare/?lang={{ page_language }}">
+             href="{% url 'candidate_prepare' %}?lang={{ page_language }}">
             <span class="choice-symbol" aria-hidden="true">→</span>
             <span><strong>{% translate "Describe my career plans for the first time" context "public positioning" %}</strong><span class="choice-description">{% translate "Never completed the questionnaire? Start here, without an account. Four steps to describe your project and review your answers." context "public positioning" %}</span></span>
             <span class="choice-arrow" aria-hidden="true">→</span>
