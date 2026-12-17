@@ -22,6 +22,8 @@ from django.views.decorators.http import require_http_methods
 from django.views.decorators.cache import never_cache
 
 from eures_beta.candidates.forms import (
+    COMMUTE_FIELDS,
+    COMMUTING_MODES,
     KEY,
     TTL,
     TTL_WARNING,
@@ -296,11 +298,10 @@ def workflow(request, language):
                     and draft['data'].get('schedule_preference') != 'specific'
                 ):
                     continue
-                if name in (
-                    'commute_time',
-                    'transport_modes',
-                    'transport_details',
-                ) and draft['data'].get('mobility') not in ('commute', 'both'):
+                if (
+                    name in COMMUTE_FIELDS
+                    and draft['data'].get('mobility') not in COMMUTING_MODES
+                ):
                     continue
                 conditional = {
                     'available_from': ('availability', 'date'),

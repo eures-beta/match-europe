@@ -24,6 +24,8 @@
     });
   }
   const visibility = {
+    commute_origin_city: ['mobility', ['commute', 'both']],
+    commute_origin_postcode: ['mobility', ['commute', 'both']],
     commute_time: ['mobility', ['commute', 'both']],
     transport_modes: ['mobility', ['commute', 'both']],
     transport_details: ['transport_modes', 'other'],

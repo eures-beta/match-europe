@@ -10745,3 +10745,19 @@ msgstr "Ouvrir le lien de reprise"
 
 msgid "A phone link is not available here. You can still access your saved profile."
 msgstr "Le lien pour continuer sur ton téléphone n’est pas disponible ici. Tu peux toujours accéder à ton profil."
+
+#: eures_beta/candidates/forms.py
+msgid "Which town do you usually travel to work from?"
+msgstr "De quelle commune pars-tu habituellement pour aller travailler ?"
+
+#: eures_beta/candidates/forms.py
+msgid "Town only, no street address. Add the country if needed."
+msgstr "Indique seulement la commune, sans adresse précise. Ajoute le pays si nécessaire."
+
+#: eures_beta/candidates/forms.py
+msgid "Postcode of your departure town"
+msgstr "Code postal de la commune de départ"
+
+#: eures_beta/candidates/forms.py
+msgid "Enter the town for this postcode."
+msgstr "Indique la commune correspondant à ce code postal."

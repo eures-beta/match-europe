@@ -674,6 +674,45 @@ class CandidateRegistrationTests(TestCase):
         self.assertEqual(User.objects.count(), 0)
         self.assertIn(KEY, self.client.session)
 
+    def test_commute_origin_survives_confirmation_and_is_visible_in_private_profiles(
+        self,
+    ):
+        from django.utils.translation import override
+        from eures_beta.www.adviser.record_details import candidate_details
+
+        data = answers()
+        data.update(
+            mobility='commute',
+            commute_time='30min',
+            transport_modes=['bus'],
+            commute_origin_city='Jarny',
+            commute_origin_postcode='54800',
+        )
+        pending = registration.create_request('commuting@example.invalid', data, 'fr')
+        self.open_link(pending)
+        self.confirm()
+        profile = CandidateProfile.objects.get(user__email=pending.email)
+        self.assertEqual(profile.commute_origin_city, 'Jarny')
+        self.assertEqual(profile.commute_origin_postcode, '54800')
+        response = self.client.get(
+            reverse('candidate_profile'), {'lang': 'fr'}, secure=True
+        )
+        self.assertContains(response, 'Jarny')
+        with override('fr'):
+            record = candidate_details(profile, 'fr')
+        self.assertIn(
+            '54800',
+            [
+                row['value']
+                for group in record['record_sections']
+                for row in group['rows']
+            ],
+        )
+        self.assertNotContains(
+            Client().get(reverse('candidate_registration_requested'), secure=True),
+            'Jarny',
+        )
+
     def test_registration_pages_and_email_are_translated(self):
         for language, title in (
             ('fr', 'Confirmation du profil candidat'),

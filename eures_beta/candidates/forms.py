@@ -18,6 +18,14 @@ TTL = 2 * 60 * 60
 TTL_WARNING = 120
 # Fields that become mandatory only through a form rule, marked as required.
 CONDITIONALLY_REQUIRED = {'commute_time', 'transport_modes'}
+COMMUTING_MODES = ('commute', 'both')
+COMMUTE_FIELDS = (
+    'commute_origin_city',
+    'commute_origin_postcode',
+    'commute_time',
+    'transport_modes',
+    'transport_details',
+)
 
 
 def text_field(label, required=False, rows=3, help_text=''):
@@ -219,6 +227,17 @@ class MobilityForm(GuidedForm):
         ],
         True,
     )
+    commute_origin_city = forms.CharField(
+        label=_('Which town do you usually travel to work from?'),
+        help_text=_('Town only, no street address. Add the country if needed.'),
+        max_length=120,
+        required=False,
+    )
+    commute_origin_postcode = forms.CharField(
+        label=_('Postcode of your departure town'),
+        max_length=16,
+        required=False,
+    )
     commute_time = single(
         _('Maximum one-way commuting time'),
         [
@@ -272,8 +291,8 @@ class MobilityForm(GuidedForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if self.is_bound and self.data.get('mobility') not in ('commute', 'both'):
-            for name in ('commute_time', 'transport_modes', 'transport_details'):
+        if self.is_bound and self.data.get('mobility') not in COMMUTING_MODES:
+            for name in COMMUTE_FIELDS:
                 self.fields[name].disabled = True
                 self.initial[name] = [] if name == 'transport_modes' else ''
 
@@ -281,7 +300,15 @@ class MobilityForm(GuidedForm):
         data = super().clean()
         if self.data.get('language_discuss') == 'on':
             data['language_skills'] = {'status': 'discuss', 'languages': []}
-        if data.get('mobility') in ('commute', 'both'):
+        if data.get('mobility') in COMMUTING_MODES:
+            if (
+                data.get('commute_origin_postcode')
+                and not data.get('commute_origin_city')
+                and 'commute_origin_city' not in self.errors
+            ):
+                self.add_error(
+                    'commute_origin_city', _('Enter the town for this postcode.')
+                )
             for name in ('commute_time', 'transport_modes'):
                 if not data.get(name):
                     self.add_error(
