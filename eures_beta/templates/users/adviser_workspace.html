@@ -21,6 +21,8 @@
            {% if history_tab %} aria-current="page"{% endif %}>Données et historique</a>
         <a href="{% url 'adviser_offers' %}?lang={{ dashboard_language }}"
            {% if deposit_tab %}aria-current="page"{% endif %}>{% translate "My deposited offers" %}</a>
+        <a href="{% url 'partner_qr_codes' %}?lang={{ dashboard_language }}"
+           {% if qr_tab %}aria-current="page"{% endif %}>{% translate "QR codes" %}</a>
         {% block adviser_tabs %}{% endblock %}
         {% if request.user.is_staff %}
           <a class="adviser-planning-tab"

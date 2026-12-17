@@ -31,12 +31,13 @@ class Pending:
     answers: dict
     created_at: datetime
     expires_at: datetime
+    qr_id: str | None = None
 
     def delete(self):
         Session.objects.filter(session_key=session_key(self.pk)).delete()
 
 
-def store(email, answers, language):
+def store(email, answers, language, qr_id=None):
     now = timezone.now()
     pending = Pending(
         uuid.uuid4(),
@@ -46,6 +47,7 @@ def store(email, answers, language):
         answers,
         now,
         now + timedelta(seconds=settings.CANDIDATE_REGISTRATION_MAX_AGE),
+        qr_id,
     )
     payload = {
         'id': str(pending.pk),
@@ -53,6 +55,7 @@ def store(email, answers, language):
         'email': email,
         'language': language,
         'answers': answers,
+        'qr_id': qr_id,
         'created_at': now.isoformat(),
     }
     Session.objects.create(
@@ -79,6 +82,7 @@ def load(identifier, nonce, *, lock=False):
         data['answers'],
         datetime.fromisoformat(data['created_at']),
         row.expire_date,
+        data.get('qr_id'),
     )
 
 

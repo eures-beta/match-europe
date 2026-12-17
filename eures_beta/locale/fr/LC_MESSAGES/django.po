@@ -10643,3 +10643,30 @@ msgstr "Aucune invitation enregistrée."
 #: eures_beta/invitations/templates/invitations/adviser_invitations.html:196
 msgid "Invitation pages"
 msgstr "Pages des invitations"
+
+msgid "QR codes"
+msgstr "QR codes"
+
+msgid "Partner"
+msgstr "Partenaire"
+
+msgid "Create a QR code"
+msgstr "Créer un QR code"
+
+msgid "Scans"
+msgstr "Scans"
+
+msgid "QR code"
+msgstr "QR code"
+
+msgid "View QR code"
+msgstr "Visualiser"
+
+msgid "Download PNG"
+msgstr "Télécharger le PNG"
+
+msgid "No QR codes yet."
+msgstr "Aucun QR code pour le moment."
+
+msgid "Link openings and confirmed registrations per QR code"
+msgstr "Ouvertures du lien et inscriptions confirmées par QR code"

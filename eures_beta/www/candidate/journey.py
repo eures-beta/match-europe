@@ -230,13 +230,17 @@ def workflow(request, language):
                 if allow_request(request, form.cleaned_data['contact_email']):
                     try:
                         pending = registration.create_request(
-                            form.cleaned_data['contact_email'], draft['data'], language
+                            form.cleaned_data['contact_email'],
+                            draft['data'],
+                            language,
+                            qr_id=request.session.get('partner_qr'),
                         )
                     except IntegrityError:
                         # A simultaneous request for this address has the same generic outcome.
                         pass
                     else:
                         registration.send_confirmation(pending)
+                        request.session.pop('partner_qr', None)
                 destination = 'candidate_registration_requested'
             if draft.get('editing_user'):
                 request.session.pop(KEY, None)
