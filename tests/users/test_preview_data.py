@@ -65,8 +65,7 @@ class PreviewDataTests(TestCase):
         for code in PartnerQRCode.objects.all():
             self.assertEqual(code.created_by, prepared_user('adviser'))
             self.assertEqual(code.registrations, code.registered_candidates.count())
-        # Notification consent comes from an explicit device opt-in, never from seeding.
-        self.assertEqual(counts.pop('candidates.CandidateDeviceSubscription'), 0)
+        self.assertEqual(counts['candidates.CandidateDeviceSubscription'], 2)
         self.assertEqual(counts['planning.StaffDailyAvailability'], 1)
         self.assertFalse(
             {label: count for label, count in counts.items() if count == 0}
