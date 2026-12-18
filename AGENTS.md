@@ -37,6 +37,8 @@ Lire d’abord les [consignes communes EURES Beta](docs/AGENTS_COMMON.md), puis 
   Planning : compte actif `is_staff`, tout rôle, sans droit admin ajouté.
 - L'admin Django est en consultation, même pour les superutilisateurs : pas
   d'ajout, modification, suppression ou action groupée ; utiliser `users/admin_base.py`.
+  Toute PR créant un modèle l'enregistre en admin et fournit des instances fictives
+  utiles aux recettes dès cette PR ; voir la skill Django.
 - Connexion : seulement un compte existant actif, jamais de création implicite.
   Dépôt conseiller : compte employeur précréé actif ; sinon invitation. Candidat : lien
   puis confirmation POST avant création du compte/profil. Aucun autre rôle converti.
