@@ -7,7 +7,11 @@ import uuid
 from django.utils import timezone
 
 from eures_beta.planning.preview_data import seed_availability
-from eures_beta.candidates.models import CandidateProfile, PartnerQRCode
+from eures_beta.candidates.models import (
+    CandidateDeviceSubscription,
+    CandidateProfile,
+    PartnerQRCode,
+)
 from eures_beta.employers.models import JobOffer
 from eures_beta.introductions import offer_review_services as reviews, review_workflow
 from eures_beta.matching import services
@@ -122,6 +126,16 @@ def seed_scenarios(users):
             if linked:
                 code.registrations = linked
                 code.save(update_fields=['registrations'])
+    # Fictional endpoints cannot send a notification to a real device.
+    for candidate_key in ('candidate-profile-complete', 'candidate-profile-incomplete'):
+        CandidateDeviceSubscription.objects.get_or_create(
+            endpoint=f'https://push.example.invalid/{candidate_key}',
+            defaults={
+                'candidate': CandidateProfile.objects.get(user=users[candidate_key]),
+                'public_key': 'fictional-public-key',
+                'auth_secret': 'fictional-auth-secret',
+            },
+        )
     template = JobOffer.objects.get(
         employer=users['employer'], source_kind='matching', session_key='matching-trial'
     )
