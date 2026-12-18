@@ -40,22 +40,21 @@ créer ni recréer de label à l’initiative de l’agent.
 
 ## Choisir la base au dernier moment
 
-Par défaut, les PR actives forment une unique pile linéaire : ouvrir au-dessus
-de sa tête actuelle, pas à côté. Les exceptions explicites (urgence directement
-sur main, travail indépendant, brouillon isolé) sont conservées et expliquées.
-Ne pas déduire l'ordre des numéros de PR ou de leur date : examiner bases,
-branches et SHA des PR ouvertes, puis leur ascendance Git réelle.
-
-Avant la création, relire les PR ouvertes et la tête distante. Si la tête a changé pendant le travail, adapter sa propre branche et
-valider son diff et les contrôles nécessaires avant d'ouvrir. Ne pas réécrire
-une branche concurrente ni modifier une PR indépendante sans autorisation.
+Par défaut, ouvrir en tête de l'unique pile active ; respecter les exceptions
+explicites (urgence sur main, travail indépendant, brouillon isolé).
+Relire les PR ouvertes, bases, SHA et ascendance avant création. Si le sommet
+a changé, rebaser et valider sa branche ; préserver les travaux concurrents.
 
 ## Vérifier après ouverture
 
-Relire la liste des PR, leurs bases et SHA : une création concurrente peut
-avoir produit deux enfants du même parent malgré le contrôle précédent.
-Vérifier que sa PR est dans l'unique chaîne attendue, avec seulement son diff
-propre, et que description et images publiées correspondent au SHA final.
+Étendre la pile GitHub native existante via l'API
+`POST /repos/{owner}/{repo}/stacks/{stack_number}/add` avec le nouveau numéro
+de PR. Relire la pile avant l'ajout, puis vérifier son numéro, ses membres
+précédents et la nouvelle PR au sommet. Une base Git correcte ne suffit pas.
+Si aucune pile n'existe et que deux PR forment une chaîne, créer la pile native.
+Relire les PR ouvertes (brouillons compris), bases et SHA, détecter une fourche,
+et vérifier le diff propre, la description et les images du SHA final.
+Si l’ajout natif échoue, relire la pile avant reprise et signaler le blocage.
 En cas de fork, corriger sa propre PR par rebase/retarget avec vérifications et
 lease explicite si nécessaire ; préserver le travail et les auteurs concurrents.
 Ne jamais pousser une tête qui deviendrait ancêtre de la base d'une PR ouverte :
