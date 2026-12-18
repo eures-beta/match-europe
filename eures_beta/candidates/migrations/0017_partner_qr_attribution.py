@@ -25,7 +25,9 @@ def normalize_foreign_keys(apps, schema_editor):
                 )
             elif details['index']:
                 new = f'{table}_{column}_idx'
-                schema_editor.execute(f'ALTER INDEX {quote(old)} RENAME TO {quote(new)}')
+                schema_editor.execute(
+                    f'ALTER INDEX {quote(old)} RENAME TO {quote(new)}'
+                )
 
 
 class Migration(migrations.Migration):
