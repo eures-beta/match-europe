@@ -2,8 +2,12 @@
 
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
-from eures_beta.users.admin_base import BusinessAdmin, candidate_label
-from .models import CandidateProfile, CandidateProfileReviewSuggestion
+from eures_beta.users.admin_base import (
+    BusinessAdmin,
+    MetadataOnlyAdmin,
+    candidate_label,
+)
+from .models import CandidateProfile, CandidateProfileReviewSuggestion, PartnerQRCode
 
 
 @admin.register(CandidateProfile)
@@ -26,3 +30,8 @@ class CandidateProfileReviewSuggestionAdmin(BusinessAdmin):
     @admin.display(description=_('Candidate'), ordering='candidate__user__first_name')
     def candidate_name(self, obj):
         return candidate_label(obj.candidate)
+
+
+@admin.register(PartnerQRCode)
+class PartnerQRCodeAdmin(MetadataOnlyAdmin):
+    list_display = ('partner', 'language', 'created_at', 'scans', 'registrations')

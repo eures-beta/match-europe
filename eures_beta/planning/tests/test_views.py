@@ -71,9 +71,10 @@ class AdviserPlanningTests(TestCase):
         response = self.client.get(reverse('dashboard'), {'lang': 'en'})
         self.assertContains(response, 'adviser-planning-tab')
         tabs = response.content.decode().split('adviser-workspace-tabs', 1)[1]
-        tab_links = tabs.split('</nav>', 1)[0].rsplit('<a ', 2)[1:]
+        tab_links = tabs.split('</nav>', 1)[0].rsplit('<a ', 3)[1:]
         self.assertIn(reverse('adviser_offers'), tab_links[0])
-        self.assertIn(reverse('staff_planning'), tab_links[1])
+        self.assertIn(reverse('partner_qr_codes'), tab_links[1])
+        self.assertIn(reverse('staff_planning'), tab_links[2])
 
     def test_save_change_and_retry_only_touch_signed_in_adviser(self):
         other = StaffDailyAvailability.objects.create(
