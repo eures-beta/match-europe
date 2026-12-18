@@ -180,6 +180,13 @@ résumé en tête, sections thématiques, libellés discrets et contenu lisible,
 séparé dans un panneau latéral sur ordinateur. Sur petit écran, les blocs s’empilent ;
 les liens de rubrique donnent aussi accès au suivi. Couleurs et mesures viennent des tokens.
 
+### Icônes
+
+Les icônes viennent de la Europa Component Library (EUPL-1.2), une par fichier dans
+`static/design-system/icons/`. Les afficher avec `{% include "eures/icon.html" with name="…" %}` :
+elles sont décoratives (`aria-hidden`) et prennent la couleur du texte. Pour une nouvelle icône,
+reprendre le fichier ECL sans modifier son tracé.
+
 ### En-tête et liens de navigation
 
 Les pages utilisant `eures_base.html` partagent le même en-tête : logo et
@@ -216,7 +223,7 @@ plutôt que recréer un en-tête ou des liens propres à chaque parcours.
 - Modifier `tokens.css` sans le signaler dans la PR : c’est un changement de charte
   (`AGENTS.md`, section 17).
 - Modifier le logo EURES, sa zone de protection ou une couleur officielle.
-- Ajouter une bibliothèque CSS, une police web ou une icône externe.
+- Ajouter une bibliothèque CSS, une police web ou une icône externe à l’ECL.
 - Reprendre les valeurs d’avant le design system (ancien bleu, Georgia).
 
 ## Vérification
