@@ -446,7 +446,7 @@ def review_state(review):
             'profile': {
                 field.name: getattr(review.match.candidate, field.name)
                 for field in review.match.candidate._meta.fields
-                if field.name not in ('user', 'id')
+                if field.name not in ('user', 'id', 'registration_qr_code')
             },
             # Same compatibility key as before retirement; no model lookup remains.
             'company': '',

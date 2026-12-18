@@ -40,6 +40,7 @@ def snapshot(match, candidate, offer):
         'notice_read_at',
         'notice_version',
         'email_verified_at',
+        'registration_qr_code',
         'created_at',
     }
     profile = {

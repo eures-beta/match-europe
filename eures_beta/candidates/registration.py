@@ -39,6 +39,7 @@ def validated_answers(data, language):
         'created_at',
         'updated_at',
         'language',
+        'registration_qr_code',
     }
     answers = {'display_name': str(data.get('display_name', '')).strip()}
     if not 0 < len(answers['display_name']) <= 150:
@@ -102,18 +103,23 @@ def confirm_registration(token):
         return Confirmation(None, pending, 'role')
     if user is None:
         user = User.objects.create_user(email=pending.email, kind=User.Kind.CANDIDATE)
+    qr_code = None
+    if pending.qr_id:
+        qr_code = (
+            PartnerQRCode.objects.select_for_update().filter(pk=pending.qr_id).first()
+        )
     created = create_verified_profile(
-        user, pending.answers, pending.language, pending.created_at
+        user, pending.answers, pending.language, pending.created_at, qr_code=qr_code
     )
-    if created and pending.qr_id:
-        PartnerQRCode.objects.filter(pk=pending.qr_id).update(
+    if created and qr_code:
+        PartnerQRCode.objects.filter(pk=qr_code.pk).update(
             registrations=F('registrations') + 1
         )
     pending.delete()
     return Confirmation(user, pending, 'created' if created else 'review')
 
 
-def create_verified_profile(user, data, language, notice_read_at):
+def create_verified_profile(user, data, language, notice_read_at, *, qr_code=None):
     answers = validated_answers(data, language)
     for name in ('salary_amount', 'salary_weekly_hours', 'available_from'):
         if answers.get(name) == '':
@@ -127,6 +133,7 @@ def create_verified_profile(user, data, language, notice_read_at):
             'email_verified_at': timezone.now(),
             'notice_read_at': notice_read_at,
             'notice_version': '2026-11-05',
+            'registration_qr_code': qr_code,
         },
     )
     if created:
@@ -190,7 +197,14 @@ def send_confirmation(pending):
 
 
 def profile_answers(profile):
-    excluded = {'id', 'user', 'created_at', 'updated_at', 'language'}
+    excluded = {
+        'id',
+        'user',
+        'created_at',
+        'updated_at',
+        'language',
+        'registration_qr_code',
+    }
     data = model_to_dict(profile, exclude=excluded)
     return json.loads(json.dumps(data, default=str))
 

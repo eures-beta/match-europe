@@ -34,4 +34,12 @@ class CandidateProfileReviewSuggestionAdmin(BusinessAdmin):
 
 @admin.register(PartnerQRCode)
 class PartnerQRCodeAdmin(MetadataOnlyAdmin):
-    list_display = ('partner', 'language', 'created_at', 'scans', 'registrations')
+    list_display = (
+        'partner',
+        'language',
+        'created_by',
+        'created_at',
+        'scans',
+        'registrations',
+    )
+    list_select_related = ('created_by',)
