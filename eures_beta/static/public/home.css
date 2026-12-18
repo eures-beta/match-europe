@@ -219,6 +219,11 @@
   padding-top: var(--me-space-s);
   border-top: var(--me-border-width) solid var(--me-color-text);
 }
+.home-outlook-icon {
+  display: block;
+  margin-bottom: var(--me-space-s);
+  color: var(--me-color-action);
+}
 
 /* Closing call to action on a dark band */
 .home-cta {
