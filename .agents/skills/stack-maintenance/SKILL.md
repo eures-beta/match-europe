@@ -22,6 +22,9 @@ Après conflit, revoir le comportement de la PR et réappliquer les qualités h�
 Valider chaque étage modifié : tests PostgreSQL, Django/migrations, Black, HTML/CSS,
 JavaScript et gettext ; utiliser les cibles communes sans wrapper ni longue recette.
 Isoler une remise en conformité dans un commit supplémentaire quand cela clarifie la revue.
+Placer les correctifs dans la PR qui introduit le défaut, puis rebaser les descendantes.
+Chaque étage doit passer ses contrôles à sa propre tête, notamment les tests généraux
+d'admin et de peuplement des modèles ; un correctif dans une PR ultérieure ne suffit pas.
 
 Contrôler le diff propre de chaque PR contre sa base et les CI du SHA final.
 Un job ignoré/annulé n'est pas un succès de test ; consulter les vrais jobs exécutés.

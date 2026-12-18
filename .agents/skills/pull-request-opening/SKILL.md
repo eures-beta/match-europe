@@ -12,14 +12,15 @@ Une ouverture ne donne aucune autorisation de fusion ou déploiement.
 
 À chaque ouverture, récupérer sur GitHub la version actuelle de
 `eures-beta/.github`, branche `main`, fichier `pull_request_template.md`.
-Vérifier sa version juste avant publication. Signaler si elle est inaccessible.
+Vérifier sa version avant publication. Signaler tout échec.
 
 Remplir en français toutes les sections pertinentes, remplacer les aides,
 décrire données/modèles/migrations, tests effectivement exécutés et limites.
 Pour chaque changement visible, préciser dans « Comment tester ? » le compte
 fictif, les actions et les résultats attendus sur une recette neuve. Si les
 données ne permettent pas de distinguer les cas, compléter leur peuplement
-dans la même PR, sans préparation manuelle.
+dans la même PR, sans préparation manuelle. Pour les nouveaux modèles,
+appliquer la checklist Django ; corriger les CI à leur étage d’origine.
 
 Respecter les instructions visuelles du template actuel : avant/après avec
 données et cadrage comparables, légendes claires, six images maximum au total.
@@ -45,8 +46,7 @@ sur main, travail indépendant, brouillon isolé) sont conservées et expliquée
 Ne pas déduire l'ordre des numéros de PR ou de leur date : examiner bases,
 branches et SHA des PR ouvertes, puis leur ascendance Git réelle.
 
-Immédiatement avant la création, relire les PR ouvertes et la tête distante de
-la pile. Si la tête a changé pendant le travail, adapter sa propre branche et
+Avant la création, relire les PR ouvertes et la tête distante. Si la tête a changé pendant le travail, adapter sa propre branche et
 valider son diff et les contrôles nécessaires avant d'ouvrir. Ne pas réécrire
 une branche concurrente ni modifier une PR indépendante sans autorisation.
 

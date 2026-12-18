@@ -85,3 +85,22 @@ Une constante dérivant une clé n'est pas un simple texte d'interface.
 
 **Contrôle :** migrations sur données non vides, imports et relations, compatibilité
 des liens/clés/abonnements. **État :** corrections en revue, vérifier leurs PR.
+
+## F07 — Un modèle doit être complet à son étage de pile
+
+**Incident :** [#360](https://github.com/eures-beta/match-europe/pull/360)
+introduisait PartnerQRCode sans enregistrement admin ni instance fictive.
+Son contrôle global des modèles échouait. Les premiers correctifs figuraient
+dans [#361](https://github.com/eures-beta/match-europe/pull/361), qui introduisait
+aussi un abonnement appareil sans exemple fictif. Le test d'ordre des onglets
+était resté fondé sur la disposition antérieure.
+
+**Cause constatée :** les contrôles d'ensemble détectaient déjà ces écarts ;
+la complétude de chaque modèle et le placement de son correctif n'étaient pas
+explicitement exigés par la checklist Django et d'ouverture de PR. Les échecs
+n'ont donc pas été traités à l'étage qui les introduisait.
+
+**Prévention :** les règles correspondantes sont dans AGENTS et les skills
+Django, ouverture de PR et maintenance de pile. Tester chaque tête propre,
+compléter admin et exemples à la création du modèle et corriger à la source
+avant de rafraîchir les descendants.

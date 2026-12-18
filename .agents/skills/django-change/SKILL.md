@@ -20,14 +20,20 @@ Réutiliser les validations et services du domaine. Pour une migration, préserv
 les données, identifiants et permissions ; tester les anciennes lignes et le retour
 arrière quand pertinent. Ne pas modifier une migration déjà publiée.
 
+Chaque modèle actif et géré doit, dans sa PR, être enregistré en admin
+lecture seule (masquer secrets, métadonnées si sensible) et recevoir des
+instances fictives utiles, déterministes, sans effet externe ni écrasement
+d'essais. Utiliser des destinations fictives inopérantes pour les appareils.
+Tester `tests.users.test_readonly_admin` et `tests.users.test_preview_data`,
+notamment la répétition du peuplement. Exception sur décision humaine.
+
 Utiliser le .venv et la base du worktree ; [préparer PostgreSQL](../../../docs/DEVELOPPEMENT.md)
 avec les cibles communes. Valider via `make check`, `make test` et les contrôles
 de qualité adaptés ; sélectionner des tests avec TESTS/TEST_ARGS, sans nouvelle cible
 par domaine. Voir [les dispositifs de test](../../../docs/TESTS.md).
 
-Décrire le changement de comportement, les modèles/migrations, les données
-sauvegardées et les preuves réellement exécutées. Actualiser le guide métier
-et seulement les points encore utiles à la reprise, pas un journal de commandes.
+Décrire comportement, modèles/migrations, données et preuves exécutées.
+Actualiser le guide métier et les seuls points utiles à la reprise.
 
 ## Consignes complémentaires
 
