@@ -95,20 +95,33 @@ def identifier(key):
 def seed_scenarios(users):
     adviser = users['adviser']
     seed_availability(users['staff'])
-    for key, partner, language, scans, registrations in (
-        ('partner-qr', 'Partenaire fictif', 'fr', 12, 3),
-        ('partner-qr-en', 'Fictional careers fair', 'en', 0, 0),
-        ('partner-qr-de', 'Fiktive Beratungsstelle', 'de', 8, 1),
+    for key, partner, language, scans, candidate_key in (
+        ('partner-qr', 'Partenaire fictif', 'fr', 12, 'candidate-profile-complete'),
+        ('partner-qr-en', 'Fictional careers fair', 'en', 0, None),
+        (
+            'partner-qr-de',
+            'Fiktive Beratungsstelle',
+            'de',
+            8,
+            'candidate-profile-incomplete',
+        ),
     ):
-        PartnerQRCode.objects.get_or_create(
+        code, created = PartnerQRCode.objects.get_or_create(
             pk=identifier(key),
             defaults={
                 'partner': partner,
                 'language': language,
                 'scans': scans,
-                'registrations': registrations,
+                'created_by': adviser,
             },
         )
+        if created and candidate_key:
+            linked = CandidateProfile.objects.filter(
+                user=users[candidate_key], registration_qr_code__isnull=True
+            ).update(registration_qr_code=code)
+            if linked:
+                code.registrations = linked
+                code.save(update_fields=['registrations'])
     template = JobOffer.objects.get(
         employer=users['employer'], source_kind='matching', session_key='matching-trial'
     )

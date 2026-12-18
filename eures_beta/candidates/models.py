@@ -21,6 +21,14 @@ class CandidateProfile(models.Model):
         on_delete=models.CASCADE,
         related_name='candidate_profile',
     )
+    registration_qr_code = models.ForeignKey(
+        'PartnerQRCode',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='registered_candidates',
+        editable=False,
+    )
     created_at = models.DateTimeField(_('Created at'), auto_now_add=True)
     updated_at = models.DateTimeField(_('Updated at'), auto_now=True)
     display_name = models.CharField(max_length=150)
@@ -193,6 +201,15 @@ class CandidateProfileReviewSuggestion(models.Model):
 class PartnerQRCode(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     partner = models.CharField(max_length=150)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='created_partner_qr_codes',
+        limit_choices_to={'kind': 'adviser'},
+        editable=False,
+    )
     language = models.CharField(max_length=2, choices=settings.LANGUAGES, default="fr")
     created_at = models.DateTimeField(auto_now_add=True)
     scans = models.PositiveBigIntegerField(default=0)

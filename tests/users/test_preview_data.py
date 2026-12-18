@@ -12,6 +12,7 @@ from django.urls import reverse
 from eures_beta.planning.models import StaffDailyAvailability
 from eures_beta.candidates.models import (
     CandidateProfileReviewSuggestion,
+    PartnerQRCode,
 )
 from eures_beta.employers.models import JobOffer
 from eures_beta.introductions.models import (
@@ -61,6 +62,9 @@ class PreviewDataTests(TestCase):
         counts = model_counts()
         self.assertEqual(len(counts), 29)
         self.assertEqual(counts['candidates.PartnerQRCode'], 3)
+        for code in PartnerQRCode.objects.all():
+            self.assertEqual(code.created_by, prepared_user('adviser'))
+            self.assertEqual(code.registrations, code.registered_candidates.count())
         self.assertEqual(counts['planning.StaffDailyAvailability'], 1)
         self.assertFalse(
             {label: count for label, count in counts.items() if count == 0}

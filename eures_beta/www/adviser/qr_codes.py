@@ -35,7 +35,9 @@ def dashboard(request):
     form = PartnerForm(request.POST if request.method == 'POST' else None)
     language = selected_language(request)
     if form.is_valid():
-        form.save()
+        code = form.save(commit=False)
+        code.created_by = request.user
+        code.save()
         return redirect(reverse('partner_qr_codes', query={'lang': language}))
     return render(
         request,

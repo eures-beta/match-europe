@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from eures_beta.candidates import registration
-from eures_beta.candidates.models import PartnerQRCode
+from eures_beta.candidates.models import CandidateProfile, PartnerQRCode
 from eures_beta.users.models import User
 from tests.candidates.test_registration import answers
 
@@ -30,6 +30,7 @@ class PartnerQRTests(TestCase):
             url + '?lang=fr',
         )
         code = PartnerQRCode.objects.get()
+        self.assertEqual(code.created_by, user)
         for lang, title in [
             ('fr', 'Créer un QR code'),
             ('en', 'Create a QR code'),
@@ -68,7 +69,10 @@ class PartnerQRTests(TestCase):
             )
 
     def test_confirmation_only_once(self):
-        code = PartnerQRCode.objects.create(partner='Test')
+        adviser = User.objects.create_user(
+            email='adviser@example.invalid', kind='adviser'
+        )
+        code = PartnerQRCode.objects.create(partner='Test', created_by=adviser)
         self.assertEqual(
             self.client.get(
                 reverse('partner_qr_scan', args=[uuid4()]), secure=True
@@ -93,8 +97,11 @@ class PartnerQRTests(TestCase):
         token = registration.token_for(pending)
         self.assertEqual(registration.confirm_registration(token).status, 'created')
         self.assertIsNone(registration.confirm_registration(token))
+        profile = CandidateProfile.objects.get(user__email='test@example.invalid')
+        self.assertEqual(profile.registration_qr_code, code)
+        another = PartnerQRCode.objects.create(partner='Other', created_by=adviser)
         second = registration.create_request(
-            'test@example.invalid', answers(), 'fr', qr_id=str(code.pk)
+            'test@example.invalid', answers(), 'fr', qr_id=str(another.pk)
         )
         self.assertEqual(
             registration.confirm_registration(registration.token_for(second)).status,
@@ -102,3 +109,7 @@ class PartnerQRTests(TestCase):
         )
         code.refresh_from_db()
         self.assertEqual(code.registrations, 1)
+        another.refresh_from_db()
+        profile.refresh_from_db()
+        self.assertEqual(another.registrations, 0)
+        self.assertEqual(profile.registration_qr_code, code)
