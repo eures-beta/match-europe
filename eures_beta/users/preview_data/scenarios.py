@@ -7,7 +7,7 @@ import uuid
 from django.utils import timezone
 
 from eures_beta.planning.preview_data import seed_availability
-from eures_beta.candidates.models import CandidateProfile
+from eures_beta.candidates.models import CandidateProfile, PartnerQRCode
 from eures_beta.employers.models import JobOffer
 from eures_beta.introductions import offer_review_services as reviews, review_workflow
 from eures_beta.matching import services
@@ -95,6 +95,20 @@ def identifier(key):
 def seed_scenarios(users):
     adviser = users['adviser']
     seed_availability(users['staff'])
+    for key, partner, language, scans, registrations in (
+        ('partner-qr', 'Partenaire fictif', 'fr', 12, 3),
+        ('partner-qr-en', 'Fictional careers fair', 'en', 0, 0),
+        ('partner-qr-de', 'Fiktive Beratungsstelle', 'de', 8, 1),
+    ):
+        PartnerQRCode.objects.get_or_create(
+            pk=identifier(key),
+            defaults={
+                'partner': partner,
+                'language': language,
+                'scans': scans,
+                'registrations': registrations,
+            },
+        )
     template = JobOffer.objects.get(
         employer=users['employer'], source_kind='matching', session_key='matching-trial'
     )
