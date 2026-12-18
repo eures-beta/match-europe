@@ -10,7 +10,7 @@ application peuvent aussi vivre dans son dossier `static/`. Le nom utilisé par
 
 - [admin/](admin/) — Contrôles de navigation et de filtres de l'administration.
 - [adviser/](adviser/) — Styles propres aux écrans des conseillers.
-- [design-system/](design-system/) — Tokens, thème Bootstrap, démonstrations et polices.
+- [design-system/](design-system/) — Tokens, thème Bootstrap, démonstrations, polices et icônes.
 - [employer/](employer/) — Styles et interactions du parcours employeur.
 - [vendor/](vendor/) — Ressources tierces conservées sans reformatage.
 

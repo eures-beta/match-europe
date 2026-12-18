@@ -1,0 +1,13 @@
+{% load static %}
+{# Decorative icon from static/design-system/icons/: name = file name without .svg, class = optional CSS class #}
+{% with "design-system/icons/"|add:name|add:".svg" as icon_path %}
+  <svg class="ds-icon{% if class %} {{ class }}{% endif %}"
+       aria-hidden="true"
+       focusable="false"
+       width="24"
+       height="24"
+       viewBox="0 0 24 24"
+       fill="currentColor">
+    <use href="{% static icon_path %}#icon" />
+  </svg>
+{% endwith %}
