@@ -10761,3 +10761,11 @@ msgstr "Code postal de la commune de départ"
 #: eures_beta/candidates/forms.py
 msgid "Enter the town for this postcode."
 msgstr "Indique la commune correspondant à ce code postal."
+
+#: eures_beta/candidates/templates/candidates/app_setup.html:55
+msgid "Get an alert when a job matches your plans or an employer messages you."
+msgstr "Recevez une alerte quand une offre vous correspond ou qu’un employeur vous écrit."
+
+#: eures_beta/candidates/templates/candidates/app_setup.html:80
+msgid "Later"
+msgstr "Plus tard"

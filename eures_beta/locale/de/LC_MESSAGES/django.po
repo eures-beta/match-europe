@@ -10761,3 +10761,11 @@ msgstr "Postleitzahl des Abfahrtsorts"
 #: eures_beta/candidates/forms.py
 msgid "Enter the town for this postcode."
 msgstr "Gib den Ort zu dieser Postleitzahl an."
+
+#: eures_beta/candidates/templates/candidates/app_setup.html:55
+msgid "Get an alert when a job matches your plans or an employer messages you."
+msgstr "Erhalten Sie eine Benachrichtigung, wenn eine Stelle zu Ihren Plänen passt oder ein Arbeitgeber Ihnen schreibt."
+
+#: eures_beta/candidates/templates/candidates/app_setup.html:80
+msgid "Later"
+msgstr "Später"

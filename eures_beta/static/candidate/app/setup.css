@@ -1,0 +1,22 @@
+.candidate-app-compact > .ds-site-header,
+.candidate-app-compact > .ds-site-footer {
+  display: none;
+}
+
+.candidate-app-compact #main-content {
+  display: grid;
+  align-content: center;
+  min-height: 85svh;
+}
+
+.candidate-app-compact #candidate-app {
+  text-align: center;
+}
+
+body:not(.candidate-app-compact) #app-notification-step {
+  margin-bottom: 1.5rem;
+}
+
+.candidate-app-compact #app-enable {
+  min-height: 44px;
+}

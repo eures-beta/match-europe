@@ -11,6 +11,10 @@ function start({
   desktop = false,
   standalone = false,
   granted = true,
+  launch = false,
+  priorConsent = false,
+  later = false,
+  configured = true,
 } = {}) {
   const elements = new Map();
   const element = (id) => {
@@ -28,9 +32,9 @@ function start({
   };
   Object.assign(element('candidate-app'), {
     dataset: {
-      launch: '0',
+      launch: launch ? '1' : '0',
       manifestUrl: '/candidate/app/manifest.webmanifest',
-      pushKey: 'AQID',
+      pushKey: configured ? 'AQID' : '',
       workerUrl: '/candidate/app/sw.js',
       subscriptionUrl: '/candidate/app/subscription/',
       disabled: 'disabled',
@@ -41,7 +45,7 @@ function start({
     querySelector: () => ({ value: 'sample-token' }),
   });
   let current = null;
-  let subscribed = false;
+  let subscribed = priorConsent;
   const calls = [];
   const subscription = {
     toJSON: () => ({ endpoint: 'fictional-endpoint' }),
@@ -50,6 +54,7 @@ function start({
       return true;
     },
   };
+  if (priorConsent) current = subscription;
   const worker = {
     pushManager: {
       getSubscription: async () => current,
@@ -65,7 +70,7 @@ function start({
     isSecureContext: true,
     PushManager: {},
     Notification: {
-      permission: 'default',
+      permission: priorConsent ? 'granted' : 'default',
       async requestPermission() {
         calls.push('permission');
         this.permission = granted ? 'granted' : 'denied';
@@ -76,9 +81,19 @@ function start({
     addEventListener: (name, listener) => (events[name] = listener),
   };
   const manifests = [];
+  const classes = new Set();
+  const redirects = [];
+  window.location = { replace: (target) => redirects.push(target) };
+  element('app-continue').href = '/candidate/profile/';
+  const preferences = new Map(later ? [['match-europe-app-open-profile', '1']] : []);
   vm.runInNewContext(source, {
     document: {
       getElementById: element,
+      body: {
+        classList: {
+          toggle: (name, value) => (value ? classes.add(name) : classes.delete(name)),
+        },
+      },
       createElement: () => ({}),
       head: { appendChild: (node) => manifests.push(node) },
     },
@@ -91,6 +106,10 @@ function start({
       serviceWorker: { register: async () => worker, ready: Promise.resolve(worker) },
     },
     atob,
+    localStorage: {
+      getItem: (key) => preferences.get(key),
+      setItem: (key, value) => preferences.set(key, value),
+    },
     fetch: async (url, options) => {
       assert.equal(url, '/candidate/app/subscription/');
       assert.equal(options.headers['X-CSRFToken'], 'sample-token');
@@ -101,7 +120,7 @@ function start({
       return { ok: true, json: async () => ({ enabled: subscribed }) };
     },
   });
-  return { element, events, calls, manifests };
+  return { element, events, calls, manifests, classes, redirects, preferences };
 }
 
 test('Safari on iPhone explains the home screen and never prompts in the browser', () => {
@@ -162,4 +181,46 @@ test('iPad with a desktop user agent gets Safari steps, not the handoff', () => 
   assert.equal(element('app-install-step').hidden, false);
   assert.equal(manifests.length, 1);
   assert.equal(manifests[0].rel, 'manifest');
+});
+
+test('iPhone launcher offers one action immediately and opens the profile after opt-in', async () => {
+  const { element, calls, classes, redirects } = start({
+    apple: true,
+    standalone: true,
+    launch: true,
+  });
+  assert.equal(classes.has('candidate-app-compact'), true);
+  assert.equal(element('app-setup-heading').hidden, true);
+  assert.equal(element('app-notification-details').hidden, true);
+  assert.equal(element('app-launch-heading').hidden, false);
+  assert.equal(element('app-enable').hidden, false);
+  assert.equal(element('app-later-label').hidden, false);
+  assert.deepEqual(calls, []);
+  await element('app-enable').listeners.click();
+  assert.deepEqual(calls, ['permission', 'enable']);
+  assert.deepEqual(redirects, ['/candidate/profile/']);
+});
+
+test('launcher skips the invitation if notifications already work or were postponed', async () => {
+  const enabled = start({ apple: true, standalone: true, launch: true, priorConsent: true });
+  assert.equal(enabled.element('app-enable').hidden, true);
+  await new Promise(setImmediate);
+  assert.deepEqual(enabled.calls, ['status']);
+  assert.deepEqual(enabled.redirects, ['/candidate/profile/']);
+  const postponed = start({ apple: true, standalone: true, launch: true, later: true });
+  assert.deepEqual(postponed.calls, []);
+  assert.deepEqual(postponed.redirects, ['/candidate/profile/']);
+});
+
+test('the compact screen is not shown when push is unavailable', () => {
+  const { element, classes, calls } = start({
+    apple: true,
+    standalone: true,
+    launch: true,
+    configured: false,
+  });
+  assert.equal(classes.has('candidate-app-compact'), false);
+  assert.equal(element('app-no-push').hidden, false);
+  assert.equal(element('app-enable').hidden, true);
+  assert.deepEqual(calls, []);
 });
