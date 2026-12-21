@@ -4,6 +4,7 @@
 {% block head %}
   <link rel="apple-touch-icon"
         href="{% static 'candidate/app/icon-192.png' %}">
+  <link rel="stylesheet" href="{% static 'candidate/app/setup.css' %}">
   <script src="{% static 'candidate/app/setup.js' %}" defer></script>
 {% endblock %}
 {% block content %}
@@ -21,7 +22,7 @@
                data-denied="{% translate 'Notifications are blocked. You can change this in your device or browser settings.' %}"
                data-error="{% translate 'Could not change notifications. You can try again or go to your profile.' %}">
         {% csrf_token %}
-        <h1>{% translate "Your career plans are saved" %}</h1>
+        <h1 id="app-setup-heading">{% translate "Your career plans are saved" %}</h1>
         <div id="app-phone-handoff" class="mb-4">
           <h2 class="h4">{% translate "Continue on your phone" %}</h2>
           {% if resume_url %}
@@ -37,9 +38,9 @@
           {% endif %}
         </div>
         <div id="app-mobile-steps" hidden>
-          <p class="lead">{% translate "Get notified when a job matches your plans, even when Match Europe is closed." %}</p>
-          <p>{% translate "You can review the offer and tell us if you are interested. If you and the employer both agree, Match Europe puts you in touch and can notify you of new messages." %}</p>
           <div id="app-install-step" class="mb-4" hidden>
+            <p class="lead">{% translate "Get notified when a job matches your plans, even when Match Europe is closed." %}</p>
+            <p>{% translate "You can review the offer and tell us if you are interested. If you and the employer both agree, Match Europe puts you in touch and can notify you of new messages." %}</p>
             <p class="small mb-1">{% translate "Step 1 of 2" %}</p>
             <h2 class="h4">{% translate "Add Match Europe to your home screen" %}</h2>
             <button type="button"
@@ -53,10 +54,15 @@
               {% translate "If you do not see an install button, look for Install or Add to Home Screen in your browser menu. Then open Match Europe from its new icon." %}
             </p>
           </div>
-          <div id="app-notification-step" class="mb-4" hidden>
-            <p class="small mb-1">{% translate "Step 2 of 2" %}</p>
-            <h2 class="h4">{% translate "Enable notifications" %}</h2>
-            <p>{% translate "To receive alerts on this device, enable notifications and allow them when asked." %}</p>
+          <div id="app-notification-step" hidden>
+            <h1 id="app-launch-heading" class="h4" hidden>
+              {% translate "Get an alert when a job matches your plans or an employer messages you." %}
+            </h1>
+            <div id="app-notification-details">
+              <p class="small mb-1">{% translate "Step 2 of 2" %}</p>
+              <h2 class="h4">{% translate "Enable notifications" %}</h2>
+              <p>{% translate "To receive alerts on this device, enable notifications and allow them when asked." %}</p>
+            </div>
             <button type="button"
                     class="btn btn-primary"
                     id="app-enable"
@@ -71,7 +77,10 @@
         </div>
         <a class="btn btn-link px-0"
            id="app-continue"
-           href="{% url 'candidate_profile' %}?lang={{ page_language }}">{% translate "Continue to my profile" %}</a>
+           href="{% url 'candidate_profile' %}?lang={{ page_language }}">
+          <span id="app-continue-label">{% translate "Continue to my profile" %}</span>
+          <span id="app-later-label" hidden>{% translate "Later" %}</span>
+        </a>
       </section>
     </div>
   </div>

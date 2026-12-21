@@ -22,7 +22,10 @@ Sous Safari sur iPhone/iPad, le candidat suit l’instruction de partage puis ou
 l’icône créée. Si le navigateur expose sa boîte d’installation, un bouton la
 déclenche. Le candidat peut toujours passer à son profil. L’autorisation de
 notification n’est demandée qu’après ouverture en mode application et clic
-explicite. Un refus ne bloque rien. Les appareils s’abonnent séparément avec un
+explicite. Au premier lancement depuis l’icône, une phrase explique l’intérêt et
+le bouton ouvre directement la demande du système. « Plus tard » mène au profil
+sans interrompre les prochains lancements ; les réglages restent accessibles.
+Un refus ne bloque rien. Les appareils s’abonnent séparément avec un
 compte candidat actif et un profil vérifié ; le candidat peut retirer son accord
 sur cet appareil. Si la session n’est pas partagée entre le navigateur et la PWA,
 la connexion existante s’applique sans copier de jeton dans le manifeste.
@@ -54,10 +57,12 @@ après confirmation du projet. Dans Safari, ajouter l’application à l’écra
 d’accueil, conserver « Ouvrir comme app web », puis ouvrir la nouvelle icône.
 Vérifier que :
 
-1. aucune demande système ne s’affiche à l’ouverture ;
+1. à l’ouverture, une phrase, « Activer les notifications » et « Plus tard »
+   sont visibles, sans demande système automatique ;
 2. « Activer les notifications » déclenche la demande ; un refus laisse le
    profil accessible ;
-3. après accord, le statut confirme uniquement l’abonnement de cet appareil ;
+3. après accord et inscription de cet appareil, le profil s’ouvre et les
+   réglages permettent de vérifier le statut ;
 4. une notification de test envoyée à cet appareil arrive écran verrouillé.
    L’acceptation par le service push ne suffit pas à valider la réception ;
 5. le retrait des notifications désabonne cet appareil sans modifier le projet.

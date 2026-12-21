@@ -32,10 +32,12 @@
   manifest.href = panel.dataset.manifestUrl;
   document.head.appendChild(manifest);
 
+  const fromLauncher = panel.dataset.launch === '1';
+  const openProfile = () => window.location.replace(continueLink.href);
   const preference = 'match-europe-app-open-profile';
   try {
-    if (standalone() && panel.dataset.launch === '1' && localStorage.getItem(preference) === '1') {
-      window.location.replace(continueLink.href);
+    if (standalone() && fromLauncher && localStorage.getItem(preference) === '1') {
+      openProfile();
       return;
     }
   } catch {
@@ -78,6 +80,17 @@
 
   const secure = window.isSecureContext && 'serviceWorker' in navigator;
   const pushSupported = secure && 'PushManager' in window && 'Notification' in window;
+  const compact = () => standalone() && fromLauncher && pushSupported && Boolean(key);
+
+  function showLaunchLayout(active) {
+    document.body.classList.toggle('candidate-app-compact', active);
+    get('app-setup-heading').hidden = active;
+    get('app-launch-heading').hidden = !active;
+    get('app-notification-details').hidden = active;
+    get('app-continue-label').hidden = active;
+    get('app-later-label').hidden = !active;
+  }
+
   const registered = secure
     ? navigator.serviceWorker.register(panel.dataset.workerUrl).then(
         () => true,
@@ -112,6 +125,8 @@
   }
 
   async function openSettings() {
+    const compactLaunch = compact();
+    showLaunchLayout(compactLaunch);
     installStep.hidden = standalone();
     notificationStep.hidden = !standalone();
     if (!standalone()) return;
@@ -120,18 +135,35 @@
       return;
     }
     get('app-no-push').hidden = Boolean(key);
-    showState(false, Notification.permission === 'denied' ? panel.dataset.denied : '');
+    if (compactLaunch && Notification.permission === 'denied') {
+      openProfile();
+      return;
+    }
+    const waitingForStatus = compactLaunch && Notification.permission === 'granted';
+    if (!waitingForStatus) {
+      showState(false, Notification.permission === 'denied' ? panel.dataset.denied : '');
+    }
+    enable.disabled = waitingForStatus;
     try {
       const worker = await activeWorker();
       const sub = await worker.pushManager.getSubscription();
       if (sub && (await send('status', sub)).enabled) {
+        if (compactLaunch && Notification.permission === 'granted') {
+          openProfile();
+          return;
+        }
         showState(
           true,
           Notification.permission === 'granted' ? panel.dataset.enabled : panel.dataset.denied,
         );
+      } else if (waitingForStatus) {
+        showState(false);
       }
     } catch {
+      if (waitingForStatus) showState(false);
       status.textContent = panel.dataset.error;
+    } finally {
+      if (waitingForStatus) enable.disabled = false;
     }
   }
 
@@ -156,6 +188,10 @@
         });
       }
       await send('enable', sub);
+      if (compact()) {
+        openProfile();
+        return;
+      }
       showState(true, panel.dataset.enabled);
     } catch {
       // If the server commit was uncertain, keep both sides reconcilable on retry.
