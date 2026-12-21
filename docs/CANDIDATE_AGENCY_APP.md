@@ -45,3 +45,22 @@ make run PORT=9068
 Essai local : `http://127.0.0.1:9068/candidate/`. Aucun mail réel dans une
 recette fictive ; pour voir le dernier écran indépendamment du mail, se connecter
 avec un candidat de démonstration puis ouvrir `/candidate/app/`.
+
+## Recette sur iPhone
+
+Utiliser une origine HTTPS de recette, une clé publique Web Push propre à cet
+environnement et un compte candidat fictif. Partir de l’écran d’installation
+après confirmation du projet. Dans Safari, ajouter l’application à l’écran
+d’accueil, conserver « Ouvrir comme app web », puis ouvrir la nouvelle icône.
+Vérifier que :
+
+1. aucune demande système ne s’affiche à l’ouverture ;
+2. « Activer les notifications » déclenche la demande ; un refus laisse le
+   profil accessible ;
+3. après accord, le statut confirme uniquement l’abonnement de cet appareil ;
+4. une notification de test envoyée à cet appareil arrive écran verrouillé.
+   L’acceptation par le service push ne suffit pas à valider la réception ;
+5. le retrait des notifications désabonne cet appareil sans modifier le projet.
+
+Ne pas tester avec des données réelles ni inclure de clé privée, d’abonnement
+ou de lien de connexion dans les preuves de recette.
