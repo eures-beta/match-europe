@@ -24,13 +24,14 @@
           {% translate "Match Europe connects candidates’ career plans with employers’ recruitment needs across countries." context "public positioning" %}
         </p>
       </div>
-      {# Two dark cards side by side on a computer, same look as the closing band; on a phone, a compact "You are…" block #}
+      {# Two cards beside the introduction on a computer, below it on a phone; the whole card is clickable #}
       <nav class="home-journeys" aria-labelledby="home-journeys-title">
-        <p id="home-journeys-title" class="home-journeys-title">{% translate "You are…" context "public home" %}</p>
+        <p id="home-journeys-title" class="visually-hidden">{% translate "You are…" context "public home" %}</p>
         <article class="home-journey">
+          {% include "eures/icon.html" with name="logged-in" class="home-icon" %}
           <h2 class="h4">{% translate "Work in another country" context "public positioning" %}</h2>
           <p>{% translate "Describe your career plans. Match Europe identifies opportunities that match your profile." context "public positioning" %}</p>
-          <a class="btn home-btn-accent"
+          <a class="btn home-btn-accent stretched-link"
              href="{% url 'candidate_landing' %}?lang={{ page_language }}">
             {% translate "I’m a candidate" context "public positioning" %}
             <svg aria-hidden="true"
@@ -48,9 +49,10 @@
           </a>
         </article>
         <article class="home-journey">
+          {% include "eures/icon.html" with name="organigram" class="home-icon" %}
           <h2 class="h4">{% translate "Recruit in another country" context "public positioning" %}</h2>
           <p>{% translate "Describe your recruitment needs. Match Europe identifies profiles that match your requirements." context "public positioning" %}</p>
-          <a class="btn home-btn-light"
+          <a class="btn btn-primary stretched-link"
              href="{% url 'employer_landing' %}?lang={{ page_language }}">
             {% translate "I’m an employer" context "public positioning" %}
             <svg aria-hidden="true"
@@ -68,12 +70,14 @@
           </a>
         </article>
       </nav>
-      <div class="home-partners">
-        <p>{% translate "A service run by" context "public home" %}</p>
-        {% include "eures/partners.html" %}
-      </div>
     </div>
+    {# Decorative animated drawing; it stays still when the visitor prefers reduced motion #}
+    <img class="home-train" src="{% static 'public/home-train.svg' %}" alt="">
   </section>
+  <div class="container home-partners">
+    <p>{% translate "A service run by" context "public home" %}</p>
+    {% include "eures/partners.html" %}
+  </div>
   <section class="home-figures" aria-labelledby="home-stats-title">
     <div class="container">
       <h2 id="home-stats-title">{% translate "A few figures about the Greater Region" context "public home" %}</h2>
@@ -141,23 +145,23 @@
       {# Icons: static/design-system/icons/ (Europa Component Library) #}
       <ul class="home-outlook">
         <li>
-          {% include "eures/icon.html" with name="global" class="home-outlook-icon" %}
+          {% include "eures/icon.html" with name="global" class="home-icon" %}
           {% translate "Opening up to other countries in the Greater Region." context "public home" %}
         </li>
         <li>
-          {% include "eures/icon.html" with name="organigram" class="home-outlook-icon" %}
+          {% include "eures/icon.html" with name="organigram" class="home-icon" %}
           {% translate "Including new business sectors." context "public home" %}
         </li>
         <li>
-          {% include "eures/icon.html" with name="digital" class="home-outlook-icon" %}
+          {% include "eures/icon.html" with name="digital" class="home-icon" %}
           {% translate "Continuously improving user journeys." context "public home" %}
         </li>
         <li>
-          {% include "eures/icon.html" with name="logged-in" class="home-outlook-icon" %}
+          {% include "eures/icon.html" with name="logged-in" class="home-icon" %}
           {% translate "Developing monitoring and support tools." context "public home" %}
         </li>
         <li>
-          {% include "eures/icon.html" with name="growth" class="home-outlook-icon" %}
+          {% include "eures/icon.html" with name="growth" class="home-icon" %}
           {% translate "Scaling the initiative based on lessons from initial tests." context "public home" %}
         </li>
       </ul>
