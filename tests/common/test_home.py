@@ -77,14 +77,24 @@ class PublicHomeTests(SimpleTestCase):
                 self.assertTemplateUsed(home, 'home.html')
                 self.assertContains(home, f'<html lang="{language}">')
 
-    def test_animated_drawing_is_decorative_and_respects_reduced_motion(self):
+    def test_animated_drawing_is_decorative_and_runs_in_test_preview(self):
         self.assertContains(
             self.client.get(reverse('home')),
             '<img class="home-train" src="/static/public/home-train.svg" alt="">',
             html=True,
         )
         with open(finders.find('public/home-train.svg'), encoding='utf-8') as drawing:
-            self.assertIn('prefers-reduced-motion: reduce', drawing.read())
+            content = drawing.read()
+        # Explicit exception for this unmerged joke, not a production policy.
+        self.assertNotIn('prefers-reduced-motion', content)
+        self.assertNotIn('animation: none', content)
+        self.assertIn('.train { animation: cross 26s linear infinite; }', content)
+        self.assertIn('@media (max-width: 700px)', content)
+        self.assertIn(
+            '.train, .bird, .gate, .staff, .glow, .look '
+            '{ animation-delay: -9s; }',
+            content,
+        )
 
 
 class GreaterRegionTests(SimpleTestCase):

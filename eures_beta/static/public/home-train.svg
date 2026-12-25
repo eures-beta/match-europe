@@ -32,13 +32,11 @@
     @keyframes step { from { transform: rotate(38deg); } to { transform: rotate(-38deg); } }
     @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
     @keyframes wave { from { transform: rotate(-14deg); } to { transform: rotate(24deg); } }
-    @media (prefers-reduced-motion: reduce) {
-      * { animation: none !important; }
-      .train { transform: translateX(420px); }
-      .bird { transform: translate(560px, 30px); }
-      .gate { transform: rotate(82deg); }
-      .staff { transform: rotate(-24deg) translateY(-8px); }
-      .puff:nth-of-type(n + 2) { opacity: 0; }
+    /* Test-only joke: keep this drawing animated even when reduced motion is requested.
+       Do not merge this exception into production. */
+    /* Start inside the cropped mobile view; keep the 26s scene synchronized. */
+    @media (max-width: 700px) {
+      .train, .bird, .gate, .staff, .glow, .look { animation-delay: -9s; }
     }
   </style>
   <defs>
