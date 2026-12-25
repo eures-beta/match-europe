@@ -27,33 +27,17 @@
 
 /* Opening band: introduction on the left, the two entries on the right */
 .home-hero {
-  position: relative;
-  overflow: hidden;
-  padding-block: calc(var(--me-space-4xl) * 1.25);
+  padding-top: var(--me-space-3xl);
   color: var(--me-color-text-inverse);
   background: var(--me-color-action);
 }
-/* Two crossing circles, one per side of the border: decoration only */
-.home-hero::before,
-.home-hero::after {
-  position: absolute;
-  top: 50%;
-  width: 44rem;
-  aspect-ratio: 1;
-  content: '';
-  background: color-mix(in srgb, var(--me-color-surface) 9%, transparent);
-  border-radius: var(--me-radius-round);
-  transform: translateY(-50%);
-}
-.home-hero::before {
-  left: 42%;
-}
-.home-hero::after {
-  left: 68%;
+/* Drawing at the bottom of the band: its sky starts with the colour of the background */
+.home-train {
+  display: block;
+  width: 100%;
+  height: max(14rem, 18vw);
 }
 .home-hero-grid {
-  position: relative;
-  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--me-space-4xl);
@@ -339,7 +323,9 @@
   }
 }
 @media (max-width: 700px) {
-  .home-hero,
+  .home-hero {
+    padding-top: var(--me-space-l);
+  }
   .home-section,
   .home-figures {
     padding-block: var(--me-space-2xl);

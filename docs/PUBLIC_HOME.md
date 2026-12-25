@@ -30,7 +30,11 @@ intitulée « Mise en place page d'accueil ». Aucune fusion ni mise en producti
 ## Présentation modernisée — essai du 25 décembre 2026
 
 Essai graphique destiné à une recette, sans décision de fusion. Textes, traductions
-et liens inchangés ; aucun nouveau token ni nouvelle image. L'ouverture passe sur
+et liens inchangés ; aucun nouveau token. L'ouverture passe sur
 le bleu d'action, avec les deux entrées en cartes cliquables à côté du titre.
 Les repères, principes et perspectives utilisent des cartes ; les icônes restent
 celles de l'ECL. Le cadre commun (en-tête, pied de page) n'est pas modifié.
+Un dessin animé décoratif (`static/public/home-train.svg`, `alt` vide) ferme
+l'ouverture : un train franchit la frontière. Ses couleurs copient la palette, car
+un SVG chargé en image ne lit pas les tokens. Il reste fixe si le visiteur
+demande moins d'animations.
