@@ -124,7 +124,7 @@
                   <td>
                     {% if entry.accepted_at %}Acceptée<br>{{ entry.accepted_at|date:"j M Y" }}
                     {% elif entry.expired %}Expirée
-                {% else %}En attente{% endif %}
+                    {% else %}En attente{% endif %}
                   </td>
                   <td>{{ entry.email_sent_at|date:"j M Y" }}</td>
                   <td>{{ entry.reminder_sent_at|date:"j M Y"|default:"—" }}</td>

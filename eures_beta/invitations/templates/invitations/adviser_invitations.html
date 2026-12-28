@@ -146,61 +146,61 @@
                 </td>
                 <td>{{ invitation.get_recipient_kind_display }}</td>
                 <td>
-                {% if invitation.accepted_at %}<span class="invitation-status accepted">Acceptée</span>
-            {% elif invitation.expired %}<span class="invitation-status muted">Expirée</span>
-            {% elif invitation.email_sent_at %}<span class="invitation-status">Sans réponse</span>
-  {% else %}<span class="invitation-status muted">Envoi en attente</span>{% endif %}
-    </td>
-    <td>{{ invitation.email_sent_at|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</td>
-    <td>{{ invitation.reminder_sent_at|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</td>
-    <td>
-      {% if not invitation.accepted_at %}
-        <form method="post"
-              class="invitation-actions"
-              action="{{ history_action_url }}#preview-title">
-          {% csrf_token %}
-          <input type="hidden" name="invitation" value="{{ invitation.pk }}">
-          <button name="action"
-                  value="preview_reminder">{% if invitation.email_sent_at %}Relancer{% else %}Réessayer{% endif %}</button>
-        </form>
-        <details class="invitation-remove">
-          <summary>Supprimer</summary>
-          <form method="post" action="{{ history_action_url }}">
-            {% csrf_token %}
-            <input type="hidden" name="invitation" value="{{ invitation.pk }}">
-            <p>Le lien sera révoqué.</p>
-            <button name="action" value="remove">Confirmer la suppression</button>
-          </form>
-        </details>
-  {% else %}—{% endif %}
-    </td>
-    </tr>
-  {% empty %}
-    <tr>
-      <td colspan="6">
-        {% if search or mine_only %}
-          {% translate "No invitations match these filters." %}
-        {% else %}
-          {% translate "No invitations recorded." %}
-        {% endif %}
-      </td>
-    </tr>
-  {% endfor %}
-  </tbody>
-  </table>
-  </div>
-  {% if invitations.has_other_pages %}
-    <nav class="invitation-pages"
-         aria-label="{% translate 'Invitation pages' %}">
-      {% if invitations.has_previous %}
-        <a href="{{ filtered_history_url }}&amp;page={{ invitations.previous_page_number }}">{% translate "Previous" %}</a>
+                  {% if invitation.accepted_at %}<span class="invitation-status accepted">Acceptée</span>
+                  {% elif invitation.expired %}<span class="invitation-status muted">Expirée</span>
+                  {% elif invitation.email_sent_at %}<span class="invitation-status">Sans réponse</span>
+                  {% else %}<span class="invitation-status muted">Envoi en attente</span>{% endif %}
+                </td>
+                <td>{{ invitation.email_sent_at|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</td>
+                <td>{{ invitation.reminder_sent_at|date:"SHORT_DATETIME_FORMAT"|default:"—" }}</td>
+                <td>
+                  {% if not invitation.accepted_at %}
+                    <form method="post"
+                          class="invitation-actions"
+                          action="{{ history_action_url }}#preview-title">
+                      {% csrf_token %}
+                      <input type="hidden" name="invitation" value="{{ invitation.pk }}">
+                      <button name="action"
+                              value="preview_reminder">{% if invitation.email_sent_at %}Relancer{% else %}Réessayer{% endif %}</button>
+                    </form>
+                    <details class="invitation-remove">
+                      <summary>Supprimer</summary>
+                      <form method="post" action="{{ history_action_url }}">
+                        {% csrf_token %}
+                        <input type="hidden" name="invitation" value="{{ invitation.pk }}">
+                        <p>Le lien sera révoqué.</p>
+                        <button name="action" value="remove">Confirmer la suppression</button>
+                      </form>
+                    </details>
+                  {% else %}—{% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="6">
+                  {% if search or mine_only %}
+                    {% translate "No invitations match these filters." %}
+                  {% else %}
+                    {% translate "No invitations recorded." %}
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if invitations.has_other_pages %}
+        <nav class="invitation-pages"
+             aria-label="{% translate 'Invitation pages' %}">
+          {% if invitations.has_previous %}
+            <a href="{{ filtered_history_url }}&amp;page={{ invitations.previous_page_number }}">{% translate "Previous" %}</a>
+          {% endif %}
+          <span>{{ invitations.number }} / {{ invitations.paginator.num_pages }}</span>
+          {% if invitations.has_next %}
+            <a href="{{ filtered_history_url }}&amp;page={{ invitations.next_page_number }}">{% translate "Next" %}</a>
+          {% endif %}
+        </nav>
       {% endif %}
-      <span>{{ invitations.number }} / {{ invitations.paginator.num_pages }}</span>
-      {% if invitations.has_next %}
-        <a href="{{ filtered_history_url }}&amp;page={{ invitations.next_page_number }}">{% translate "Next" %}</a>
-      {% endif %}
-    </nav>
+    </section>
   {% endif %}
-  </section>
-{% endif %}
 {% endblock %}
