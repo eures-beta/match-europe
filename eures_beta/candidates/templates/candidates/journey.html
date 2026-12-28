@@ -68,7 +68,7 @@
                       {% else %}
                         {% translate "Not specified" %}
                       {% endif %}
-                {% elif value %}{{ value|linebreaksbr }}{% else %}{% translate "Not specified" %}{% endif %}
+                    {% elif value %}{{ value|linebreaksbr }}{% else %}{% translate "Not specified" %}{% endif %}
                   </dd>
                 {% endfor %}
               </dl>

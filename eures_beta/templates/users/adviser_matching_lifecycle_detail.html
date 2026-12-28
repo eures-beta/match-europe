@@ -16,18 +16,18 @@
       <p>{% translate "Who needs to act?" %} <strong>{{ dossier.waiting_label }}</strong> · {% blocktranslate count days=dossier.waiting_days %}Waiting for {{ days }} day{% plural %}Waiting for {{ days }} days{% endblocktranslate %}</p>
       <p><a class="btn btn-primary"
             href="{{ dossier.action_url }}?lang={{ dashboard_language }}{{ dossier.action_anchor }}">{{ dossier.action_label }}</a></p>
-{% else %}<p>{{ dossier.reason }}</p>{% endif %}
-{% if error %}<p class="alert alert-danger" role="alert">{{ error }}</p>{% endif %}
-{% if saved == "schedule" %}
-  <p role="status">{% translate "Next check-in saved. No reminder has been sent." %}</p>
-{% endif %}
-{% if saved == "hired" %}
-  <p role="status">{% translate "Hiring confirmed. This matching is now closed." %}</p>
-{% endif %}
-{% if saved == "stopped" %}
-  <p role="status">{% translate "This matching was closed without hiring." %}</p>
-{% endif %}
-{% if reminder_result %}<p role="status">{% translate "Reminder result" %} : {{ reminder_result.get_delivery_status_display }}</p>{% endif %}
+    {% else %}<p>{{ dossier.reason }}</p>{% endif %}
+    {% if error %}<p class="alert alert-danger" role="alert">{{ error }}</p>{% endif %}
+    {% if saved == "schedule" %}
+      <p role="status">{% translate "Next check-in saved. No reminder has been sent." %}</p>
+    {% endif %}
+    {% if saved == "hired" %}
+      <p role="status">{% translate "Hiring confirmed. This matching is now closed." %}</p>
+    {% endif %}
+    {% if saved == "stopped" %}
+      <p role="status">{% translate "This matching was closed without hiring." %}</p>
+    {% endif %}
+    {% if reminder_result %}<p role="status">{% translate "Reminder result" %} : {{ reminder_result.get_delivery_status_display }}</p>{% endif %}
   </section>
   {% if not dossier.closed %}
     {% if dossier.conclusion.state == "reported" %}
