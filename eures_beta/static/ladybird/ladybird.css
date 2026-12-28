@@ -2,7 +2,7 @@
   --ladybird-inset: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
   position: fixed;
   inset: auto var(--ladybird-inset) max(4px, env(safe-area-inset-bottom));
-  height: 44px;
+  height: 84px;
   z-index: 1020;
   pointer-events: none;
   color: var(--me-color-text, CanvasText);
@@ -14,7 +14,7 @@
 
 .ladybird-lane {
   position: absolute;
-  inset: 0 52px 0 0;
+  inset: 0 96px 0 0;
 }
 
 .ladybird-beetle,
@@ -35,13 +35,14 @@
 .ladybird-beetle {
   position: absolute;
   left: 0;
+  bottom: 0;
   background: transparent;
-  animation: ladybird-walk 18s linear infinite alternate;
+  animation: ladybird-walk 64s ease-in-out infinite;
 }
 
 .ladybird-drawing {
   display: block;
-  animation: ladybird-turn 36s step-end infinite;
+  animation: ladybird-turn 64s ease-in-out infinite;
 }
 
 .ladybird-wings {
@@ -51,6 +52,7 @@
 .ladybird-pause {
   position: absolute;
   right: 0;
+  bottom: 0;
   background: var(--me-color-surface, Canvas);
   box-shadow: var(--me-shadow-card, none);
 }
@@ -70,25 +72,28 @@
   display: block;
 }
 
-.ladybird[data-paused='true'] .ladybird-beetle,
-.ladybird[data-paused='true'] .ladybird-drawing,
-.ladybird[data-background='true'] .ladybird-beetle,
-.ladybird[data-background='true'] .ladybird-drawing,
-.ladybird-lane:focus-within .ladybird-beetle,
-.ladybird-lane:focus-within .ladybird-drawing {
-  animation-play-state: paused;
+/* Clicking the insect pauses every part of its gait, without a hover trap. */
+.ladybird-legs {
+  transform-origin: 16px 16px;
+  animation: ladybird-steps 0.18s ease-in-out infinite alternate;
 }
 
-@media (hover: hover) {
-  .ladybird-lane:hover .ladybird-beetle,
-  .ladybird-lane:hover .ladybird-drawing {
-    animation-play-state: paused;
-  }
+.ladybird-legs-back {
+  animation-direction: alternate-reverse;
+}
+
+.ladybird-pause[hidden] {
+  display: none;
+}
+
+.ladybird[data-paused='true'] *,
+.ladybird[data-background='true'] * {
+  animation-play-state: paused;
 }
 
 .ladybird-message {
   position: absolute;
-  bottom: 52px;
+  bottom: 92px;
   left: 50%;
   transform: translateX(-50%);
   width: max-content;
@@ -113,23 +118,178 @@
 }
 
 @keyframes ladybird-walk {
-  to {
-    left: calc(100% - 44px);
+  0% {
+    left: 0%;
+    bottom: 4px;
+  }
+  5% {
+    left: 12%;
+    bottom: 22px;
+  }
+  9% {
+    left: 20%;
+    bottom: 30px;
+  }
+  14% {
+    left: 16%;
+    bottom: 14px;
+  }
+  18% {
+    left: 28%;
+    bottom: 6px;
+  }
+  23% {
+    left: 39%;
+    bottom: 26px;
+  }
+  29% {
+    left: 47%;
+    bottom: 10px;
+  }
+  32% {
+    left: 44%;
+    bottom: 4px;
+  }
+  36% {
+    left: 58%;
+    bottom: 18px;
+  }
+  41% {
+    left: 72%;
+    bottom: 32px;
+  }
+  48% {
+    left: 85%;
+    bottom: 12px;
+  }
+  52% {
+    left: 100%;
+    bottom: 6px;
+  }
+  60% {
+    left: 84%;
+    bottom: 30px;
+  }
+  63% {
+    left: 78%;
+    bottom: 26px;
+  }
+  69% {
+    left: 82%;
+    bottom: 12px;
+  }
+  73% {
+    left: 66%;
+    bottom: 4px;
+  }
+  78% {
+    left: 50%;
+    bottom: 24px;
+  }
+  85% {
+    left: 32%;
+    bottom: 32px;
+  }
+  88% {
+    left: 24%;
+    bottom: 12px;
+  }
+  91% {
+    left: 29%;
+    bottom: 6px;
+  }
+  95% {
+    left: 12%;
+    bottom: 18px;
+  }
+  100% {
+    left: 0%;
+    bottom: 4px;
   }
 }
 
 @keyframes ladybird-turn {
   0% {
-    transform: scaleX(1);
+    transform: rotate(0deg);
   }
-  50% {
-    transform: scaleX(-1);
+  5% {
+    transform: rotate(-18deg);
+  }
+  9% {
+    transform: rotate(-5deg);
+  }
+  14% {
+    transform: rotate(150deg);
+  }
+  18% {
+    transform: rotate(365deg);
+  }
+  23% {
+    transform: rotate(340deg);
+  }
+  29% {
+    transform: rotate(380deg);
+  }
+  32% {
+    transform: rotate(190deg);
+  }
+  36% {
+    transform: rotate(345deg);
+  }
+  41% {
+    transform: rotate(355deg);
+  }
+  48% {
+    transform: rotate(380deg);
+  }
+  52% {
+    transform: rotate(360deg);
+  }
+  60% {
+    transform: rotate(560deg);
+  }
+  63% {
+    transform: rotate(530deg);
+  }
+  69% {
+    transform: rotate(380deg);
+  }
+  73% {
+    transform: rotate(550deg);
+  }
+  78% {
+    transform: rotate(565deg);
+  }
+  85% {
+    transform: rotate(540deg);
+  }
+  88% {
+    transform: rotate(510deg);
+  }
+  91% {
+    transform: rotate(365deg);
+  }
+  95% {
+    transform: rotate(560deg);
+  }
+  100% {
+    transform: rotate(720deg);
+  }
+}
+
+@keyframes ladybird-steps {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ladybird-beetle,
-  .ladybird-drawing {
+  .ladybird-drawing,
+  .ladybird-legs {
     animation: none;
   }
 

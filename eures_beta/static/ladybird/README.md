@@ -2,7 +2,9 @@
 
 [ladybird.css](ladybird.css) borne le trajet au viewport, réserve une cible de
 44 px pour le dessin de 24 px et respecte les zones sûres, l'impression et la
-réduction des mouvements. La pause arrête également le changement de direction.
+réduction des mouvements. Le trajet sinueux comprend de petits retours et des rotations du corps ; les
+pattes alternent. Le clic arrête tout le mouvement et révèle le bouton de reprise.
+Le survol et le focus clavier ne suspendent pas la promenade.
 
 [ladybird.js](ladybird.js) affiche le message fourni par gettext pendant une
 seconde, relance ce délai à chaque clic et gère la pause sans stockage ni réseau.

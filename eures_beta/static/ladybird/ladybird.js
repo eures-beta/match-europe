@@ -10,6 +10,10 @@
   let dismissTimer;
 
   beetle.addEventListener('click', () => {
+    root.dataset.paused = 'true';
+    pause.hidden = false;
+    pause.setAttribute('aria-pressed', 'true');
+    pause.setAttribute('aria-label', pause.dataset.resumeLabel);
     window.clearTimeout(dismissTimer);
     message.textContent = message.dataset.message;
     dismissTimer = window.setTimeout(() => {
@@ -22,6 +26,8 @@
     pause.setAttribute('aria-pressed', String(paused));
     pause.setAttribute('aria-label', paused ? pause.dataset.resumeLabel : pause.dataset.pauseLabel);
     root.dataset.paused = String(paused);
+    pause.hidden = !paused;
+    if (!paused) beetle.focus({ preventScroll: true });
   });
 
   document.addEventListener('visibilitychange', () => {

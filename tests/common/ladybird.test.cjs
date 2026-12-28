@@ -13,6 +13,7 @@ function setup() {
     textContent: '',
     attributes: {},
     listeners: {},
+    focus() {},
     addEventListener(name, callback) {
       this.listeners[name] = callback;
     },
@@ -73,20 +74,22 @@ test('repeated clicks restart the full second instead of closing the latest mess
   assert.equal(message.textContent, message.dataset.message);
 });
 
-test('pause and resume update both animation state and accessible control', () => {
-  const { root, pause } = setup();
-  pause.listeners.click();
+test('only clicking the insect pauses it, and the revealed control resumes it', () => {
+  const { root, pause, beetle } = setup();
+  beetle.listeners.click();
+  assert.equal(pause.hidden, false);
   assert.equal(root.dataset.paused, 'true');
   assert.equal(pause.getAttribute('aria-pressed'), 'true');
   assert.equal(pause.getAttribute('aria-label'), 'Resume');
   pause.listeners.click();
   assert.equal(root.dataset.paused, 'false');
+  assert.equal(pause.hidden, true);
   assert.equal(pause.getAttribute('aria-label'), 'Pause');
 });
 
 test('background tabs pause independently of the visitor pause choice', () => {
-  const { root, document, pause } = setup();
-  pause.listeners.click();
+  const { root, document, beetle } = setup();
+  beetle.listeners.click();
   document.hidden = true;
   document.listeners.visibilitychange();
   assert.equal(root.dataset.background, 'true');

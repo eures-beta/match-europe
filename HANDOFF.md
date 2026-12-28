@@ -2,7 +2,9 @@
 
 Branche `Eric54800/ladybird`, depuis main : coccinelle de 24 px au bas des
 pages web, conversations et administration. Cible tactile 44 px, trajet borné
-par la largeur disponible, zones sûres mobiles, pause explicite/survol/clavier,
+par la largeur disponible, zones sûres mobiles, promenade sinueuse et pattes alternées. Arrêt au clic
+sur la coccinelle uniquement, puis bouton de reprise ; aucun arrêt au survol
+ou au focus. Préférence de
 réduction des mouvements respectée. Au clic : message FR/EN/DE non bloquant,
 effacé après une seconde ; clic répété : délai relancé. Aucun stockage ni
 modèle, migration, droit ou logo officiel modifié. Les emails sont exclus.
@@ -15,7 +17,8 @@ Environnement local isolé : dépendances exactes du dépôt, Python 3.14.5 car
 le runtime déclaré 3.15.3 est indisponible sur cette machine. CI de référence
 encore nécessaire. Navigateur : FR/EN/DE aux largeurs 320, 390, 768 et
 1440 px, bornes du trajet, clavier, délai et réduction des mouvements vérifiés.
-Ni fusion ni déploiement autorisés.
+PR #375 réservée à la recette, sans fusion. Recette de 7 jours autorisée et
+ouverte ; les nouvelles versions conservent son URL et son échéance.
 
 # Reprise — parcours candidat Albert
 
