@@ -1,0 +1,145 @@
+.ladybird {
+  --ladybird-inset: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
+  position: fixed;
+  inset: auto var(--ladybird-inset) max(4px, env(safe-area-inset-bottom));
+  height: 44px;
+  z-index: 1020;
+  pointer-events: none;
+  color: var(--me-color-text, CanvasText);
+}
+
+.ladybird[hidden] {
+  display: none;
+}
+
+.ladybird-lane {
+  position: absolute;
+  inset: 0 52px 0 0;
+}
+
+.ladybird-beetle,
+.ladybird-pause {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--me-radius-control, 8px);
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.ladybird-beetle {
+  position: absolute;
+  left: 0;
+  background: transparent;
+  animation: ladybird-walk 18s linear infinite alternate;
+}
+
+.ladybird-drawing {
+  display: block;
+  animation: ladybird-turn 36s step-end infinite;
+}
+
+.ladybird-wings {
+  fill: var(--me-color-error, Mark);
+}
+
+.ladybird-pause {
+  position: absolute;
+  right: 0;
+  background: var(--me-color-surface, Canvas);
+  box-shadow: var(--me-shadow-card, none);
+}
+
+.ladybird-beetle:focus-visible,
+.ladybird-pause:focus-visible {
+  outline: 2px solid var(--me-color-focus, Highlight);
+  outline-offset: 2px;
+}
+
+.ladybird-play-icon,
+.ladybird-pause[aria-pressed='true'] .ladybird-pause-icon {
+  display: none;
+}
+
+.ladybird-pause[aria-pressed='true'] .ladybird-play-icon {
+  display: block;
+}
+
+.ladybird[data-paused='true'] .ladybird-beetle,
+.ladybird[data-paused='true'] .ladybird-drawing,
+.ladybird[data-background='true'] .ladybird-beetle,
+.ladybird[data-background='true'] .ladybird-drawing,
+.ladybird-lane:focus-within .ladybird-beetle,
+.ladybird-lane:focus-within .ladybird-drawing {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .ladybird-lane:hover .ladybird-beetle,
+  .ladybird-lane:hover .ladybird-drawing {
+    animation-play-state: paused;
+  }
+}
+
+.ladybird-message {
+  position: absolute;
+  bottom: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(100%, 24rem);
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--me-color-border-strong, CanvasText);
+  border-radius: var(--me-radius-card, 12px);
+  background: var(--me-color-surface, Canvas);
+  color: var(--me-color-text, CanvasText);
+  box-shadow: var(--me-shadow-card, none);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.ladybird-message:empty {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+@keyframes ladybird-walk {
+  to {
+    left: calc(100% - 44px);
+  }
+}
+
+@keyframes ladybird-turn {
+  0% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ladybird-beetle,
+  .ladybird-drawing {
+    animation: none;
+  }
+
+  .ladybird-pause {
+    display: none;
+  }
+}
+
+@media print {
+  .ladybird {
+    display: none;
+  }
+}

@@ -16,4 +16,9 @@
     <script src="{% static 'admin/nav-sidebar-default.js' %}"></script>
   {% endif %}
   {{ block.super }}
+  {% include "includes/ladybird_head.html" %}
+{% endblock %}
+{% block footer %}
+  {{ block.super }}
+  {% include "includes/ladybird.html" %}
 {% endblock %}

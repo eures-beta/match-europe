@@ -12,6 +12,7 @@ application peuvent aussi vivre dans son dossier `static/`. Le nom utilisé par
 - [adviser/](adviser/) — Styles propres aux écrans des conseillers.
 - [design-system/](design-system/) — Tokens, thème Bootstrap, démonstrations, polices et icônes.
 - [employer/](employer/) — Styles et interactions du parcours employeur.
+- [ladybird/](ladybird/) — Promenade et message éphémère de la coccinelle.
 - [vendor/](vendor/) — Ressources tierces conservées sans reformatage.
 
 ## Fichiers

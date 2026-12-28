@@ -19,6 +19,7 @@
     <link rel="stylesheet"
           href="{% static 'introductions/candidate-conversation.css' %}">
     {% block extra_head %}{% endblock %}
+    {% include "includes/ladybird_head.html" %}
   </head>
   <body class="conversation-app {% block conversation_class %}{% endblock %}">
     {% include "includes/test_accounts_banner.html" %}
@@ -26,5 +27,6 @@
     <main class="conversation-screen">
       {% block public_content %}{% endblock %}
     </main>
+    {% include "includes/ladybird.html" %}
   </body>
 </html>
