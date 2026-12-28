@@ -7,7 +7,7 @@ sur la coccinelle uniquement, puis reprise automatique après le message
 d’une seconde ; aucun arrêt au survol
 ou au focus. Préférence de
 réduction des mouvements respectée au chargement ; bouton ▶ pour lancer
-explicitement la promenade, notamment sur Android. Au clic : message FR/EN/DE non bloquant,
+explicitement la promenade, notamment sur Android. Au clic : « signaler un bug ou une suggestion » (FR/EN/DE), non bloquant,
 effacé après une seconde ; clic répété : délai relancé. Aucun stockage ni
 modèle, migration, droit ou logo officiel modifié. Les emails sont exclus.
 

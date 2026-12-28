@@ -26,9 +26,9 @@ class LadybirdTests(SimpleTestCase):
 
     def test_message_and_controls_are_translated(self):
         for language, message, label in (
-            ('fr', 'Pas touche à la bête à Bon Dieu', 'Coccinelle'),
-            ('en', 'Hands off the ladybird!', 'Ladybird'),
-            ('de', 'Finger weg vom Marienkäfer!', 'Marienkäfer'),
+            ('fr', 'signaler un bug ou une suggestion', 'Coccinelle'),
+            ('en', 'Report a bug or make a suggestion', 'Ladybird'),
+            ('de', 'Einen Fehler melden oder einen Vorschlag machen', 'Marienkäfer'),
         ):
             with self.subTest(language=language), translation.override(language):
                 html = render_to_string('includes/ladybird.html')

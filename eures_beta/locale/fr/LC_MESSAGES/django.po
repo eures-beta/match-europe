@@ -10788,5 +10788,5 @@ msgstr "Relancer la coccinelle"
 
 #: eures_beta/templates/includes/ladybird.html:39
 msgctxt "ladybird"
-msgid "Hands off the ladybird!"
-msgstr "Pas touche à la bête à Bon Dieu"
+msgid "Report a bug or make a suggestion"
+msgstr "signaler un bug ou une suggestion"

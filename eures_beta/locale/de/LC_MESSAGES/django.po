@@ -10788,5 +10788,5 @@ msgstr "Marienkäfer weiterlaufen lassen"
 
 #: eures_beta/templates/includes/ladybird.html:39
 msgctxt "ladybird"
-msgid "Hands off the ladybird!"
-msgstr "Finger weg vom Marienkäfer!"
+msgid "Report a bug or make a suggestion"
+msgstr "Einen Fehler melden oder einen Vorschlag machen"

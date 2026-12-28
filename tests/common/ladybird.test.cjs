@@ -26,7 +26,7 @@ function setup({ reducedMotion = false } = {}) {
   });
   const beetle = element();
   const pause = element({ pauseLabel: 'Pause', resumeLabel: 'Resume' });
-  const message = element({ message: 'Pas touche à la bête à Bon Dieu' });
+  const message = element({ message: 'signaler un bug ou une suggestion' });
   const root = element();
   root.hidden = true;
   root.querySelector = (selector) =>
@@ -60,7 +60,7 @@ test('a click shows the message for exactly one second, without a blocking alert
   assert.equal(root.hidden, false);
   assert.equal(message.textContent, '');
   beetle.listeners.click();
-  assert.equal(message.textContent, 'Pas touche à la bête à Bon Dieu');
+  assert.equal(message.textContent, 'signaler un bug ou une suggestion');
   const [timer] = timers.values();
   assert.equal(timer.delay, 1000);
   timer.callback();
