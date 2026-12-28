@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 const source = readFileSync('eures_beta/static/ladybird/ladybird.js', 'utf8');
 
-function setup() {
+function setup({ reducedMotion = false } = {}) {
   const timers = new Map();
   let nextTimer = 0;
   const element = (dataset = {}) => ({
@@ -36,9 +36,12 @@ function setup() {
   const document = element();
   document.hidden = false;
   document.querySelector = () => root;
+  const motionPreference = element();
+  motionPreference.matches = reducedMotion;
   vm.runInNewContext(source, {
     document,
     window: {
+      matchMedia: () => motionPreference,
       setTimeout(callback, delay) {
         const id = ++nextTimer;
         timers.set(id, { callback, delay });
@@ -49,11 +52,11 @@ function setup() {
       },
     },
   });
-  return { root, beetle, pause, message, timers, document };
+  return { root, beetle, pause, message, timers, document, motionPreference };
 }
 
 test('a click shows the message for exactly one second, without a blocking alert', () => {
-  const { root, beetle, message, timers } = setup();
+  const { root, beetle, message, timers, pause } = setup();
   assert.equal(root.hidden, false);
   assert.equal(message.textContent, '');
   beetle.listeners.click();
@@ -62,6 +65,8 @@ test('a click shows the message for exactly one second, without a blocking alert
   assert.equal(timer.delay, 1000);
   timer.callback();
   assert.equal(message.textContent, '');
+  assert.equal(root.dataset.paused, 'false');
+  assert.equal(pause.hidden, true);
 });
 
 test('repeated clicks restart the full second instead of closing the latest message early', () => {
@@ -101,4 +106,42 @@ test('background tabs pause independently of the visitor pause choice', () => {
 
 test('pages without the component do not install handlers', () => {
   vm.runInNewContext(source, { document: { querySelector: () => null } });
+});
+
+test('Android reduced animations starts still but exposes an explicit way to walk', () => {
+  const { root, pause } = setup({ reducedMotion: true });
+  assert.equal(root.dataset.paused, 'true');
+  assert.equal(pause.hidden, false);
+  assert.equal(pause.getAttribute('aria-label'), 'Resume');
+  pause.listeners.click();
+  assert.equal(root.dataset.paused, 'false');
+  assert.equal(root.dataset.motionAllowed, 'true');
+  assert.equal(pause.hidden, true);
+});
+
+test('a newly enabled reduced-motion preference stops an already running walk', () => {
+  const { root, pause, motionPreference } = setup();
+  motionPreference.matches = true;
+  motionPreference.listeners.change();
+  assert.equal(root.dataset.paused, 'true');
+  assert.equal(root.dataset.motionAllowed, 'false');
+  assert.equal(pause.hidden, false);
+});
+
+test('clicking the insect explicitly starts walking after the message even in reduced motion', () => {
+  const { root, beetle, timers } = setup({ reducedMotion: true });
+  beetle.listeners.click();
+  assert.equal(root.dataset.paused, 'true');
+  [...timers.values()][0].callback();
+  assert.equal(root.dataset.motionAllowed, 'true');
+  assert.equal(root.dataset.paused, 'false');
+});
+
+test('a motion preference changed during the message is respected when it closes', () => {
+  const { root, beetle, timers, motionPreference } = setup();
+  beetle.listeners.click();
+  motionPreference.matches = true;
+  motionPreference.listeners.change();
+  [...timers.values()][0].callback();
+  assert.equal(root.dataset.paused, 'true');
 });

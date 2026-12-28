@@ -3,9 +3,11 @@
 Branche `Eric54800/ladybird`, depuis main : coccinelle de 24 px au bas des
 pages web, conversations et administration. Cible tactile 44 px, trajet borné
 par la largeur disponible, zones sûres mobiles, promenade sinueuse et pattes alternées. Arrêt au clic
-sur la coccinelle uniquement, puis bouton de reprise ; aucun arrêt au survol
+sur la coccinelle uniquement, puis reprise automatique après le message
+d’une seconde ; aucun arrêt au survol
 ou au focus. Préférence de
-réduction des mouvements respectée. Au clic : message FR/EN/DE non bloquant,
+réduction des mouvements respectée au chargement ; bouton ▶ pour lancer
+explicitement la promenade, notamment sur Android. Au clic : message FR/EN/DE non bloquant,
 effacé après une seconde ; clic répété : délai relancé. Aucun stockage ni
 modèle, migration, droit ou logo officiel modifié. Les emails sont exclus.
 

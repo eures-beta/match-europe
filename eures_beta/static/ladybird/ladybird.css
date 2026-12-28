@@ -287,14 +287,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ladybird-beetle,
-  .ladybird-drawing,
-  .ladybird-legs {
-    animation: none;
-  }
-
-  .ladybird-pause {
-    display: none;
+  .ladybird:not([data-motion-allowed='true']) .ladybird-beetle,
+  .ladybird:not([data-motion-allowed='true']) .ladybird-drawing,
+  .ladybird:not([data-motion-allowed='true']) .ladybird-legs {
+    animation-play-state: paused;
   }
 }
 
