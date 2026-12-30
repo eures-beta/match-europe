@@ -26,3 +26,21 @@ compatibilité des deux adresses, retour depuis les deux parcours, refus des
 écritures et navigation linguistique existante. Pas de modèle ni migration.
 Eric a ensuite autorisé le push et une nouvelle PR au-dessus de la pile,
 intitulée « Mise en place page d'accueil ». Aucune fusion ni mise en production.
+
+## Présentation modernisée — essai du 25 décembre 2026
+
+Essai graphique destiné à une recette, sans décision de fusion. Textes, traductions
+et liens inchangés ; aucun nouveau token. L'ouverture passe sur
+le bleu d'action, avec les deux entrées en cartes cliquables à côté du titre.
+Les repères, principes et perspectives utilisent des cartes ; les icônes restent
+celles de l'ECL. Le cadre commun (en-tête, pied de page) n'est pas modifié.
+Un dessin animé décoratif (`static/public/home-train.svg`, `alt` vide) ferme
+l'ouverture : un train franchit la frontière. Ses couleurs copient la palette, car
+un SVG chargé en image ne lit pas les tokens.
+
+Sur demande explicite, cet essai humoristique reste animé même si l'appareil
+préfère moins de mouvements : le bloc qui figeait le train et Merlin est retiré.
+Cette exception concerne uniquement le dessin de cette PR de test, à ne pas
+fusionner ni déployer en production. Les autres règles d'accessibilité restent
+inchangées. Sur mobile, les six animations du cycle de 26 secondes commencent
+ensemble à la neuvième seconde du cycle, pour montrer le mouvement dès l'affichage.
