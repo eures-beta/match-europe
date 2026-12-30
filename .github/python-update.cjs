@@ -6,12 +6,24 @@ function debianPackages(digest) {
   if (!/^sha256:[a-f0-9]{64}$/.test(digest)) {
     throw new Error('Invalid image digest');
   }
-  const output = execFileSync('docker', [
-    'run', '--rm', '--platform=linux/amd64', '--network=none', '--read-only',
-    '--cap-drop=ALL', '--security-opt=no-new-privileges', '--user=65534:65534',
-    '--entrypoint=dpkg-query', `docker.io/library/python@${digest}`,
-    '-W', '-f=${binary:Package}\\t${Version}\\n',
-  ], { encoding: 'utf8', timeout: 45_000, stdio: ['ignore', 'pipe', 'pipe'] });
+  const output = execFileSync(
+    'docker',
+    [
+      'run',
+      '--rm',
+      '--platform=linux/amd64',
+      '--network=none',
+      '--read-only',
+      '--cap-drop=ALL',
+      '--security-opt=no-new-privileges',
+      '--user=65534:65534',
+      '--entrypoint=dpkg-query',
+      `docker.io/library/python@${digest}`,
+      '-W',
+      '-f=${binary:Package}\\t${Version}\\n',
+    ],
+    { encoding: 'utf8', timeout: 45_000, stdio: ['ignore', 'pipe', 'pipe'] },
+  );
   const packages = new Map();
   for (const line of output.trim().split('\n')) {
     const [name, version] = line.split('\t');
@@ -25,7 +37,9 @@ function debianPackages(digest) {
 
 async function imageDetails(oldDigest, digest, readPackages, core) {
   const previousImage = oldDigest ? `\`${oldDigest}\`` : 'aucune';
-  const lines = [`- Image officielle Python slim (\`.python-image-digest\`) : ${previousImage} → \`${digest}\`.`];
+  const lines = [
+    `- Image officielle Python slim (\`.python-image-digest\`) : ${previousImage} → \`${digest}\`.`,
+  ];
   if (!oldDigest) return [...lines, 'Aucune image précédente verrouillée à comparer.'];
   try {
     const before = await readPackages(oldDigest);
@@ -38,11 +52,20 @@ async function imageDetails(oldDigest, digest, readPackages, core) {
         changes.push(`- \`${name}\` : ${previous ?? 'absent'} → ${next ?? 'supprimé'}`);
       }
     }
-    return [...lines, '', '**Paquets Debian (linux/amd64)**', ...(changes.length ? changes :
-      ['Aucun changement de version dans les paquets Debian inventoriés.'])];
+    return [
+      ...lines,
+      '',
+      '**Paquets Debian (linux/amd64)**',
+      ...(changes.length
+        ? changes
+        : ['Aucun changement de version dans les paquets Debian inventoriés.']),
+    ];
   } catch {
     core.warning('Comparaison des paquets Debian indisponible');
-    return [...lines, 'Comparaison des paquets Debian indisponible. Les changements de paquets restent à vérifier.'];
+    return [
+      ...lines,
+      'Comparaison des paquets Debian indisponible. Les changements de paquets restent à vérifier.',
+    ];
   }
 }
 
@@ -143,7 +166,9 @@ module.exports = async function propose({
         versionChanged
           ? `- CPython (\`.python-version\`) : ${oldVersion} → ${version}.`
           : `- CPython reste en version ${version}.`,
-        ...(imageChanged ? [(await imageDetails(oldDigest, digest, readPackages, core)).join('\n')] : []),
+        ...(imageChanged
+          ? [(await imageDetails(oldDigest, digest, readPackages, core)).join('\n')]
+          : []),
         '## :thinking: Pourquoi ?',
         'Maintenir le runtime Python et son image système sans vérification manuelle des versions.',
         '## :cake: Comment ?',
