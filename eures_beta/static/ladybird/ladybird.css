@@ -1,0 +1,301 @@
+.ladybird {
+  --ladybird-inset: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
+  position: fixed;
+  inset: auto var(--ladybird-inset) max(4px, env(safe-area-inset-bottom));
+  height: 84px;
+  z-index: 1020;
+  pointer-events: none;
+  color: var(--me-color-text, CanvasText);
+}
+
+.ladybird[hidden] {
+  display: none;
+}
+
+.ladybird-lane {
+  position: absolute;
+  inset: 0 96px 0 0;
+}
+
+.ladybird-beetle,
+.ladybird-pause {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--me-radius-control, 8px);
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.ladybird-beetle {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  background: transparent;
+  animation: ladybird-walk 64s ease-in-out infinite;
+}
+
+.ladybird-drawing {
+  display: block;
+  animation: ladybird-turn 64s ease-in-out infinite;
+}
+
+.ladybird-wings {
+  fill: var(--me-color-error, Mark);
+}
+
+.ladybird-pause {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: var(--me-color-surface, Canvas);
+  box-shadow: var(--me-shadow-card, none);
+}
+
+.ladybird-beetle:focus-visible,
+.ladybird-pause:focus-visible {
+  outline: 2px solid var(--me-color-focus, Highlight);
+  outline-offset: 2px;
+}
+
+.ladybird-play-icon,
+.ladybird-pause[aria-pressed='true'] .ladybird-pause-icon {
+  display: none;
+}
+
+.ladybird-pause[aria-pressed='true'] .ladybird-play-icon {
+  display: block;
+}
+
+/* Clicking the insect pauses every part of its gait, without a hover trap. */
+.ladybird-legs {
+  transform-origin: 16px 16px;
+  animation: ladybird-steps 0.18s ease-in-out infinite alternate;
+}
+
+.ladybird-legs-back {
+  animation-direction: alternate-reverse;
+}
+
+.ladybird-pause[hidden] {
+  display: none;
+}
+
+.ladybird[data-paused='true'] *,
+.ladybird[data-background='true'] * {
+  animation-play-state: paused;
+}
+
+.ladybird-message {
+  position: absolute;
+  bottom: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(100%, 24rem);
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--me-color-border-strong, CanvasText);
+  border-radius: var(--me-radius-card, 12px);
+  background: var(--me-color-surface, Canvas);
+  color: var(--me-color-text, CanvasText);
+  box-shadow: var(--me-shadow-card, none);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.ladybird-message:empty {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+@keyframes ladybird-walk {
+  0% {
+    left: 0%;
+    bottom: 4px;
+  }
+  5% {
+    left: 12%;
+    bottom: 22px;
+  }
+  9% {
+    left: 20%;
+    bottom: 30px;
+  }
+  14% {
+    left: 16%;
+    bottom: 14px;
+  }
+  18% {
+    left: 28%;
+    bottom: 6px;
+  }
+  23% {
+    left: 39%;
+    bottom: 26px;
+  }
+  29% {
+    left: 47%;
+    bottom: 10px;
+  }
+  32% {
+    left: 44%;
+    bottom: 4px;
+  }
+  36% {
+    left: 58%;
+    bottom: 18px;
+  }
+  41% {
+    left: 72%;
+    bottom: 32px;
+  }
+  48% {
+    left: 85%;
+    bottom: 12px;
+  }
+  52% {
+    left: 100%;
+    bottom: 6px;
+  }
+  60% {
+    left: 84%;
+    bottom: 30px;
+  }
+  63% {
+    left: 78%;
+    bottom: 26px;
+  }
+  69% {
+    left: 82%;
+    bottom: 12px;
+  }
+  73% {
+    left: 66%;
+    bottom: 4px;
+  }
+  78% {
+    left: 50%;
+    bottom: 24px;
+  }
+  85% {
+    left: 32%;
+    bottom: 32px;
+  }
+  88% {
+    left: 24%;
+    bottom: 12px;
+  }
+  91% {
+    left: 29%;
+    bottom: 6px;
+  }
+  95% {
+    left: 12%;
+    bottom: 18px;
+  }
+  100% {
+    left: 0%;
+    bottom: 4px;
+  }
+}
+
+@keyframes ladybird-turn {
+  0% {
+    transform: rotate(0deg);
+  }
+  5% {
+    transform: rotate(-18deg);
+  }
+  9% {
+    transform: rotate(-5deg);
+  }
+  14% {
+    transform: rotate(150deg);
+  }
+  18% {
+    transform: rotate(365deg);
+  }
+  23% {
+    transform: rotate(340deg);
+  }
+  29% {
+    transform: rotate(380deg);
+  }
+  32% {
+    transform: rotate(190deg);
+  }
+  36% {
+    transform: rotate(345deg);
+  }
+  41% {
+    transform: rotate(355deg);
+  }
+  48% {
+    transform: rotate(380deg);
+  }
+  52% {
+    transform: rotate(360deg);
+  }
+  60% {
+    transform: rotate(560deg);
+  }
+  63% {
+    transform: rotate(530deg);
+  }
+  69% {
+    transform: rotate(380deg);
+  }
+  73% {
+    transform: rotate(550deg);
+  }
+  78% {
+    transform: rotate(565deg);
+  }
+  85% {
+    transform: rotate(540deg);
+  }
+  88% {
+    transform: rotate(510deg);
+  }
+  91% {
+    transform: rotate(365deg);
+  }
+  95% {
+    transform: rotate(560deg);
+  }
+  100% {
+    transform: rotate(720deg);
+  }
+}
+
+@keyframes ladybird-steps {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ladybird:not([data-motion-allowed='true']) .ladybird-beetle,
+  .ladybird:not([data-motion-allowed='true']) .ladybird-drawing,
+  .ladybird:not([data-motion-allowed='true']) .ladybird-legs {
+    animation-play-state: paused;
+  }
+}
+
+@media print {
+  .ladybird {
+    display: none;
+  }
+}

@@ -10769,3 +10769,24 @@ msgstr "Erhalten Sie eine Benachrichtigung, wenn eine Stelle zu Ihren Plänen pa
 #: eures_beta/candidates/templates/candidates/app_setup.html:80
 msgid "Later"
 msgstr "Später"
+
+#: eures_beta/templates/includes/ladybird.html:6
+msgctxt "ladybird"
+msgid "Ladybird"
+msgstr "Marienkäfer"
+
+#: eures_beta/templates/includes/ladybird.html:27
+#: eures_beta/templates/includes/ladybird.html:28
+msgctxt "ladybird"
+msgid "Pause the ladybird"
+msgstr "Marienkäfer anhalten"
+
+#: eures_beta/templates/includes/ladybird.html:29
+msgctxt "ladybird"
+msgid "Resume the ladybird"
+msgstr "Marienkäfer weiterlaufen lassen"
+
+#: eures_beta/templates/includes/ladybird.html:39
+msgctxt "ladybird"
+msgid "Report a bug or make a suggestion"
+msgstr "Einen Fehler melden oder einen Vorschlag machen"

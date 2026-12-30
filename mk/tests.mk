@@ -13,6 +13,11 @@ test-js: ## Tous les tests JavaScript ; JS_TESTS=chemin.test.cjs pour en sélect
 	@test -n "$(strip $(JS_TESTS))" || { echo 'JS_TESTS ne doit pas être vide.' >&2; exit 2; }
 	node --test $(JS_TESTS)
 
+.PHONY: ladybird-test
+ladybird-test: ## Vérifier les gabarits/traductions et interactions de la coccinelle (sans base)
+	@$(MANAGE) test tests.common.test_ladybird --noinput
+	$(MAKE) test-js JS_TESTS=tests/common/ladybird.test.cjs
+
 test: db-check ## Tests Django/PostgreSQL ; TESTS=module.Classe.methode, TEST_ARGS='-k motif'
 	@test -n "$(strip $(TESTS))" || { echo 'TESTS ne doit pas être vide.' >&2; exit 2; }
 	@$(MANAGE) test $(TESTS) --noinput $(TEST_ARGS)

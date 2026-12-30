@@ -10769,3 +10769,24 @@ msgstr "Recevez une alerte quand une offre vous correspond ou qu’un employeur 
 #: eures_beta/candidates/templates/candidates/app_setup.html:80
 msgid "Later"
 msgstr "Plus tard"
+
+#: eures_beta/templates/includes/ladybird.html:6
+msgctxt "ladybird"
+msgid "Ladybird"
+msgstr "Coccinelle"
+
+#: eures_beta/templates/includes/ladybird.html:27
+#: eures_beta/templates/includes/ladybird.html:28
+msgctxt "ladybird"
+msgid "Pause the ladybird"
+msgstr "Mettre la coccinelle en pause"
+
+#: eures_beta/templates/includes/ladybird.html:29
+msgctxt "ladybird"
+msgid "Resume the ladybird"
+msgstr "Relancer la coccinelle"
+
+#: eures_beta/templates/includes/ladybird.html:39
+msgctxt "ladybird"
+msgid "Report a bug or make a suggestion"
+msgstr "signaler un bug ou une suggestion"

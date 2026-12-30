@@ -22,6 +22,7 @@
       <link rel="stylesheet" href="{% static 'users/test_accounts.css' %}">
     {% endif %}
     {% block head %}{% endblock %}
+    {% include "includes/ladybird_head.html" %}
   </head>
   <body>
     <a class="visually-hidden-focusable"
@@ -104,5 +105,6 @@
         {% block footer_extra %}{% endblock %}
       </div>
     </footer>
+    {% include "includes/ladybird.html" %}
   </body>
 </html>

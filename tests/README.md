@@ -1,5 +1,8 @@
 # Tests automatisés
 
+`make ladybird-test` vérifie sans base les trois gabarits web, les traductions,
+le message d'une seconde, les clics répétés, la pause et les onglets masqués.
+
 `common/test_design_system.py` vérifie aussi que le nouveau layout EURES conserve
 le bandeau fictif une seule fois en recette (FR/EN/DE), sans l’afficher en production.
 
