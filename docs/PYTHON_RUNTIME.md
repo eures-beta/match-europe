@@ -9,7 +9,11 @@ Python supplémentaire. Les deux fichiers sont mis à jour dans un seul commit.
 La valeur initiale reste `3.14` : cette PR ne change pas la version déployée.
 Le premier passage proposera une version exacte : les correctifs suivants seront
 eux aussi proposés en PR. Python 4 nécessitera une décision explicite. Une nouvelle
-empreinte de l'image système est aussi proposée à version Python inchangée.
+empreinte de l’image système est aussi proposée à version Python inchangée.
+Le titre distingue les deux cas. La description indique les versions CPython et
+les empreintes modifiées, puis les ajouts, suppressions et changements de version
+des paquets Debian observés sur `linux/amd64`. Si l’inventaire est indisponible,
+la description le signale et les validations habituelles restent déclenchées.
 
 Chaque lundi à 07:15 UTC, `Mise à jour hebdomadaire de Python` consulte les tags
 stables officiels de CPython et la [liste officielle Clever Cloud](https://www.clever.cloud/developers/doc/deploy/applications/python/).

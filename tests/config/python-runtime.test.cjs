@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const propose = require('../../.github/python-update.cjs');
 
-function scenario({ same = false, existing = false, advanced = false } = {}) {
+function scenario({ same = false, existing = false, advanced = false, imageOnly = false, unavailable = false } = {}) {
   const calls = [];
   const digest = `sha256:${'a'.repeat(64)}`;
   const method = (name, result) => async (input) => {
@@ -19,7 +19,7 @@ function scenario({ same = false, existing = false, advanced = false } = {}) {
             path === '.python-version'
               ? advanced
                 ? '3.16.0'
-                : same
+                : same || imageOnly
                   ? '3.15.0'
                   : '3.14'
               : same
@@ -49,7 +49,13 @@ function scenario({ same = false, existing = false, advanced = false } = {}) {
       propose({
         github,
         context: { repo: { owner: 'test', repo: 'test' } },
-        core: { info() {} },
+        core: { info() {}, warning() {} },
+        readPackages: (ref) => {
+          if (unavailable) throw new Error('registry unavailable');
+          return ref === digest
+            ? new Map([['base-files', '13.3'], ['added', '1.0']])
+            : new Map([['base-files', '13.2'], ['removed', '2.0']]);
+        },
         checkoutSha: 'base',
         readFile: (path) => (path === '.python-version' ? '3.15.0\n' : digest + '\n'),
       }),
@@ -94,4 +100,33 @@ test('a concurrent update of main cannot cause a downgrade', async () => {
     calls.some(([name]) => name === 'createRef'),
     false,
   );
+});
+
+test('digest-only update names the Docker image and reports Debian changes', async () => {
+  const { run, calls } = scenario({ imageOnly: true });
+  await run();
+  const [, pr] = calls.find(([name]) => name === 'create');
+  assert.equal(pr.title, 'Mettre à jour l’image Docker de Python 3.15.0');
+  assert.match(pr.body, /CPython reste en version 3\.15\.0/);
+  assert.match(pr.body, /sha256:b+.*→.*sha256:a+/);
+  assert.match(pr.body, /base-files.*13\.2 → 13\.3/);
+  assert.match(pr.body, /added.*absent → 1\.0/);
+  assert.match(pr.body, /removed.*2\.0 → supprimé/);
+});
+
+test('runtime update reports both the version and the image', async () => {
+  const { run, calls } = scenario();
+  await run();
+  const [, pr] = calls.find(([name]) => name === 'create');
+  assert.match(pr.title, /CPython de 3\.14 vers 3\.15\.0 et son image Docker/);
+  assert.match(pr.body, /3\.14 → 3\.15\.0/);
+  assert.match(pr.body, /Paquets Debian \(linux\/amd64\)/);
+});
+
+test('unavailable package comparison is explicit and preserves validation dispatches', async () => {
+  const { run, calls } = scenario({ imageOnly: true, unavailable: true });
+  await run();
+  const [, pr] = calls.find(([name]) => name === 'create');
+  assert.match(pr.body, /Comparaison des paquets Debian indisponible/);
+  assert.equal(calls.filter(([name]) => name === 'dispatch').length, 4);
 });
