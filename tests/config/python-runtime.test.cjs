@@ -2,7 +2,13 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const propose = require('../../.github/python-update.cjs');
 
-function scenario({ same = false, existing = false, advanced = false, imageOnly = false, unavailable = false } = {}) {
+function scenario({
+  same = false,
+  existing = false,
+  advanced = false,
+  imageOnly = false,
+  unavailable = false,
+} = {}) {
   const calls = [];
   const digest = `sha256:${'a'.repeat(64)}`;
   const method = (name, result) => async (input) => {
@@ -53,8 +59,14 @@ function scenario({ same = false, existing = false, advanced = false, imageOnly 
         readPackages: (ref) => {
           if (unavailable) throw new Error('registry unavailable');
           return ref === digest
-            ? new Map([['base-files', '13.3'], ['added', '1.0']])
-            : new Map([['base-files', '13.2'], ['removed', '2.0']]);
+            ? new Map([
+                ['base-files', '13.3'],
+                ['added', '1.0'],
+              ])
+            : new Map([
+                ['base-files', '13.2'],
+                ['removed', '2.0'],
+              ]);
         },
         checkoutSha: 'base',
         readFile: (path) => (path === '.python-version' ? '3.15.0\n' : digest + '\n'),
