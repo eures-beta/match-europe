@@ -235,6 +235,7 @@
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
         body: JSON.stringify({
           fictional: true,
+          public_tools: get('public-tools').checked,
           model: get('model').value,
           history: proposedHistory,
         }),
@@ -262,6 +263,29 @@
           const entry = document.createElement('li');
           entry.textContent = fact;
           get('facts').append(entry);
+        }
+        get('sources').replaceChildren();
+        for (const source of c.sources || []) {
+          try {
+            const url = new URL(source.url);
+            if (
+              url.protocol !== 'https:' ||
+              !['cartes.gouv.fr', 'transport.data.gouv.fr', 'jobs.smartrecruiters.com'].includes(
+                url.hostname,
+              )
+            )
+              continue;
+            const entry = document.createElement('li');
+            const link = document.createElement('a');
+            link.href = url.href;
+            link.textContent = source.label;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            entry.append(link);
+            get('sources').append(entry);
+          } catch {
+            /* Invalid source data is not rendered. */
+          }
         }
         get('context').hidden = false;
       }

@@ -8,6 +8,7 @@ from django.conf import settings
 from eures_beta.integrations.albert import Limits, complete_json, AlbertError
 from eures_beta.introductions.adviser_lab_context import (
     EXTRACT,
+    destination,
     has_hospitality,
     norm,
     plan_turn,
@@ -173,7 +174,7 @@ def fallback_topic_reply(plan, question, language):
     return f'{bridge} {question}'.strip()
 
 
-def answer(history, *, model_choice, language):
+def answer(history, *, model_choice, language, public_tools=False):
     if model_choice not in MODELS:
         raise ValueError('invalid model')
     if not isinstance(history, list) or not 1 <= len(history) <= MAX_TURNS:
@@ -228,6 +229,12 @@ def answer(history, *, model_choice, language):
         extracted = {}
 
     plan = plan_turn(history, extracted, language)
+    if public_tools:
+        from eures_beta.introductions.adviser_lab_public import apply_public_tools
+
+        plan = apply_public_tools(
+            plan, history, destination(history, extracted), language
+        )
     question = question_for(plan, language)
     context = {
         'known_candidate_evidence': plan.facts,
@@ -292,5 +299,6 @@ def answer(history, *, model_choice, language):
             'tool': plan.tool,
             'extraction': 'model' if extraction_ok else 'fixture_rules',
             'formulation': formulation,
+            'sources': plan.data.get('sources', []),
         },
     }

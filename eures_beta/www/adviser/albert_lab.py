@@ -88,7 +88,10 @@ def turn(request):
                 {'error': _('Test limit reached. Try again in a minute.')}, status=429
             )
         result = answer(
-            history, model_choice=data.get('model'), language=request.LANGUAGE_CODE
+            history,
+            model_choice=data.get('model'),
+            language=request.LANGUAGE_CODE,
+            public_tools=data.get('public_tools') is True,
         )
     except (ValueError, TypeError, UnicodeDecodeError):
         return JsonResponse({'error': _('Invalid test message.')}, status=400)

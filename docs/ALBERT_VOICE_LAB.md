@@ -67,9 +67,9 @@ une validation du sujet et du nombre de questions déclenche un repli bref
 si la formulation s'écarte de cet objectif.
 Déplier « Ce que Match Europe a retenu et vérifié » pour observer les éléments
 retenus et l’outil choisi. Une question directe de trajet interrompt la collecte.
-Pas de recherche en temps réel, de rendez-vous, de matching ou de messagerie
-connecté au laboratoire ; aucune candidature réelle. Le test porte sur le raisonnement et
-la conversation, pas encore sur la fiabilité des données temps réel.
+Aucun rendez-vous, matching ou service de messagerie réel n’est connecté au laboratoire ;
+aucune candidature réelle. Le mode données publiques permet les consultations
+ci-dessous, distinctes du catalogue fictif.
 
 Tests ciblés : `make test TESTS=tests.introductions.test_adviser_lab`.
 
@@ -86,3 +86,31 @@ Une proposition approximative (« Johnny » → Jarny) exige une réponse
 affirmative explicite avant d'être mémorisée comme commune. La transcription
 Whisper reçoit uniquement un petit vocabulaire du pilote et des métiers,
 pas l'ensemble des communes. Corriger/refuser une proposition reste possible.
+
+
+## Outils en lecture seule sur données publiques
+
+Activer « Utiliser les vraies offres et données de transport publiques lorsqu’elles
+sont disponibles » (activé par défaut). Le candidat reste fictif. Les appels
+externes n’utilisent que des critères génériques autorisés et des centres de
+communes ; aucune adresse, identité, donnée familiale ou transcription ne sort
+vers ces fournisseurs. Désactiver l’option pour rejouer le catalogue fictif.
+
+- Offres réelles : [SmartRecruiters Posting API](https://developers.smartrecruiters.com/docs/endpoints),
+  catalogues publics d’Accor et de Relais & Châteaux, recherche bornée service en
+  salle / zones pilotes Jarny-Metz et Luxembourg. Les liens pointent sur les
+  annonces publiées ; ni salaire ni horaires ni accessibilité ne sont déduits.
+  Ce n’est pas une recherche exhaustive France Travail/EURES/ADEM/Forem.
+- Itinéraire routier : [IGN Géoplateforme](https://cartes.gouv.fr/aide/fr/guides-utilisateur/utiliser-les-services-de-la-geoplateforme/calcul-itineraire/),
+  centres de communes françaises confirmées de l’API Géo ; durée sans trafic
+  réel et distance approximative, pas un trajet de porte à porte.
+- TER : [GTFS officiel SNCF Voyageurs](https://transport.data.gouv.fr/datasets/horaires-sncf)
+  (ODbL), consultation en mémoire des trajets directs Conflans–Jarny/Metz et
+  retour sur une date annoncée. Ni bus, ni correspondances, ni temps réel.
+  Le fichier source est mis en cache une heure, pas enregistré en base.
+
+Moteur web généraliste, droits familiaux et calcul du net réel : non connectés.
+Les sources indisponibles n’autorisent jamais un repli sur de fausses offres ou
+horaires. Les échanges d’employeur et les estimations de la simulation restent
+fictifs ; aucune transmission réelle. Dans la recette, poser « Comment aller à
+Metz ? » puis demander une recherche d’offres et ouvrir les sources vérifiées.

@@ -9,7 +9,7 @@
   <div class="container py-4">
     <div class="alert alert-warning" role="note">
       <strong>{% translate "Disposable test — fictional data only" %}</strong>
-      <p class="mb-0">{% translate "The language model is real. Offers, financial estimates and employer exchanges are fictional. No applications or emails are sent. Use fictional information only. When using Whisper, short microphone recordings are sent to Albert for transcription and are not saved by Match Europe. Browser voice synthesis and optional browser recognition may use online services." %}</p>
+      <p class="mb-0">{% translate "The language model is real. The applicant, financial estimates and employer exchanges remain fictional. Public-data mode may query real employer offers and transport timetables using only generic job and municipality criteria. No applications or emails are sent. Use fictional information only. When using Whisper, short microphone recordings are sent to Albert for transcription and are not saved by Match Europe. Browser voice synthesis and optional browser recognition may use online services." %}</p>
     </div>
     {% if not available %}
       <p class="alert alert-danger" role="alert">{% translate "Albert is not configured for real calls." %}</p>
@@ -44,6 +44,8 @@
              data-tool-location="{% translate 'Municipality reference and confirmation' %}"
              data-tool-route="{% translate 'Illustrative journey' %}"
              data-tool-income="{% translate 'Illustrative income calculation' %}"
+             data-tool-public_mobility="{% translate 'Public route and scheduled trains' %}"
+             data-tool-public_jobs="{% translate 'Real public employer offers' %}"
              data-tool-catalogue="{% translate 'Fictional opportunities' %}"
              data-tool-parking="{% translate 'Parking information' %}"
              data-tool-prospecting="{% translate 'Spontaneous application target' %}"
@@ -81,6 +83,14 @@
               <input id="lab-consent" class="form-check-input" type="checkbox" required>
               <label for="lab-consent"
                      class="form-check-label">{% translate "I will use fictional data only." %}</label>
+            </div>
+            <div class="form-check">
+              <input id="lab-public-tools"
+                     type="checkbox"
+                     class="form-check-input"
+                     checked>
+              <label for="lab-public-tools"
+                     class="form-check-label">{% translate "Use real public job offers and transport data when available" %}</label>
             </div>
             <div class="form-check">
               <input id="lab-voice" type="checkbox" class="form-check-input">
@@ -133,6 +143,10 @@
           <p id="lab-tool" class="mt-2 mb-1"></p>
           <p id="lab-memory" class="mb-1"></p>
           <ul id="lab-facts" class="mb-0">
+          </ul>
+          <ul id="lab-sources"
+              class="mt-2 mb-0"
+              aria-label="{% translate 'Public data sources' %}">
           </ul>
         </details>
         <label for="lab-input" class="form-label">{% translate "Your answer as the candidate" %}</label>

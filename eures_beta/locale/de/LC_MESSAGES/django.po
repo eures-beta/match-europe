@@ -11041,3 +11041,18 @@ msgstr "Gemeindeverzeichnis und Bestätigung"
 #: eures_beta/templates/adviser/albert_lab.html
 msgid "With Whisper, click Microphone to speak and click again to finish. Hands-free mode allows pauses and resumes recording after the spoken reply. The microphone is muted between turns. Use Stop voice to release it, or review the transcript before sending."
 msgstr "Bei Whisper klicken Sie zum Sprechen auf Mikrofon und erneut zum Beenden. Freihändig sind Pausen möglich; die Aufnahme startet nach der Sprachantwort erneut. Zwischen den Beiträgen ist das Mikrofon stumm. Stoppen Sie die Stimme, um das Mikrofon freizugeben, oder prüfen Sie das Transkript vor dem Senden."
+
+msgid "The language model is real. The applicant, financial estimates and employer exchanges remain fictional. Public-data mode may query real employer offers and transport timetables using only generic job and municipality criteria. No applications or emails are sent. Use fictional information only. When using Whisper, short microphone recordings are sent to Albert for transcription and are not saved by Match Europe. Browser voice synthesis and optional browser recognition may use online services."
+msgstr "Das Sprachmodell ist echt. Bewerber, finanzielle Schätzungen und Arbeitgebergespräche bleiben fiktiv. Der Modus für öffentliche Daten kann echte Stellenangebote und Fahrpläne anhand allgemeiner Berufs- und Gemeindekriterien abfragen. Es werden keine Bewerbungen oder E-Mails versandt. Verwenden Sie nur fiktive Angaben. Whisper sendet kurze Mikrofonaufnahmen zur Transkription an Albert; Match Europe speichert diese nicht. Browser-Sprachausgabe und optionale Browser-Spracherkennung können Online-Dienste nutzen."
+
+msgid "Public route and scheduled trains"
+msgstr "Route und planmäßige Züge (öffentliche Quellen)"
+
+msgid "Real public employer offers"
+msgstr "Echte öffentliche Stellenangebote der Arbeitgeber"
+
+msgid "Use real public job offers and transport data when available"
+msgstr "Echte öffentliche Stellenangebote und Verkehrsdaten verwenden, sofern verfügbar"
+
+msgid "Public data sources"
+msgstr "Öffentliche Datenquellen"
