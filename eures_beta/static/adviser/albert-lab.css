@@ -1,0 +1,17 @@
+.lab-chat {
+  min-height: 12rem;
+  max-height: 48vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.lab-turn {
+  max-width: 90%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  align-self: flex-start;
+}
+.lab-turn-candidate {
+  align-self: flex-end;
+}

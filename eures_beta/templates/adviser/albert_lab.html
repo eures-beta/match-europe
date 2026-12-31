@@ -1,0 +1,208 @@
+{% extends "eures_base.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Albert voice lab" %} — Match Europe{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="{% static 'adviser/albert-lab.css' %}">
+  <script defer src="{% static 'adviser/albert-lab.js' %}"></script>
+{% endblock %}
+{% block content %}
+  {% get_current_language as lab_language %}
+  <div class="container py-4">
+    <div class="alert alert-warning" role="note">
+      <strong>{% translate "Disposable test — fictional data only" %}</strong>
+      <p class="mb-0">{% translate "The language model is real. The applicant, financial estimates and employer exchanges remain fictional. Public-data mode may query real employer offers and transport timetables using only generic job and municipality criteria. No applications or emails are sent. Use fictional information only. When using Whisper, short microphone recordings are sent to Albert for transcription and are not saved by Match Europe. Browser voice synthesis and optional browser recognition may use online services." %}</p>
+    </div>
+    {% if not available %}
+      <p class="alert alert-danger" role="alert">{% translate "Albert is not configured for real calls." %}</p>
+    {% endif %}
+    <section id="albert-lab"
+             data-endpoint="{% url 'adviser_albert_lab_turn' %}"
+             data-worklet-url="{% static 'adviser/albert-capture-worklet.js' %}"
+             data-stopped="{% translate 'Microphone stopped.' %}"
+             data-transcribe-endpoint="{% url 'adviser_albert_lab_transcribe' %}"
+             data-recording="{% translate 'Recording — speak now' %}"
+             data-transcribing="{% translate 'Whisper is transcribing…' %}"
+             data-transcribed="{% translate 'Transcript ready. You can correct it before sending.' %}"
+             data-no-speech="{% translate 'No speech detected. Try again.' %}"
+             data-record-error="{% translate 'Microphone recording unavailable. Check your permission or type your answer.' %}"
+             data-available="{{ available|yesno:'true,false' }}"
+             data-candidate="{% translate 'Candidate' %}"
+             data-assistant="{% translate 'Assistant' %}"
+             data-employer="{% translate 'Employer' %}"
+             data-draft="{% translate 'Simulated message to the employer' %}"
+             data-wait="{% translate 'Albert is thinking…' %}"
+             data-mic-on="{% translate 'Listening… speak now' %}"
+             data-mic-off="{% translate 'Microphone' %}"
+             data-mic-stop="{% translate 'Stop listening' %}"
+             data-mic-error="{% translate 'Voice recognition unavailable. You can type instead.' %}"
+             data-voice-local="{% translate 'On-device voice' %}"
+             data-voice-online="{% translate 'Browser online voice' %}"
+             data-voice-default="{% translate 'Automatic voice' %}"
+             data-voice-sample="{% translate 'Hello, we will look at job opportunities together. Which type of work are you looking for?' %}"
+             data-memory-label="{% translate 'Candidate facts retained' %}"
+             data-tool-label="{% translate 'Test tool used' %}"
+             data-tool-none="{% translate 'No tool needed' %}"
+             data-tool-location="{% translate 'Municipality reference and confirmation' %}"
+             data-tool-route="{% translate 'Illustrative journey' %}"
+             data-tool-income="{% translate 'Illustrative income calculation' %}"
+             data-tool-web_search="{% translate 'Public web search (local test)' %}"
+             data-web-searching="{% translate 'Searching public sources on the web…' %}"
+             data-tool-public_mobility="{% translate 'Public route and scheduled trains' %}"
+             data-tool-public_jobs="{% translate 'Real public employer offers' %}"
+             data-tool-catalogue="{% translate 'Fictional opportunities' %}"
+             data-tool-parking="{% translate 'Parking information' %}"
+             data-tool-prospecting="{% translate 'Spontaneous application target' %}"
+             data-tool-employer_draft="{% translate 'Simulated message to the employer' %}"
+             data-tool-employer_reply="{% translate 'Fictional employer response' %}"
+             data-pocket-error="{% translate 'Pocket TTS is unavailable on this device. Choose browser voice or allow local network access in the browser.' %}"
+             data-pocket-working="{% translate 'Pocket TTS is preparing the voice…' %}"
+             data-speech-error="{% translate 'Voice playback unavailable. Read the reply on screen.' %}"
+             data-error="{% translate 'The request failed. Please try again.' %}"
+             data-limit="{% translate 'Conversation limit reached. Start a new test.' %}"
+             data-time="{% translate 'Response time (seconds)' %}"
+             data-greeting="{% translate 'Hello, I am the assistant to your employment adviser in Match Europe. I can help you find opportunities and connect with employers. What kind of job are you looking for?' %}"
+             aria-labelledby="lab-title">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 id="lab-title" class="h3 mb-0">{% translate "Albert voice lab" %}</h1>
+        <button id="lab-reset"
+                type="button"
+                class="btn btn-outline-secondary">{% translate "Start a new test" %}</button>
+      </div>
+      <form id="lab-form" class="card p-3 mb-3">
+        {% csrf_token %}
+        <div class="row g-2 align-items-end mb-3">
+          <div class="col-md-5">
+            <label for="lab-model" class="form-label">{% translate "Model" %}</label>
+            <select id="lab-model" class="form-select">
+              <option value="gpt-oss">GPT-OSS 120B</option>
+              <option value="configured">{% translate "Configured Albert model" %}</option>
+            </select>
+          </div>
+          <div class="col-md-7">
+            <label for="lab-asr" class="form-label">{% translate "Speech recognition" %}</label>
+            <select id="lab-asr" class="form-select mb-2">
+              <option value="whisper">{% translate "Whisper (Albert API)" %}</option>
+              <option value="browser">{% translate "Browser recognition (comparison)" %}</option>
+            </select>
+            <div class="form-check">
+              <input id="lab-consent" class="form-check-input" type="checkbox" required>
+              <label for="lab-consent"
+                     class="form-check-label">{% translate "I will use fictional data only." %}</label>
+            </div>
+            <div class="form-check">
+              <input id="lab-public-tools"
+                     type="checkbox"
+                     class="form-check-input"
+                     checked>
+              <label for="lab-public-tools"
+                     class="form-check-label">{% translate "Use real public job offers and transport data when available" %}</label>
+            </div>
+            <div class="form-check">
+              <input id="lab-web-tools" type="checkbox" class="form-check-input">
+              <label for="lab-web-tools"
+                     class="form-check-label">{% translate "Local general web search (optional Mac test)" %}</label>
+              <p class="small text-body-secondary mb-0">{% translate "The local search service receives only generic public queries, not the conversation. Real source pages may be unavailable; search snippets are not verified facts. No employer contact." %}</p>
+            </div>
+            <div class="form-check">
+              <input id="lab-voice" type="checkbox" class="form-check-input">
+              <label for="lab-voice" class="form-check-label">{% translate "Read assistant replies aloud" %}</label>
+            </div>
+            <div class="form-check">
+              <input id="lab-auto" type="checkbox" class="form-check-input">
+              <label for="lab-auto"
+                     class="form-check-label">{% translate "Hands-free: listen again after each spoken reply" %}</label>
+            </div>
+          </div>
+        </div>
+        <details class="mb-3">
+          <summary class="mb-2">{% translate "Voice choice and speaking speed" %}</summary>
+          <div class="mb-2">
+            <label for="lab-voice-engine" class="form-label">{% translate "Voice engine" %}</label>
+            <select id="lab-voice-engine" class="form-select">
+              <option value="browser">{% translate "Browser voice" %}</option>
+              {% if lab_language == "fr" %}
+                <option value="pocket">{% translate "Pocket TTS Estelle (local Mac test only)" %}</option>
+              {% endif %}
+            </select>
+            <p class="small text-body-secondary mb-0">{% translate "Pocket TTS requires the optional local voice service on this computer. The browser may ask for permission to access the local network. Only the fictional spoken reply is sent to localhost; nothing is sent to an external voice service." %}</p>
+          </div>
+          <div class="row g-2 align-items-end">
+            <div class="col-md-6">
+              <label for="lab-voice-choice" class="form-label">{% translate "Browser voice" %}</label>
+              <select id="lab-voice-choice"
+                      class="form-select"
+                      aria-describedby="lab-voice-help">
+                <option value="">{% translate "Automatic voice" %}</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label for="lab-rate" class="form-label">{% translate "Speaking speed" %}</label>
+              <select id="lab-rate" class="form-select">
+                <option value="0.85">0.85×</option>
+                <option value="0.95" selected>0.95×</option>
+                <option value="1.00">1.00×</option>
+                <option value="1.05">1.05×</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <button type="button"
+                      class="btn btn-outline-primary"
+                      id="lab-sample">{% translate "Listen to sample" %}</button>
+            </div>
+          </div>
+          <p id="lab-voice-help" class="small text-body-secondary mt-2 mb-0">{% translate "Available voices depend on your device. Enhanced voices may sound more natural. Online voices use the browser provider; fictional data only." %}</p>
+        </details>
+        <div id="lab-chat"
+             class="lab-chat border rounded p-3 mb-3"
+             role="log"
+             aria-live="polite"
+             aria-label="{% translate 'Conversation' %}"
+             tabindex="0"></div>
+        <p id="lab-status" role="status" class="small mb-2"></p>
+        <p class="small text-body-secondary">{% translate "With Whisper, click Microphone to speak and click again to finish. Hands-free mode allows pauses and resumes recording after the spoken reply. The microphone is muted between turns. Use Stop voice to release it, or review the transcript before sending." %}</p>
+        <details id="lab-context" class="small mb-3" hidden>
+          <summary>{% translate "What Match Europe has retained and checked" %}</summary>
+          <p id="lab-tool" class="mt-2 mb-1"></p>
+          <p id="lab-memory" class="mb-1"></p>
+          <ul id="lab-facts" class="mb-0">
+          </ul>
+          <ul id="lab-sources"
+              class="mt-2 mb-0"
+              aria-label="{% translate 'Public data sources' %}">
+          </ul>
+        </details>
+        <label for="lab-input" class="form-label">{% translate "Your answer as the candidate" %}</label>
+        <textarea id="lab-input" class="form-control mb-2" rows="2" maxlength="1000"></textarea>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit"
+                  class="btn btn-primary"
+                  id="lab-send"
+                  {% if not available %}disabled{% endif %}>{% translate "Send" %}</button>
+          <button type="button" class="btn btn-outline-primary" id="lab-mic">{% translate "Microphone" %}</button>
+          <button type="button" class="btn btn-outline-secondary" id="lab-stop">{% translate "Stop voice" %}</button>
+        </div>
+      </form>
+      <section id="lab-employer"
+               class="card p-3"
+               aria-labelledby="lab-employer-title"
+               hidden>
+        <h2 id="lab-employer-title" class="h5">{% translate "Employer conversation (fictional)" %}</h2>
+        <p>{% translate "The draft stays on this page. Confirm as the candidate, then impersonate the employer and reply in writing." %}</p>
+        <p id="lab-draft" class="border rounded p-3"></p>
+        <button type="button"
+                id="lab-approve"
+                class="btn btn-primary align-self-start">{% translate "I agree to simulate presenting my profile" %}</button>
+        <form id="lab-reply" class="mt-3" hidden>
+          <label for="lab-employer-input" class="form-label">{% translate "Reply as the employer" %}</label>
+          <textarea id="lab-employer-input"
+                    rows="3"
+                    maxlength="1000"
+                    class="form-control mb-2"
+                    required></textarea>
+          <button type="submit" class="btn btn-primary">{% translate "Send fictional response" %}</button>
+        </form>
+      </section>
+      <p class="text-body-secondary small mt-3">{% translate "This page keeps the conversation only in browser memory. Reload or start a new test to clear it. Voice support differs between browsers; Chrome or Safari may require microphone permission." %}</p>
+    </section>
+  </div>
+{% endblock %}

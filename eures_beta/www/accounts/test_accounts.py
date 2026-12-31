@@ -71,4 +71,6 @@ def sign_in(request):
         request.session['employer_auth_language'] = language
     request.session['login_language'] = language
     request.session.set_expiry(settings.SESSION_COOKIE_AGE)
+    if request.POST.get('lab') == '1' and request.POST.get('account') == 'adviser':
+        return redirect('adviser_albert_lab')
     return redirect('admin:index' if user.is_superuser else destination)

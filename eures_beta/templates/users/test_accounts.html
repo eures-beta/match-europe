@@ -20,6 +20,17 @@
       </p>
     </form>
     {% for account in accounts %}
+      {% if account.key == "adviser" %}
+        <form method="post"
+              action="{% url 'test_account_sign_in' %}?lang={{ page_language }}">
+          {% csrf_token %}
+          <input type="hidden" name="account" value="adviser">
+          <input type="hidden" name="lab" value="1">
+          <p>
+            <button class="btn btn-primary" type="submit">{% translate "Albert voice lab" %}</button>
+          </p>
+        </form>
+      {% endif %}
       <form method="post"
             action="{% url 'test_account_sign_in' %}?lang={{ page_language }}">
         {% csrf_token %}

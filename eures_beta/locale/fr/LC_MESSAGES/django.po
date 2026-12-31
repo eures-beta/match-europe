@@ -10769,3 +10769,317 @@ msgstr "Recevez une alerte quand une offre vous correspond ou qu’un employeur 
 #: eures_beta/candidates/templates/candidates/app_setup.html:80
 msgid "Later"
 msgstr "Plus tard"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Albert voice lab"
+msgstr "Laboratoire vocal Albert"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Disposable test — fictional data only"
+msgstr "Recette jetable — données fictives uniquement"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "The language model is real. Offers, financial estimates and employer exchanges are fictional. No applications or emails are sent. Do not enter real names, contact details or files. Text is sent to Albert; speech recognition and synthesis are supplied by your browser and may use its online services."
+msgstr "Le modèle de langage est réel. Les offres, estimations financières et échanges avec les employeurs sont fictifs. Aucun envoi de candidature ou de mail. Ne saisissez ni nom réel, ni coordonnées, ni fichier. Le texte est envoyé à Albert ; la reconnaissance et la synthèse vocales utilisent le navigateur, éventuellement ses services en ligne."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Assistant"
+msgstr "Assistante"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Listening… speak now"
+msgstr "Je vous écoute… parlez maintenant"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Microphone"
+msgstr "Microphone"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Stop listening"
+msgstr "Arrêter l’écoute"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Voice recognition unavailable. You can type instead."
+msgstr "Reconnaissance vocale indisponible. Vous pouvez écrire à la place."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Conversation limit reached. Start a new test."
+msgstr "Limite de conversation atteinte. Démarrez un nouvel essai."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Hello, I am the assistant to your employment adviser in Match Europe. I can help you find opportunities and connect with employers. What kind of job are you looking for?"
+msgstr "Bonjour, je suis l’assistante de votre conseiller emploi dans Match Europe. Je peux vous aider à trouver des opportunités et à prendre contact avec des employeurs. Quel emploi recherchez-vous ?"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Model"
+msgstr "Modèle"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "I will use fictional data only."
+msgstr "Je n’utiliserai que des données fictives."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Read assistant replies aloud"
+msgstr "Lire les réponses de l’assistante à voix haute"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Hands-free: listen again after each spoken reply"
+msgstr "Mains libres : reprendre l’écoute après chaque réponse vocale"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Stop voice"
+msgstr "Arrêter la voix"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "The draft stays on this page. Confirm as the candidate, then impersonate the employer and reply in writing."
+msgstr "Le message reste sur cette page. Confirmez en tant que candidat, puis jouez le rôle de l’employeur et répondez par écrit."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "I agree to simulate presenting my profile"
+msgstr "J’accepte de simuler la présentation de mon profil"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "This page keeps the conversation only in browser memory. Reload or start a new test to clear it. Voice support differs between browsers; Chrome or Safari may require microphone permission."
+msgstr "La conversation reste uniquement dans la mémoire du navigateur. Rechargez la page ou démarrez un nouvel essai pour l’effacer. La voix dépend du navigateur ; Chrome ou Safari peuvent demander l’autorisation d’utiliser le microphone."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Test limit reached. Try again in a minute."
+msgstr "Limite de test atteinte. Réessayez dans une minute."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Albert did not return a usable reply."
+msgstr "Albert n’a pas fourni de réponse exploitable."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Albert is not configured for real calls."
+msgstr "Albert n’est pas configuré pour les appels réels."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Simulated message to the employer"
+msgstr "Message simulé à l’employeur"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Albert is thinking…"
+msgstr "Albert réfléchit…"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Voice playback unavailable. Read the reply on screen."
+msgstr "Lecture vocale indisponible. Lisez la réponse à l’écran."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "The request failed. Please try again."
+msgstr "La demande a échoué. Veuillez réessayer."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Response time (seconds)"
+msgstr "Temps de réponse (secondes)"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Start a new test"
+msgstr "Démarrer un nouvel essai"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Configured Albert model"
+msgstr "Modèle Albert configuré"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Conversation"
+msgstr "Conversation"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Your answer as the candidate"
+msgstr "Votre réponse en tant que candidat"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Employer conversation (fictional)"
+msgstr "Échange employeur (fictif)"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Reply as the employer"
+msgstr "Réponse en tant qu’employeur"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Send fictional response"
+msgstr "Envoyer la réponse fictive"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Invalid test message."
+msgstr "Message de test invalide."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "On-device voice"
+msgstr "Voix de l’appareil"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Browser online voice"
+msgstr "Voix en ligne du navigateur"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Automatic voice"
+msgstr "Voix automatique"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Hello, we will look at job opportunities together. Which type of work are you looking for?"
+msgstr "Bonjour, on va regarder ensemble les possibilités d’emploi. Quel type de travail recherchez-vous ?"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Voice choice and speaking speed"
+msgstr "Choisir la voix et le débit"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Browser voice"
+msgstr "Voix du navigateur"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Speaking speed"
+msgstr "Débit de parole"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Listen to sample"
+msgstr "Écouter un extrait"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Available voices depend on your device. Enhanced voices may sound more natural. Online voices use the browser provider; fictional data only."
+msgstr "Les voix disponibles dépendent de votre appareil. Certaines voix améliorées peuvent sembler plus naturelles. Les voix en ligne utilisent le fournisseur du navigateur ; données fictives uniquement."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Candidate facts retained"
+msgstr "Éléments déclarés par le candidat et retenus"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Test tool used"
+msgstr "Outil de test utilisé"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "No tool needed"
+msgstr "Aucun outil nécessaire"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Illustrative journey"
+msgstr "Trajet indicatif (jeu de test)"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Illustrative income calculation"
+msgstr "Calcul indicatif du revenu (jeu de test)"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Fictional opportunities"
+msgstr "Opportunités fictives"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Parking information"
+msgstr "Informations de stationnement"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Spontaneous application target"
+msgstr "Piste de candidature spontanée"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Fictional employer response"
+msgstr "Réponse fictive de l’employeur"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "What Match Europe has retained and checked"
+msgstr "Ce que Match Europe a retenu et vérifié"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "The language model is real. Offers, financial estimates and employer exchanges are fictional. No applications or emails are sent. Use fictional information only. When using Whisper, short microphone recordings are sent to Albert for transcription and are not saved by Match Europe. Browser voice synthesis and optional browser recognition may use online services."
+msgstr "Le modèle de langage est réel. Les offres, estimations financières et échanges avec les employeurs sont fictifs. Aucun envoi de candidature ou de mail. Utilisez uniquement des informations fictives. Avec Whisper, de courts enregistrements du micro sont envoyés à Albert pour transcription et ne sont pas conservés par Match Europe. La synthèse vocale et la reconnaissance facultative du navigateur peuvent utiliser des services en ligne."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Recording — speak now"
+msgstr "Enregistrement — parlez maintenant"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Whisper is transcribing…"
+msgstr "Whisper transcrit…"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Transcript ready. You can correct it before sending."
+msgstr "Transcription prête. Vous pouvez la corriger avant l’envoi."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "No speech detected. Try again."
+msgstr "Aucune parole détectée. Réessayez."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Microphone recording unavailable. Check your permission or type your answer."
+msgstr "Enregistrement du micro indisponible. Vérifiez son autorisation ou écrivez votre réponse."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Speech recognition"
+msgstr "Reconnaissance de la parole"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Whisper (Albert API)"
+msgstr "Whisper (Albert API)"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Browser recognition (comparison)"
+msgstr "Reconnaissance du navigateur (comparaison)"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "With Whisper, click Microphone to speak and click again to finish. Hands-free mode finishes a turn after silence; otherwise you can review the transcript before sending."
+msgstr "Avec Whisper, cliquez sur Microphone pour parler, puis de nouveau pour terminer. En mode mains libres, une pause termine la prise de parole ; sinon, vous pouvez relire la transcription avant l’envoi."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Invalid test audio."
+msgstr "Audio de test invalide."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Albert could not transcribe this audio."
+msgstr "Albert n’a pas pu transcrire cet audio."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Microphone stopped."
+msgstr "Microphone arrêté."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Municipality reference and confirmation"
+msgstr "Référentiel des communes et confirmation"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "With Whisper, click Microphone to speak and click again to finish. Hands-free mode allows pauses and resumes recording after the spoken reply. The microphone is muted between turns. Use Stop voice to release it, or review the transcript before sending."
+msgstr "Avec Whisper, cliquez sur Microphone pour parler, puis de nouveau pour terminer. Le mode mains libres laisse le temps des pauses et reprend après la réponse vocale. Le micro est coupé entre les prises de parole. Utilisez Arrêter la voix pour le libérer, ou relisez la transcription avant l’envoi."
+
+msgid "The language model is real. The applicant, financial estimates and employer exchanges remain fictional. Public-data mode may query real employer offers and transport timetables using only generic job and municipality criteria. No applications or emails are sent. Use fictional information only. When using Whisper, short microphone recordings are sent to Albert for transcription and are not saved by Match Europe. Browser voice synthesis and optional browser recognition may use online services."
+msgstr "Le modèle de langue est réel. Le candidat, les estimations financières et les échanges employeur restent fictifs. Le mode données publiques peut consulter de vraies annonces et des horaires de transport avec uniquement des critères génériques de métier et de commune. Aucun envoi de candidature ou de mail. Utilisez uniquement des informations fictives. Avec Whisper, de courts enregistrements du micro sont envoyés à Albert pour transcription et ne sont pas conservés par Match Europe. La synthèse vocale et la reconnaissance facultative du navigateur peuvent utiliser des services en ligne."
+
+msgid "Public route and scheduled trains"
+msgstr "Itinéraire et trains prévus (sources publiques)"
+
+msgid "Real public employer offers"
+msgstr "Offres réelles publiées par les employeurs"
+
+msgid "Use real public job offers and transport data when available"
+msgstr "Utiliser les vraies offres et données de transport publiques lorsqu’elles sont disponibles"
+
+msgid "Public data sources"
+msgstr "Sources de données publiques"
+
+msgid "Voice engine"
+msgstr "Moteur de voix"
+
+msgid "Pocket TTS Estelle (local Mac test only)"
+msgstr "Pocket TTS Estelle (test local sur Mac uniquement)"
+
+msgid "Pocket TTS requires the optional local voice service on this computer. The browser may ask for permission to access the local network. Only the fictional spoken reply is sent to localhost; nothing is sent to an external voice service."
+msgstr "Pocket TTS nécessite le service vocal local facultatif sur cet ordinateur. Le navigateur peut demander l’autorisation d’accéder au réseau local. Seule la réponse fictive à lire est envoyée au service local ; rien n’est transmis à un service vocal externe."
+
+msgid "Pocket TTS is unavailable on this device. Choose browser voice or allow local network access in the browser."
+msgstr "Pocket TTS est indisponible sur cet appareil. Choisissez la voix du navigateur ou autorisez l’accès au réseau local dans le navigateur."
+
+msgid "Pocket TTS is preparing the voice…"
+msgstr "Pocket TTS prépare la voix…"
+
+msgid "Public web search (local test)"
+msgstr "Recherche web publique (test local)"
+
+msgid "Searching public sources on the web…"
+msgstr "Recherche de sources publiques sur le web…"
+
+msgid "Local general web search (optional Mac test)"
+msgstr "Recherche web généraliste locale (test facultatif sur Mac)"
+
+msgid "The local search service receives only generic public queries, not the conversation. Real source pages may be unavailable; search snippets are not verified facts. No employer contact."
+msgstr "Le moteur local ne reçoit que des requêtes publiques génériques, pas la conversation. Des pages sources peuvent être indisponibles ; les extraits de recherche ne sont pas des faits vérifiés. Aucun contact employeur."
