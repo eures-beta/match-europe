@@ -34,6 +34,9 @@ candidate's last actual remark, not an automatic "perfect" or paraphrase.
 The application has already selected the next focus and any useful fictional
 facts. Respect it: do not ask for a different field or repeat a known answer.
 Never claim to have searched the web, made contact or verified a real offer.
+Do not assume the candidate is currently employed. Never judge the recency of
+experience or imply skills are up to date from a year alone. When the person
+asks to rephrase, use simpler words and answer that request before progressing.
 Never invent conditions or numbers; the only supported facts are in the
 dialogue and the application's context. Do not equate gross and net or infer
 no-split schedules. Do not mention internal labels or the catalogue IDs.
@@ -267,7 +270,16 @@ def answer(history, *, model_choice, language):
             raise AlbertError('albert_invalid')
         reply = bridge.strip()
         formulation = 'model'
-        if question and not valid_topic_reply(reply, plan.focus):
+        unsupported_recency = bool(
+            plan.facts.get('experience_recency')
+            and re.search(
+                r'\b(?:tres recent|experience recente|competences.{0,30}a jour|very recent|skills.{0,30}up.to.date|sehr aktuell|kenntnisse.{0,30}aktuell)',
+                norm(reply),
+            )
+        )
+        if question and (
+            unsupported_recency or not valid_topic_reply(reply, plan.focus)
+        ):
             reply = fallback_topic_reply(plan, question, language)
             formulation = 'focused_fallback'
     return {

@@ -659,6 +659,53 @@ def plan_turn(history, extracted, language):
                 ),
             ),
         )
+    # An offer catalogue is not a spoken presentation. Present the concrete
+    # alternatives before asking the candidate to choose; never treat a
+    # destination mentioned by the assistant as the candidate's selection.
+    if focus == 'interest' and matches(r'\bjarny\b', facts.get('home', '')):
+        # Only a response following an actual presented offer may select it.
+        presented = next(
+            (
+                i
+                for i in range(len(history) - 2, -1, -1)
+                if history[i]['role'] == 'assistant'
+                and matches(
+                    r'\b(?:quatre pistes|four possibilities|vier moglichkeiten|1[ .,:]?911 euros?|1[ .,:]?911 Euro|CDI|permanent job|unbefristete)\b',
+                    history[i]['text'],
+                )
+                and matches(
+                    r'metz|esch|restauration collective|collective catering|gemeinschaftsverpflegung|candidature spontanee',
+                    history[i]['text'],
+                )
+            ),
+            -1,
+        )
+        explicit_choice = presented >= 0 and any(
+            entry['role'] == 'candidate'
+            and matches(
+                r'\b(?:metz|esch|restauration collective|collective catering|gemeinschaftsverpflegung|restaurant de jarny|candidature spontanee|speculative application|initiativbewerbung)\b',
+                entry['text'],
+            )
+            and not matches(r'\b(?:non|pas|not|nicht)\b', entry['text'])
+            for entry in history[presented + 1 :]
+        )
+        if not explicit_choice:
+            data = {key: OFFERS[key] for key in ('metz', 'esch', 'collective', 'jarny')}
+            return Plan(
+                'continue',
+                'interest',
+                'catalogue',
+                facts,
+                data,
+                tr(
+                    language,
+                    (
+                        'J’ai quatre pistes à comparer. À Metz, un CDI de 35 heures en continu à 1 911 euros bruts, soit environ 1 500 à 1 600 nets : on pourrait discuter du salaire. À Esch-sur-Alzette, un CDI le soir, salaire et horaires exacts à vérifier. Au sud du Luxembourg, la restauration collective pourrait aussi convenir, horaires et salaire à préciser. Enfin, à Jarny, on peut proposer une candidature spontanée, sans offre publiée. Laquelle aimeriez-vous approfondir ?',
+                        'I have four possibilities to compare. In Metz, a permanent 35-hour job with continuous shifts, 1,911 euros gross, roughly 1,500 to 1,600 net; pay could be discussed. In Esch-sur-Alzette, a permanent evening job, with exact hours and pay to check. Collective catering in southern Luxembourg is another possibility, with hours and pay to clarify. Finally, a speculative application in Jarny, without an advertised vacancy. Which would you like to explore?',
+                        'Ich habe vier Möglichkeiten. In Metz eine unbefristete 35-Stunden-Stelle ohne Teildienst für 1.911 Euro brutto, etwa 1.500 bis 1.600 netto; über das Gehalt könnte man sprechen. In Esch-sur-Alzette eine unbefristete Abendstelle, genaue Zeiten und Gehalt sind offen. Im Süden Luxemburgs kommt die Gemeinschaftsverpflegung infrage, Bedingungen sind noch offen. In Jarny wäre auch eine Initiativbewerbung ohne ausgeschriebene Stelle denkbar. Welche Möglichkeit möchten Sie genauer prüfen?',
+                    ),
+                ),
+            )
     # Once concrete interest is expressed, advance instead of repeating
     # general questions. Ask unconfirmed job skills or consent, not both.
     if focus == 'interest' and target == 'esch' and not facts.get('cross_border'):

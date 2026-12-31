@@ -91,3 +91,66 @@ class GeographyTests(SimpleTestCase):
         plan = plan_turn(history, {'facts': {'home': history[-1]['text']}}, 'fr')
         self.assertNotIn('home', plan.facts)
         self.assertIn('Jarny', plan.direct)
+
+    def test_present_actual_options_not_an_empty_choice_question(self):
+        phrases = [
+            'Je cherche un emploi de serveur.',
+            'Dans le secteur de Jarny.',
+            'Je roule en voiture.',
+            'Une heure le matin et une heure le soir.',
+            'Trois ans.',
+            '2023.',
+            'Sans coupure.',
+            '2000 euros net mensuel.',
+        ]
+        history = [{'role': 'candidate', 'text': text} for text in phrases]
+        keys = (
+            'occupation',
+            'home',
+            'mobility',
+            'travel_limit',
+            'experience_duration',
+            'experience_recency',
+            'hours',
+            'salary',
+        )
+        extracted = {'facts': dict(zip(keys, phrases)), 'intent': 'continue'}
+        plan = plan_turn(history, extracted, 'fr')
+        self.assertEqual(plan.tool, 'catalogue')
+        self.assertIn('Metz', plan.direct)
+        self.assertIn('1 911 euros bruts', plan.direct)
+        self.assertIn('Esch-sur-Alzette', plan.direct)
+        self.assertIn('candidature spontanée', plan.direct)
+        self.assertEqual(plan.direct.count('?'), 1)
+        self.assertFalse(plan.draft)
+
+    @override_settings(ALBERT_SIMULATED=False)
+    @patch('eures_beta.introductions.adviser_lab.complete_json')
+    def test_recency_does_not_imply_current_skills(self, call):
+        phrases = [
+            'Je cherche un emploi de serveur.',
+            'Jarny.',
+            'Voiture.',
+            'Une heure.',
+            'Trois ans.',
+            '2023.',
+        ]
+        history = [{'role': 'candidate', 'text': text} for text in phrases]
+        keys = (
+            'occupation',
+            'home',
+            'mobility',
+            'travel_limit',
+            'experience_duration',
+            'experience_recency',
+        )
+        call.side_effect = [
+            {'facts': dict(zip(keys, phrases)), 'intent': 'continue'},
+            {
+                'reply': 'C’est très récent, donc vos compétences sont bien à jour. Quels horaires souhaitez-vous ?'
+            },
+        ]
+        data = answer(history, model_choice='gpt-oss', language='fr')
+        self.assertEqual(data['context']['focus'], 'hours')
+        self.assertNotIn('compétences', data['reply'])
+        self.assertEqual(data['context']['formulation'], 'focused_fallback')
