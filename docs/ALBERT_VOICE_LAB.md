@@ -23,7 +23,7 @@ Ne jamais saisir de données réelles.
    En mains libres, une pause déclenche automatiquement la transcription
    puis l'envoi du texte ; sinon, relire et corriger le texte avant envoi.
    Le bouton d'arrêt annule l'enregistrement ou l'envoi audio en cours.
-   En mains libres, une pause de 2,5 s après la parole déclenche la
+   En mains libres, une pause de 1,7 s après la parole déclenche la
    transcription ; seuil de détection adapté au bruit. Le micro autorisé
    reste en veille (piste désactivée, aucune capture) entre les tours et
    est libéré à l'arrêt, à la perte de consentement ou quand l'onglet est masqué.

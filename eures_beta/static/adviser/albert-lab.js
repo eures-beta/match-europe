@@ -642,7 +642,7 @@
           (autoActive &&
             auto.checked &&
             state.heard &&
-            elapsed - state.lastLoud >= 2.5 &&
+            elapsed - state.lastLoud >= 1.7 &&
             elapsed >= 1.0)
         ) {
           finishWhisper();
