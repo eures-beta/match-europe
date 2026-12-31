@@ -10769,3 +10769,139 @@ msgstr "Recevez une alerte quand une offre vous correspond ou qu’un employeur 
 #: eures_beta/candidates/templates/candidates/app_setup.html:80
 msgid "Later"
 msgstr "Plus tard"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Albert voice lab"
+msgstr "Laboratoire vocal Albert"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Disposable test — fictional data only"
+msgstr "Recette jetable — données fictives uniquement"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "The language model is real. Offers, financial estimates and employer exchanges are fictional. No applications or emails are sent. Do not enter real names, contact details or files. Text is sent to Albert; speech recognition and synthesis are supplied by your browser and may use its online services."
+msgstr "Le modèle de langage est réel. Les offres, estimations financières et échanges avec les employeurs sont fictifs. Aucun envoi de candidature ou de mail. Ne saisissez ni nom réel, ni coordonnées, ni fichier. Le texte est envoyé à Albert ; la reconnaissance et la synthèse vocales utilisent le navigateur, éventuellement ses services en ligne."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Assistant"
+msgstr "Assistante"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Listening… speak now"
+msgstr "Je vous écoute… parlez maintenant"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Microphone"
+msgstr "Microphone"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Stop listening"
+msgstr "Arrêter l’écoute"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Voice recognition unavailable. You can type instead."
+msgstr "Reconnaissance vocale indisponible. Vous pouvez écrire à la place."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Conversation limit reached. Start a new test."
+msgstr "Limite de conversation atteinte. Démarrez un nouvel essai."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Hello, I am the assistant to your employment adviser in Match Europe. I can help you find opportunities and connect with employers. What kind of job are you looking for?"
+msgstr "Bonjour, je suis l’assistante de votre conseiller emploi dans Match Europe. Je peux vous aider à trouver des opportunités et à prendre contact avec des employeurs. Quel emploi recherchez-vous ?"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Model"
+msgstr "Modèle"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "I will use fictional data only."
+msgstr "Je n’utiliserai que des données fictives."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Read assistant replies aloud"
+msgstr "Lire les réponses de l’assistante à voix haute"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Hands-free: listen again after each spoken reply"
+msgstr "Mains libres : reprendre l’écoute après chaque réponse vocale"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Stop voice"
+msgstr "Arrêter la voix"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "The draft stays on this page. Confirm as the candidate, then impersonate the employer and reply in writing."
+msgstr "Le message reste sur cette page. Confirmez en tant que candidat, puis jouez le rôle de l’employeur et répondez par écrit."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "I agree to simulate presenting my profile"
+msgstr "J’accepte de simuler la présentation de mon profil"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "This page keeps the conversation only in browser memory. Reload or start a new test to clear it. Voice support differs between browsers; Chrome or Safari may require microphone permission."
+msgstr "La conversation reste uniquement dans la mémoire du navigateur. Rechargez la page ou démarrez un nouvel essai pour l’effacer. La voix dépend du navigateur ; Chrome ou Safari peuvent demander l’autorisation d’utiliser le microphone."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Test limit reached. Try again in a minute."
+msgstr "Limite de test atteinte. Réessayez dans une minute."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Albert did not return a usable reply."
+msgstr "Albert n’a pas fourni de réponse exploitable."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Albert is not configured for real calls."
+msgstr "Albert n’est pas configuré pour les appels réels."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Simulated message to the employer"
+msgstr "Message simulé à l’employeur"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Albert is thinking…"
+msgstr "Albert réfléchit…"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Voice playback unavailable. Read the reply on screen."
+msgstr "Lecture vocale indisponible. Lisez la réponse à l’écran."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "The request failed. Please try again."
+msgstr "La demande a échoué. Veuillez réessayer."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Response time (seconds)"
+msgstr "Temps de réponse (secondes)"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Start a new test"
+msgstr "Démarrer un nouvel essai"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Configured Albert model"
+msgstr "Modèle Albert configuré"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Conversation"
+msgstr "Conversation"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Your answer as the candidate"
+msgstr "Votre réponse en tant que candidat"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Employer conversation (fictional)"
+msgstr "Échange employeur (fictif)"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Reply as the employer"
+msgstr "Réponse en tant qu’employeur"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Send fictional response"
+msgstr "Envoyer la réponse fictive"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Invalid test message."
+msgstr "Message de test invalide."

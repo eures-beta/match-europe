@@ -1,0 +1,97 @@
+"""Isolated test tool, never a production candidate journey."""
+
+import json
+import threading
+import time
+
+from django.conf import settings
+from django.http import Http404, JsonResponse
+from django.shortcuts import redirect, render
+from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_POST
+
+from eures_beta.integrations.albert import AlbertError
+from eures_beta.introductions.adviser_lab import answer
+from eures_beta.users.test_accounts import prepared_user
+from eures_beta.www.accounts.test_accounts import require_test_environment
+
+# Shared worker limits: the preview runtime has one Gunicorn worker.
+# An anonymous visitor cannot issue calls, and demo sessions share this ceiling.
+_lock = threading.Lock()
+_calls = []
+MAX_CALLS_PER_MINUTE = 6
+MAX_CALLS_PER_HOUR = 180
+
+
+def authorize(request):
+    require_test_environment()
+    adviser = prepared_user('adviser')
+    if not adviser or request.user.pk != adviser.pk:
+        raise Http404
+
+
+def reserve_call():
+    now = time.monotonic()
+    with _lock:
+        _calls[:] = [stamp for stamp in _calls if now - stamp < 3600]
+        if len(_calls) >= MAX_CALLS_PER_HOUR:
+            return False
+        if sum(now - stamp < 60 for stamp in _calls) >= MAX_CALLS_PER_MINUTE:
+            return False
+        _calls.append(now)
+        return True
+
+
+@never_cache
+@require_GET
+def lab(request):
+    require_test_environment()
+    adviser = prepared_user('adviser')
+    if not adviser or request.user.pk != adviser.pk:
+        return redirect('test_accounts')
+    return render(
+        request,
+        'adviser/albert_lab.html',
+        {
+            'available': bool(
+                settings.ALBERT_API_KEY and not settings.ALBERT_SIMULATED
+            ),
+        },
+    )
+
+
+@never_cache
+@require_POST
+def turn(request):
+    authorize(request)
+    if not settings.ALBERT_API_KEY or settings.ALBERT_SIMULATED:
+        return JsonResponse(
+            {'error': _('Albert is not configured for real calls.')}, status=503
+        )
+    try:
+        # Bounded before parsing; no client-supplied system prompt or endpoint.
+        if len(request.body) > 72000 or request.content_type != 'application/json':
+            raise ValueError
+        data = json.loads(request.body)
+        if not isinstance(data, dict) or data.get('fictional') is not True:
+            raise ValueError
+        history = data.get('history')
+        # Model calls must be bounded globally before touching the API.
+        if not reserve_call():
+            return JsonResponse(
+                {'error': _('Test limit reached. Try again in a minute.')}, status=429
+            )
+        result = answer(
+            history, model_choice=data.get('model'), language=request.LANGUAGE_CODE
+        )
+    except (ValueError, TypeError, UnicodeDecodeError):
+        return JsonResponse({'error': _('Invalid test message.')}, status=400)
+    except AlbertError as exc:
+        # Safe upstream code only; never leak prompts, provider body or keys.
+        code = exc.code
+        return JsonResponse(
+            {'error': _('Albert did not return a usable reply.'), 'code': code},
+            status=502,
+        )
+    return JsonResponse(result)
