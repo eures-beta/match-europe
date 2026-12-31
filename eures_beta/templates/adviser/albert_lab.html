@@ -30,6 +30,16 @@
              data-voice-online="{% translate 'Browser online voice' %}"
              data-voice-default="{% translate 'Automatic voice' %}"
              data-voice-sample="{% translate 'Hello, we will look at job opportunities together. Which type of work are you looking for?' %}"
+             data-memory-label="{% translate 'Candidate facts retained' %}"
+             data-tool-label="{% translate 'Test tool used' %}"
+             data-tool-none="{% translate 'No tool needed' %}"
+             data-tool-route="{% translate 'Illustrative journey' %}"
+             data-tool-income="{% translate 'Illustrative income calculation' %}"
+             data-tool-catalogue="{% translate 'Fictional opportunities' %}"
+             data-tool-parking="{% translate 'Parking information' %}"
+             data-tool-prospecting="{% translate 'Spontaneous application target' %}"
+             data-tool-employer_draft="{% translate 'Simulated message to the employer' %}"
+             data-tool-employer_reply="{% translate 'Fictional employer response' %}"
              data-speech-error="{% translate 'Voice playback unavailable. Read the reply on screen.' %}"
              data-error="{% translate 'The request failed. Please try again.' %}"
              data-limit="{% translate 'Conversation limit reached. Start a new test.' %}"
@@ -103,6 +113,13 @@
              aria-label="{% translate 'Conversation' %}"
              tabindex="0"></div>
         <p id="lab-status" role="status" class="small mb-2"></p>
+        <details id="lab-context" class="small mb-3" hidden>
+          <summary>{% translate "What Match Europe has retained and checked" %}</summary>
+          <p id="lab-tool" class="mt-2 mb-1"></p>
+          <p id="lab-memory" class="mb-1"></p>
+          <ul id="lab-facts" class="mb-0">
+          </ul>
+        </details>
         <label for="lab-input" class="form-label">{% translate "Your answer as the candidate" %}</label>
         <textarea id="lab-input" class="form-control mb-2" rows="2" maxlength="1000"></textarea>
         <div class="d-flex flex-wrap gap-2">

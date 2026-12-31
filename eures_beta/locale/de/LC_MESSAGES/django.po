@@ -10941,3 +10941,43 @@ msgstr "Hörprobe abspielen"
 #: eures_beta/templates/adviser/albert_lab.html
 msgid "Available voices depend on your device. Enhanced voices may sound more natural. Online voices use the browser provider; fictional data only."
 msgstr "Verfügbare Stimmen hängen vom Gerät ab. Verbesserte Stimmen können natürlicher klingen. Online-Stimmen nutzen den Browseranbieter; nur fiktive Daten."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Candidate facts retained"
+msgstr "Erfasste Angaben des Bewerbers"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Test tool used"
+msgstr "Verwendetes Testwerkzeug"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "No tool needed"
+msgstr "Kein Werkzeug erforderlich"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Illustrative journey"
+msgstr "Beispielhafte Fahrt"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Illustrative income calculation"
+msgstr "Beispielhafte Einkommensberechnung"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Fictional opportunities"
+msgstr "Fiktive Stellenmöglichkeiten"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Parking information"
+msgstr "Parkinformationen"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Spontaneous application target"
+msgstr "Ziel einer Initiativbewerbung"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Fictional employer response"
+msgstr "Fiktive Arbeitgeberantwort"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "What Match Europe has retained and checked"
+msgstr "Was Match Europe erfasst und geprüft hat"

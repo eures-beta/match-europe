@@ -62,54 +62,130 @@ class AdviserLabTests(TestCase):
 
     @patch('eures_beta.introductions.adviser_lab.complete_json')
     def test_real_transport_boundary_and_employer_reply(self, call):
-        call.return_value = {
-            'reply': 'Vous cherchez autour de quelle commune ?',
-            'employer_draft': 'Bonjour, pouvez-vous préciser les horaires ?',
-        }
-        response = self.send()
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()['model'], 'openai/gpt-oss-120b')
-        messages = call.call_args.args[0]
-        self.assertEqual(messages[0]['role'], 'system')
-        self.assertIn('fictional', messages[0]['content'])
-        self.assertIn('serveur', messages[-1]['content'])
-        self.body['history'] += [
-            {'role': 'assistant', 'text': response.json()['reply']},
-            {'role': 'draft', 'text': response.json()['employer_draft']},
-            {'role': 'employer', 'text': '18h-minuit, 2500 euros brut pour 30h.'},
+        call.side_effect = [
+            {'facts': {'occupation': 'serveur'}, 'intent': 'continue'},
+            {'reply': 'On va regarder les possibilités en salle.'},
         ]
         response = self.send()
         self.assertEqual(response.status_code, 200)
-        self.assertIn('[employer] 18h-minuit', call.call_args.args[0][-1]['content'])
+        data = response.json()
+        self.assertEqual(data['model'], 'openai/gpt-oss-120b')
+        self.assertEqual(data['context']['focus'], 'home')
+        self.assertEqual(data['context']['facts']['occupation'], 'serveur')
+        self.assertEqual(data['reply'].count('?'), 1)
+        self.assertEqual(data['employer_draft'], '')
+        self.assertIn('serveur', call.call_args_list[0].args[0][-1]['content'])
+
+    @patch('eures_beta.introductions.adviser_lab.complete_json')
+    def test_route_answer_uses_fixture_not_model(self, call):
+        call.return_value = {'facts': {'home': 'Jarny'}, 'intent': 'continue'}
+        history = [
+            {'role': 'candidate', 'text': 'Je suis serveur et je vis à Jarny.'},
+            {'role': 'assistant', 'text': 'Une brasserie recrute à Metz.'},
+            {'role': 'candidate', 'text': 'Comment je vais à Metz depuis Jarny ?'},
+        ]
+        data = answer(history, model_choice='gpt-oss', language='fr')
+        self.assertEqual(data['context']['tool'], 'route')
+        self.assertIn('34 minutes', data['reply'])
+        self.assertIn('35–45 minutes', data['reply'])
+        self.assertIn('train', data['reply'])
+        self.assertEqual(data['employer_draft'], '')
+        self.assertEqual(call.call_count, 1)
 
     @patch('eures_beta.introductions.adviser_lab.complete_json')
     def test_financial_estimate_requires_actual_employer_terms(self, call):
-        call.return_value = {'reply': 'Le salaire est inconnu.', 'employer_draft': ''}
+        call.return_value = {
+            'facts': {'children': 'deux enfants de 14 et 16 ans'},
+            'intent': 'pay',
+            'destination': 'esch',
+        }
         history = [
-            {'role': 'candidate', 'text': 'Combien pourrais-je gagner ?'},
-            {'role': 'assistant', 'text': 'Demandons les conditions.'},
+            {
+                'role': 'candidate',
+                'text': 'Je vis à Jarny, deux enfants de 14 et 16 ans.',
+            },
+            {
+                'role': 'assistant',
+                'text': 'Le restaurant d’Esch ne précise pas le salaire.',
+            },
             {'role': 'draft', 'text': 'Le candidat demande 2500 euros brut pour 30 h.'},
             {
                 'role': 'employer',
                 'text': 'Le salaire et les horaires restent inconnus.',
             },
+            {'role': 'candidate', 'text': 'Combien pourrais-je gagner ?'},
         ]
-        answer(history, model_choice='gpt-oss', language='fr')
-        self.assertNotIn(
-            'illustrative net\nestimate 2200', call.call_args.args[0][0]['content']
-        )
+        data = answer(history, model_choice='gpt-oss', language='fr')
+        self.assertNotIn('2200 euros', data['reply'])
+        self.assertIn('pas encore connu', data['reply'])
         history += [
             {'role': 'assistant', 'text': 'Les conditions sont encore inconnues.'},
             {'role': 'employer', 'text': '30 heures, 2 500 euros brut par mois.'},
-        ]
-        answer(history, model_choice='gpt-oss', language='fr')
-        self.assertIn('estimate 2200 EUR/month', call.call_args.args[0][0]['content'])
-        history += [
             {'role': 'assistant', 'text': 'Merci pour la précision.'},
             {'role': 'candidate', 'text': 'Combien me reste-t-il ?'},
         ]
-        answer(history, model_choice='gpt-oss', language='fr')
-        self.assertIn('estimate 2200 EUR/month', call.call_args.args[0][0]['content'])
+        data = answer(history, model_choice='gpt-oss', language='fr')
+        self.assertIn('2200 euros', data['reply'])
+        self.assertIn('2882 euros', data['reply'])
+        self.assertIn('si les droits', data['reply'].lower())
+
+    @patch('eures_beta.introductions.adviser_lab.complete_json')
+    def test_draft_is_constructed_only_after_explicit_consent(self, call):
+        call.return_value = {
+            'facts': {
+                'occupation': 'serveur',
+                'experience_duration': '3 ans',
+                'children': 'deux enfants',
+            },
+            'intent': 'contact',
+            'destination': 'esch',
+        }
+        history = [
+            {
+                'role': 'candidate',
+                'text': 'Je suis serveur, 3 ans en salle, deux enfants.',
+            },
+            {'role': 'assistant', 'text': 'Le restaurant d’Esch vous intéresse.'},
+            {'role': 'candidate', 'text': 'Le parking est-il gratuit ?'},
+        ]
+        data = answer(history, model_choice='gpt-oss', language='fr')
+        self.assertEqual(data['context']['tool'], 'parking')
+        self.assertEqual(data['employer_draft'], '')
+        history += [
+            {'role': 'assistant', 'text': 'Le stationnement est inconnu.'},
+            {
+                'role': 'candidate',
+                'text': 'Vous pouvez proposer mon profil et demander le parking.',
+            },
+        ]
+        data = answer(history, model_choice='gpt-oss', language='fr')
+        self.assertIn('3 ans', data['employer_draft'])
+        self.assertNotIn('enfants', data['employer_draft'])
+        self.assertEqual(data['context']['tool'], 'employer_draft')
+
+    @patch('eures_beta.introductions.adviser_lab.complete_json')
+    def test_known_answers_are_not_repeated_and_no_invented_evidence(self, call):
+        call.side_effect = [
+            {
+                'facts': {
+                    'occupation': 'serveur',
+                    'home': 'Jarny',
+                    'salary': '3000 nets',
+                },
+                'intent': 'continue',
+            },
+            {'reply': 'Très bien. Où et comment pourriez-vous vous déplacer ?'},
+        ]
+        history = [
+            {'role': 'candidate', 'text': 'Je cherche un poste de serveur à Jarny.'},
+            {'role': 'assistant', 'text': 'Vous visez 3000 nets ?'},
+            {'role': 'candidate', 'text': 'Non, je ne sais pas.'},
+        ]
+        data = answer(history, model_choice='gpt-oss', language='fr')
+        self.assertNotIn('salary', data['context']['facts'])
+        self.assertEqual(data['context']['focus'], 'mobility')
+        self.assertEqual(data['reply'].count('?'), 1)
+        self.assertIn('voiture', data['reply'])
 
     @patch('eures_beta.introductions.adviser_lab.complete_json')
     def test_no_access_without_role_and_fictional_environment(self, call):
@@ -159,7 +235,7 @@ class AdviserLabTests(TestCase):
 
     @patch('eures_beta.introductions.adviser_lab.complete_json')
     def test_bounded_calls(self, call):
-        call.return_value = {'reply': 'Bonjour', 'employer_draft': ''}
+        call.return_value = {'facts': {}, 'reply': 'Bonjour'}
         for _ in range(albert_lab.MAX_CALLS_PER_MINUTE):
             self.assertEqual(self.send().status_code, 200)
         self.assertEqual(self.send().status_code, 429)

@@ -130,6 +130,8 @@
     approved = false;
     draft = '';
     get('employer').hidden = true;
+    get('context').hidden = true;
+    get('facts').replaceChildren();
     get('reply').hidden = true;
     get('approve').hidden = false;
     chat.replaceChildren();
@@ -178,6 +180,22 @@
       }
       append(role, text);
       append('assistant', result.reply);
+      if (result.context) {
+        const c = result.context;
+        const toolName = c.tool
+          ? d['tool' + c.tool[0].toUpperCase() + c.tool.slice(1)]
+          : d.toolNone;
+        get('tool').textContent = d.toolLabel + ': ' + (toolName || d.toolNone);
+        const facts = [...new Set(Object.values(c.facts || {}))];
+        get('memory').textContent = d.memoryLabel + ' (' + facts.length + ')';
+        get('facts').replaceChildren();
+        for (const fact of facts) {
+          const entry = document.createElement('li');
+          entry.textContent = fact;
+          get('facts').append(entry);
+        }
+        get('context').hidden = false;
+      }
       modelLocked = true;
       status.textContent =
         d.time + ': ' + ((performance.now() - started) / 1000).toFixed(1) + ' · ' + result.model;

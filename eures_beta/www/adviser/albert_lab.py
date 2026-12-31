@@ -16,12 +16,13 @@ from eures_beta.introductions.adviser_lab import answer
 from eures_beta.users.test_accounts import prepared_user
 from eures_beta.www.accounts.test_accounts import require_test_environment
 
-# Shared worker limits: the preview runtime has one Gunicorn worker.
+# Shared turn limits: each turn uses at most two model requests.
+# The preview runtime has one Gunicorn worker.
 # An anonymous visitor cannot issue calls, and demo sessions share this ceiling.
 _lock = threading.Lock()
 _calls = []
-MAX_CALLS_PER_MINUTE = 6
-MAX_CALLS_PER_HOUR = 180
+MAX_CALLS_PER_MINUTE = 5
+MAX_CALLS_PER_HOUR = 90
 
 
 def authorize(request):

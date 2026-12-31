@@ -41,13 +41,20 @@ qui peut recourir à des services en ligne. Ne jamais saisir de données réelle
    évite le questionnaire. Le montant net illustratif de cette offre n'est
    fourni au modèle qu'après les conditions fictives correspondantes de
    l'employeur. Le repère 40 h est distinct de toute offre.
-    Observer le temps de réponse HTTP affiché,
+   Observer le temps de réponse HTTP affiché,
    le ton, les oublis, le nombre de relances, les erreurs et la durée vocale.
 
-La limite par worker (six appels/minute et 180/heure) protège la recette
-partagée. La fermeture de l'onglet efface les messages locaux et interrompt
-l'écoute. Pas de service de recherche réel, de rendez-vous, de matching ou de
-messagerie connecté à ce laboratoire. Le test porte sur le raisonnement et
+La limite par worker (cinq tours/minute et 90/heure, au plus deux appels
+modèle par tour) protège la recette partagée. La fermeture de l'onglet efface les messages locaux et interrompt
+l'écoute. Les outils de catalogue, trajet et revenu du jeu de test sont déterministes.
+Albert extrait des citations des réponses du candidat ; Match Europe ne retient
+que des citations présentes dans l’historique, choisit le prochain critère utile,
+calcule les estimations et produit le brouillon anonyme sur accord explicite.
+Le modèle formule la transition, une seule question est ajoutée par l’application.
+Déplier « Ce que Match Europe a retenu et vérifié » pour observer les éléments
+retenus et l’outil choisi. Une question directe de trajet interrompt la collecte.
+Pas de recherche en temps réel, de rendez-vous, de matching ou de messagerie
+connecté au laboratoire ; aucune candidature réelle. Le test porte sur le raisonnement et
 la conversation, pas encore sur la fiabilité des données temps réel.
 
 Tests ciblés : `make test TESTS=tests.introductions.test_adviser_lab`.
