@@ -114,3 +114,14 @@ Les sources indisponibles n’autorisent jamais un repli sur de fausses offres o
 horaires. Les échanges d’employeur et les estimations de la simulation restent
 fictifs ; aucune transmission réelle. Dans la recette, poser « Comment aller à
 Metz ? » puis demander une recherche d’offres et ouvrir les sources vérifiées.
+
+### Voix neuronale locale (Mac de test)
+
+Le sélecteur français « Pocket TTS Estelle (test local sur Mac uniquement) »
+utilise un service de synthèse facultatif sur `127.0.0.1:55124`, sans accès réseau
+externe. Il doit être démarré localement, lié à la boucle locale et limité à
+l'origine HTTPS de cette seule recette. Il reçoit uniquement le texte fictif
+à lire (max. 1 000 caractères) et renvoie un WAV. Le refus du navigateur ou
+l'absence du service est signalé, sans bascule silencieuse. Les autres testeurs
+conservent la synthèse navigateur. Ce n'est pas un déploiement du modèle de voix
+sur Clever Cloud ; prévoir un service dédié et dimensionné avant la production.

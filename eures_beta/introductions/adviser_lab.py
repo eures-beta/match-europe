@@ -30,8 +30,12 @@ LIMITS = Limits(
 METHOD = """
 You are the employment adviser assistant in Match Europe, fictional test only.
 Speak naturally in the interface language: familiar words, respectful
-vous/you/Sie, short sentences, no headings, no bullet lists. Acknowledge the
-candidate's last actual remark, not an automatic "perfect" or paraphrase.
+vous/you/Sie, short sentences, no headings, no bullet lists. Do not narrate
+or evaluate the conversation. Never start with routine acknowledgements such as
+"C'est noté", "C'est entendu", "Je comprends", "C'est pratique", "C'est un rayon
+assez large", "Très bien", "Parfait", "Cela nous aidera à cibler". Do not echo
+known answers. Use an acknowledgement only when it adds concrete content that
+changes the next step. Otherwise simply ask the useful natural question.
 The application has already selected the next focus and any useful fictional
 facts. Respect it: do not ask for a different field or repeat a known answer.
 Never claim to have searched the web, made contact or verified a real offer.
@@ -42,14 +46,17 @@ Never invent conditions or numbers; the only supported facts are in the
 dialogue and the application's context. Do not equate gross and net or infer
 no-split schedules. Do not mention internal labels or the catalogue IDs.
 If the application supplies a focus, write the ENTIRE spoken turn yourself:
-a brief, relevant acknowledgement or useful explanation, followed by one
-naturally phrased question about that focus alone. Do not copy a fixed script.
+a useful explanation only when needed, followed by one naturally phrased
+question about the selected purpose. Do not add a generic bridge. A meaningful
+related follow-up can combine vehicle and acceptable journey time, or duration
+and recency of past work, if BOTH details are unknown. Never move forward just
+to finish a questionnaire: answer an actual question first.
 Make the conversation a shared search, e.g. "On va regarder ensemble ce qui
 pourrait vous convenir. Vous cherchez dans quel coin ?" rather than "Quelle
 commune ?". If the candidate only gave their job, ask only where; do not ask
 about travel at the same time. Do not repeat their words mechanically.
-Keep it short, conversational, and ask exactly ONE useful question. No promise
-to contact an employer.
+Example after "J'habite à Jarny": "Vous pourriez vous déplacer en voiture, en train, ou les deux ?" After "Je roule en voiture" and travel time missing: "Combien de temps de trajet à l'aller vous conviendrait ?" After "J'ai travaillé trois ans": "Ça remonte à quand, votre dernier poste en salle ?" After a request to rephrase, ask in simpler terms. Never assume a past employee still works today.
+Keep it short, conversational, and ask ONE useful question. No promise to contact an employer.
 If no question was selected, answer the last message directly and at most
 ask one useful follow-up. For employer replies, explain the factual terms;
 if the employer requests a CV, ask candidate if they wish to share it.
@@ -78,7 +85,8 @@ FOCUS_WORDS = {
 }
 
 
-def valid_topic_reply(reply, focus):
+def valid_topic_reply(reply, focus, facts=None):
+    facts = facts or {}
     if reply.count('?') != 1 or len(reply) > 380:
         return False
     if re.search(
@@ -97,21 +105,28 @@ def valid_topic_reply(reply, focus):
         q,
     ):
         return False
-    if focus == 'experience_duration' and re.search(
-        r'quand|dernier|recen|when|last|zuletzt', q
+    if (
+        focus == 'experience_duration'
+        and facts.get('experience_recency')
+        and re.search(r'quand|dernier|recen|when|last|zuletzt', q)
     ):
         return False
     if focus == 'experience_recency' and re.search(
         r'combien de (?:temps|ans)|how (?:many|long)|wie lange', q
     ):
         return False
-    if focus == 'mobility' and re.search(
-        r'combien|jusqu.ou|how (?:many|long)|wie lange', q
+    if (
+        focus == 'mobility'
+        and facts.get('travel_limit')
+        and re.search(r'combien|jusqu.ou|how (?:many|long)|wie lange', q)
     ):
         return False
     # A conjunction followed by another question word is often a
     # multi-criterion questionnaire in disguise.
-    if re.search(
+    related = (focus == 'mobility' and not facts.get('travel_limit')) or (
+        focus == 'experience_duration' and not facts.get('experience_recency')
+    )
+    if not related and re.search(
         r'\b(?:et|and|und)\s+(?:quel|quelle|combien|comment|ou |what|how|where|welch|wie|wo )',
         q,
     ):
@@ -119,59 +134,45 @@ def valid_topic_reply(reply, focus):
     return True
 
 
+# Remove a purely phatic opening before the model's useful question. These
+# are the user's observed failure patterns, not a ban on meaningful context.
+FILLER = re.compile(
+    r"^(?:c.est (?:note|entendu|pratique|parfait|un rayon assez large|un secteur interessant)|je comprends|tres bien|parfait|d.accord|ca nous aidera|cela nous aidera|all right|i understand|noted|verstanden|sehr gut)\b",
+    re.I,
+)
+
+
+def clean_spoken_reply(reply):
+    segments = re.split(r'(?<=[.!])\s+', reply.strip())
+    while len(segments) > 1 and FILLER.search(norm(segments[0])):
+        segments.pop(0)
+    # Also remove a short acknowledgement joined by a comma.
+    result = ' '.join(segments).strip()
+    return re.sub(
+        r"^(?:c.est not[eé]|c.est entendu|je comprends|tr[eè]s bien|parfait|d.accord)[,;:]\s*",
+        '',
+        result,
+        flags=re.I,
+    ).strip()
+
+
 def fallback_topic_reply(plan, question, language):
     if plan.focus == 'home':
-        bridge = tr(
+        return tr(
             language,
             (
                 (
-                    'D’accord, on va regarder ensemble les possibilités dans la restauration.'
+                    'On va regarder ensemble les possibilités dans la restauration. Vous cherchez dans quel coin ?'
                     if has_hospitality(plan.facts)
-                    else 'D’accord, on va regarder ensemble les possibilités.'
+                    else 'On va regarder ensemble les possibilités. Vous cherchez dans quel coin ?'
                 ),
-                'All right, let’s look at the possibilities together.',
-                'Gut, wir schauen gemeinsam nach Möglichkeiten.',
+                'Let’s look at the possibilities together. Which area are you looking in?',
+                'Wir schauen gemeinsam nach Möglichkeiten. In welcher Gegend suchen Sie?',
             ),
         )
-    elif plan.focus in ('mobility', 'travel_limit'):
-        bridge = tr(
-            language,
-            (
-                'On va regarder ce qui est réellement accessible depuis chez vous.',
-                'Let’s look at what is realistically accessible from home.',
-                'Wir schauen, was von Ihrem Wohnort tatsächlich erreichbar ist.',
-            ),
-        )
-    elif plan.focus in ('experience_duration', 'experience_recency'):
-        bridge = tr(
-            language,
-            (
-                'Ça nous aidera à cibler les postes qui vous conviendraient.',
-                'That will help us target suitable jobs.',
-                'Das hilft uns, passende Stellen zu finden.',
-            ),
-        )
-    elif plan.focus == 'hours':
-        bridge = tr(
-            language,
-            (
-                'Le rythme de travail compte aussi pour trouver un poste qui vous convienne.',
-                'The working pattern matters, too.',
-                'Auch die Arbeitszeit spielt eine Rolle.',
-            ),
-        )
-    elif plan.focus == 'salary':
-        bridge = tr(
-            language,
-            (
-                'Comparons aussi ce que ces pistes pourraient vous apporter.',
-                'Let’s also compare what these jobs would bring you.',
-                'Vergleichen wir auch, was diese Stellen Ihnen bringen würden.',
-            ),
-        )
-    else:
-        bridge = ''
-    return f'{bridge} {question}'.strip()
+    # For all other topics the question itself carries the purpose. Repeating
+    # an explanatory bridge on each turn is what made the interview robotic.
+    return question
 
 
 def answer(history, *, model_choice, language, public_tools=False):
@@ -275,7 +276,7 @@ def answer(history, *, model_choice, language, public_tools=False):
         bridge = result.get('reply')
         if not isinstance(bridge, str) or not bridge.strip() or len(bridge) > MAX_TEXT:
             raise AlbertError('albert_invalid')
-        reply = bridge.strip()
+        reply = clean_spoken_reply(bridge)
         formulation = 'model'
         unsupported_recency = bool(
             plan.facts.get('experience_recency')
@@ -285,7 +286,7 @@ def answer(history, *, model_choice, language, public_tools=False):
             )
         )
         if question and (
-            unsupported_recency or not valid_topic_reply(reply, plan.focus)
+            unsupported_recency or not valid_topic_reply(reply, plan.focus, plan.facts)
         ):
             reply = fallback_topic_reply(plan, question, language)
             formulation = 'focused_fallback'

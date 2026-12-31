@@ -126,6 +126,31 @@ def resolve_home(history, facts, language):
         quote = correction
     else:
         quote = facts.get('home', '')
+        # A known starting municipality must not be overwritten by a place
+        # mentioned in a later route question. Revisit explicit residence /
+        # search-area statements and answers to a location question, in order.
+        for i in range(len(history) - 1, -1, -1):
+            entry = history[i]
+            if entry['role'] != 'candidate' or entry['text'].rstrip().endswith('?'):
+                continue
+            explicit = re.search(
+                r"j.habite|je vis|je (?:cherche|recherche) dans (?:le secteur|les environs|la r[eé]gion)|i live|ich wohne",
+                entry['text'],
+                re.I,
+            )
+            in_reply = (
+                i > 0
+                and history[i - 1]['role'] == 'assistant'
+                and home_question(history[i - 1]['text'])
+            )
+            if not (explicit or in_reply):
+                continue
+            possible = candidate_text(entry['text'])
+            if explicit or (
+                in_reply and not affirmative(possible) and not negative(possible)
+            ):
+                quote = entry['text']
+                break
     # If answering a location question, the raw short utterance is valuable
     # even when the extractor does not recognise it as a place name.
     if (

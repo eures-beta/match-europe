@@ -154,3 +154,39 @@ class GeographyTests(SimpleTestCase):
         self.assertEqual(data['context']['focus'], 'hours')
         self.assertNotIn('compétences', data['reply'])
         self.assertEqual(data['context']['formulation'], 'focused_fallback')
+
+    def test_route_destination_does_not_replace_known_origin(self):
+        history = [
+            {'role': 'candidate', 'text': 'Je cherche un emploi de serveur.'},
+            {'role': 'assistant', 'text': 'Vous cherchez dans quel coin ?'},
+            {'role': 'candidate', 'text': 'Dans le secteur de Jarny.'},
+            {'role': 'assistant', 'text': 'Vous vous déplacez comment ?'},
+            {'role': 'candidate', 'text': 'En voiture.'},
+            {'role': 'assistant', 'text': 'Nous regardons le secteur de Metz.'},
+            {
+                'role': 'candidate',
+                'text': 'Comment aller à Metz en train depuis Jarny ?',
+            },
+        ]
+        plan = plan_turn(
+            history, {'facts': {'home': 'Metz en train'}, 'intent': 'route'}, 'fr'
+        )
+        self.assertEqual(plan.facts['home'], 'Jarny')
+        self.assertEqual(plan.tool, 'route')
+
+    @override_settings(ALBERT_SIMULATED=False)
+    @patch('eures_beta.introductions.adviser_lab.complete_json')
+    def test_remove_phatic_acknowledgement_before_question(self, call):
+        call.side_effect = [
+            {'facts': {'occupation': 'serveur'}},
+            {
+                'reply': "C'est noté pour le service en salle. Vous cherchez dans quel coin ?"
+            },
+        ]
+        result = answer(
+            [{'role': 'candidate', 'text': 'Je cherche un emploi de serveur.'}],
+            model_choice='gpt-oss',
+            language='fr',
+        )
+        self.assertNotIn('noté', result['reply'])
+        self.assertIn('quel coin', result['reply'])

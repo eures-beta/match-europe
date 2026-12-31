@@ -117,17 +117,17 @@ QUESTIONS = {
         'Würden Sie mit dem Auto, der Bahn oder beidem fahren?',
     ),
     'travel_limit': (
-        'Quel temps de trajet vous conviendrait au maximum, dans un sens ?',
+        'Et pour le trajet, combien de temps au maximum à l’aller vous conviendrait ?',
         'What is the longest one-way journey that would work for you?',
         'Wie lange dürfte die einfache Fahrt höchstens dauern?',
     ),
     'experience_duration': (
-        'Vous avez déjà exercé ce métier ?',
-        'Have you worked in this occupation before?',
-        'Haben Sie diesen Beruf bereits ausgeübt?',
+        'Pendant combien de temps avez-vous déjà travaillé dans ce métier ?',
+        'How long have you worked in this occupation, if at all?',
+        'Wie lange haben Sie diesen Beruf bisher ausgeübt?',
     ),
     'experience_recency': (
-        'Et c’était quand, votre dernier poste dans ce métier ?',
+        'Ça remonte à quand, votre dernier poste dans ce métier ?',
         'When was your last job in this occupation?',
         'Wann haben Sie zuletzt in diesem Beruf gearbeitet?',
     ),

@@ -10,6 +10,10 @@
   const voice = get('voice');
   const auto = get('auto');
   const voiceChoice = get('voice-choice');
+  const voiceEngine = get('voice-engine');
+  let pocketAudio = null;
+  let pocketUrl = null;
+  let pocketAbort = null;
   let availableVoices = [];
   const mic = get('mic');
   const synthesis = window.speechSynthesis;
@@ -84,6 +88,19 @@
     return previous;
   }
 
+  function cancelPocket() {
+    if (pocketAbort) pocketAbort.abort();
+    pocketAbort = null;
+    if (pocketAudio) {
+      pocketAudio.onended = null;
+      pocketAudio.onerror = null;
+      pocketAudio.pause();
+      pocketAudio = null;
+    }
+    if (pocketUrl) URL.revokeObjectURL(pocketUrl);
+    pocketUrl = null;
+  }
+
   function stopVoice(preserveWhisper = false) {
     const active = listening || capturePending || transcribing;
     autoActive = false;
@@ -97,6 +114,7 @@
     mic.textContent = d.micOff;
     if (active) status.textContent = d.stopped;
     speechGeneration++;
+    cancelPocket();
     if (recognition) recognition.abort();
     if (synthesis) synthesis.cancel();
     controls();
@@ -132,12 +150,58 @@
     if (availableVoices.some((v) => v.voiceURI === previous)) voiceChoice.value = previous;
   }
 
+  async function speakPocket(text, preview, generation) {
+    const controller = new AbortController();
+    pocketAbort = controller;
+    const timer = setTimeout(() => controller.abort(), 30000);
+    status.textContent = d.pocketWorking;
+    try {
+      const response = await fetch('http://127.0.0.1:55124/synthesize', {
+        method: 'POST',
+        credentials: 'omit',
+        redirect: 'error',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: text.slice(0, 1000) }),
+        signal: controller.signal,
+      });
+      if (!response.ok || !response.headers.get('content-type')?.startsWith('audio/wav'))
+        throw new Error('voice');
+      const blob = await response.blob();
+      if (!blob.size || blob.size > 6000000) throw new Error('voice-size');
+      if (generation !== speechGeneration || !consent.checked || document.hidden) return;
+      pocketUrl = URL.createObjectURL(blob);
+      const player = new Audio(pocketUrl);
+      pocketAudio = player;
+      player.playbackRate = Number(get('rate').value) || 0.95;
+      player.onended = () => {
+        if (generation !== speechGeneration) return;
+        cancelPocket();
+        if (!preview && auto.checked && autoActive && !document.hidden) startListening();
+      };
+      player.onerror = () => {
+        if (generation !== speechGeneration) return;
+        cancelPocket();
+        autoActive = false;
+        releaseRecording();
+        status.textContent = d.pocketError;
+      };
+      status.textContent = 'Pocket TTS · Estelle';
+      await player.play();
+    } catch (error) {
+      if (generation !== speechGeneration) return;
+      cancelPocket();
+      autoActive = false;
+      releaseRecording();
+      status.textContent = d.pocketError;
+    } finally {
+      clearTimeout(timer);
+      if (pocketAbort === controller) pocketAbort = null;
+    }
+  }
+
   function speak(text, preview = false) {
     if (!preview && !voice.checked) return;
-    if (!synthesis || !window.SpeechSynthesisUtterance) {
-      status.textContent = d.speechError;
-      return;
-    }
     if (recognition && listening) recognition.abort();
     if (recording) {
       releaseRecording();
@@ -145,7 +209,16 @@
       mic.textContent = d.micOff;
     }
     const generation = ++speechGeneration;
-    synthesis.cancel();
+    cancelPocket();
+    if (synthesis) synthesis.cancel();
+    if (voiceEngine.value === 'pocket' && locale.toLowerCase().startsWith('fr')) {
+      void speakPocket(text, preview, generation);
+      return;
+    }
+    if (!synthesis || !window.SpeechSynthesisUtterance) {
+      status.textContent = d.speechError;
+      return;
+    }
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = speechLocale;
     refreshVoices();
@@ -642,11 +715,19 @@
       if (recording) finishWhisper();
       else if (recognition) recognition.stop();
     } else {
+      speechGeneration++;
+      cancelPocket();
       autoActive = auto.checked && voice.checked;
       startListening();
     }
   });
   get('stop').addEventListener('click', stopVoice);
+  voiceEngine.addEventListener('change', () => {
+    stopVoice();
+    voiceChoice.disabled = voiceEngine.value === 'pocket' || !synthesis;
+    get('sample').disabled = voiceEngine.value !== 'pocket' && !synthesis;
+    get('rate').disabled = false;
+  });
   asr.addEventListener('change', () => {
     stopVoice();
     controls();

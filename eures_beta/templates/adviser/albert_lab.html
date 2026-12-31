@@ -6,6 +6,7 @@
   <script defer src="{% static 'adviser/albert-lab.js' %}"></script>
 {% endblock %}
 {% block content %}
+  {% get_current_language as lab_language %}
   <div class="container py-4">
     <div class="alert alert-warning" role="note">
       <strong>{% translate "Disposable test — fictional data only" %}</strong>
@@ -51,6 +52,8 @@
              data-tool-prospecting="{% translate 'Spontaneous application target' %}"
              data-tool-employer_draft="{% translate 'Simulated message to the employer' %}"
              data-tool-employer_reply="{% translate 'Fictional employer response' %}"
+             data-pocket-error="{% translate 'Pocket TTS is unavailable on this device. Choose browser voice or allow local network access in the browser.' %}"
+             data-pocket-working="{% translate 'Pocket TTS is preparing the voice…' %}"
              data-speech-error="{% translate 'Voice playback unavailable. Read the reply on screen.' %}"
              data-error="{% translate 'The request failed. Please try again.' %}"
              data-limit="{% translate 'Conversation limit reached. Start a new test.' %}"
@@ -105,6 +108,16 @@
         </div>
         <details class="mb-3">
           <summary class="mb-2">{% translate "Voice choice and speaking speed" %}</summary>
+          <div class="mb-2">
+            <label for="lab-voice-engine" class="form-label">{% translate "Voice engine" %}</label>
+            <select id="lab-voice-engine" class="form-select">
+              <option value="browser">{% translate "Browser voice" %}</option>
+              {% if lab_language == "fr" %}
+                <option value="pocket">{% translate "Pocket TTS Estelle (local Mac test only)" %}</option>
+              {% endif %}
+            </select>
+            <p class="small text-body-secondary mb-0">{% translate "Pocket TTS requires the optional local voice service on this computer. The browser may ask for permission to access the local network. Only the fictional spoken reply is sent to localhost; nothing is sent to an external voice service." %}</p>
+          </div>
           <div class="row g-2 align-items-end">
             <div class="col-md-6">
               <label for="lab-voice-choice" class="form-label">{% translate "Browser voice" %}</label>

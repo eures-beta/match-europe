@@ -11056,3 +11056,18 @@ msgstr "Utiliser les vraies offres et données de transport publiques lorsqu’e
 
 msgid "Public data sources"
 msgstr "Sources de données publiques"
+
+msgid "Voice engine"
+msgstr "Moteur de voix"
+
+msgid "Pocket TTS Estelle (local Mac test only)"
+msgstr "Pocket TTS Estelle (test local sur Mac uniquement)"
+
+msgid "Pocket TTS requires the optional local voice service on this computer. The browser may ask for permission to access the local network. Only the fictional spoken reply is sent to localhost; nothing is sent to an external voice service."
+msgstr "Pocket TTS nécessite le service vocal local facultatif sur cet ordinateur. Le navigateur peut demander l’autorisation d’accéder au réseau local. Seule la réponse fictive à lire est envoyée au service local ; rien n’est transmis à un service vocal externe."
+
+msgid "Pocket TTS is unavailable on this device. Choose browser voice or allow local network access in the browser."
+msgstr "Pocket TTS est indisponible sur cet appareil. Choisissez la voix du navigateur ou autorisez l’accès au réseau local dans le navigateur."
+
+msgid "Pocket TTS is preparing the voice…"
+msgstr "Pocket TTS prépare la voix…"
