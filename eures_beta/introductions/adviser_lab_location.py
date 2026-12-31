@@ -22,6 +22,17 @@ def candidate_text(quote):
     # Extract the location span from a natural short answer or a longer
     # already evidenced statement. The value is not a trusted place yet.
     value = quote.strip(' \t.,!?«»"')
+    # Recognize an explicitly stated area inside natural sentences before
+    # looking up a place. Never fuzzy-match conversational filler as a name.
+    area = re.search(
+        r"\b(?:dans\s+(?:le secteur|les environs|la région|la zone)\s+(?:de|d[’'])|"
+        r"(?:du côté|aux alentours)\s+(?:de|d[’'])|autour de|près de|"
+        r"(?:in the area of|around|near)|(?:in der (?:Gegend|Nähe) von|rund um))\s*([^,.;!?]+)",
+        value,
+        re.I,
+    )
+    if area:
+        value = area.group(1).strip()
     match = re.search(
         r"(?:j.habite|je vis|j.partirai|je pars|depuis|i live|from|ich wohne|ich komme)\s+(?:à|a|dans|de|in|aus)?\s+([^,.;!?]+)",
         value,

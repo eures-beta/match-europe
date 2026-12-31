@@ -62,3 +62,32 @@ class GeographyTests(SimpleTestCase):
         ]
         p = plan_turn(history, {'facts': {'home': history[0]['text']}}, 'fr')
         self.assertEqual(p.facts['home'], 'Jarny')
+
+    def test_natural_area_phrases_from_voice(self):
+        for statement, place in (
+            ('Dans le secteur de Jarny.', 'Jarny'),
+            ('Je cherche dans le secteur de Jarny.', 'Jarny'),
+            ("J’habite dans le secteur de Jarny.", 'Jarny'),
+            ('Dans les environs de Liège.', 'Liège'),
+            ('Du côté de Differdange.', 'Differdange'),
+            ('Around Oslo.', 'Oslo'),
+        ):
+            with self.subTest(statement=statement):
+                history = [
+                    {'role': 'candidate', 'text': 'Je cherche un emploi de serveur.'},
+                    {'role': 'assistant', 'text': 'Vous cherchez dans quel coin ?'},
+                    {'role': 'candidate', 'text': statement},
+                ]
+                plan = plan_turn(history, {'facts': {'home': statement}}, 'fr')
+                self.assertEqual(plan.facts['home'], place)
+                self.assertEqual(plan.focus, 'mobility')
+
+    def test_natural_area_phonetic_still_requires_confirmation(self):
+        history = [
+            {'role': 'candidate', 'text': 'Je cherche un emploi de serveur.'},
+            {'role': 'assistant', 'text': 'Vous cherchez dans quel coin ?'},
+            {'role': 'candidate', 'text': 'Dans le secteur de Johnny.'},
+        ]
+        plan = plan_turn(history, {'facts': {'home': history[-1]['text']}}, 'fr')
+        self.assertNotIn('home', plan.facts)
+        self.assertIn('Jarny', plan.direct)
