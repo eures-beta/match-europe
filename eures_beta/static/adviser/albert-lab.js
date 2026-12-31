@@ -173,7 +173,7 @@
       pocketUrl = URL.createObjectURL(blob);
       const player = new Audio(pocketUrl);
       pocketAudio = player;
-      player.playbackRate = Number(get('rate').value) || 0.95;
+      player.playbackRate = Number(get('rate').value) || 1.0;
       player.onended = () => {
         if (generation !== speechGeneration) return;
         cancelPocket();
@@ -763,6 +763,7 @@
   voiceEngine.addEventListener('change', () => {
     stopVoice();
     voiceChoice.disabled = voiceEngine.value === 'pocket' || !synthesis;
+    if (voiceEngine.value === 'pocket' && get('rate').value === '0.95') get('rate').value = '1.00';
     get('sample').disabled = voiceEngine.value !== 'pocket' && !synthesis;
     get('rate').disabled = false;
   });
@@ -776,7 +777,11 @@
       return;
     }
     stopVoice();
-    speak(d.voiceSample, true);
+    const sample =
+      voiceEngine.value === 'pocket' && locale.toLowerCase().startsWith('fr')
+        ? 'Bonjour, on va regarder ensemble les possibilités dans la restauration. Vous cherchez plutôt près de chez vous ?'
+        : d.voiceSample;
+    speak(sample, true);
   });
   if (synthesis && window.SpeechSynthesisUtterance) {
     refreshVoices();

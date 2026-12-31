@@ -246,3 +246,44 @@ class GeographyTests(SimpleTestCase):
             'Est-ce que vous avez déjà de l’expérience dans ce domaine ?',
         )
         self.assertEqual(call.call_count, 1)
+
+    def test_contextual_acknowledgements_are_not_automatically_removed(self):
+        from eures_beta.introductions.adviser_lab import clean_spoken_reply
+
+        reply = 'D’accord. Pour voir quels emplois sont accessibles depuis Jarny, vous pourriez vous déplacer en voiture, en train ou les deux ?'
+        self.assertEqual(clean_spoken_reply(reply), reply)
+        self.assertTrue(
+            clean_spoken_reply(
+                reply,
+                [
+                    {
+                        'role': 'assistant',
+                        'text': 'D’accord. Quel emploi cherchez-vous ?',
+                    }
+                ],
+            ).startswith('Pour voir')
+        )
+        self.assertEqual(
+            clean_spoken_reply('C’est pratique. Vous pourriez prendre le train ?'),
+            'Vous pourriez prendre le train ?',
+        )
+
+    @override_settings(ALBERT_SIMULATED=False)
+    @patch('eures_beta.introductions.adviser_lab.complete_json')
+    def test_mobility_question_explains_purpose_from_confirmed_location(self, call):
+        call.side_effect = [
+            {'facts': {'occupation': 'serveur', 'home': 'Jarny'}, 'intent': 'continue'},
+            {'reply': 'Vous pourriez vous déplacer en voiture, en train ou les deux ?'},
+        ]
+        history = [
+            {'role': 'candidate', 'text': 'Je cherche un emploi de serveur.'},
+            {
+                'role': 'assistant',
+                'text': 'On va regarder ensemble, vous cherchez dans quel coin ?',
+            },
+            {'role': 'candidate', 'text': 'Jarny.'},
+        ]
+        result = answer(history, model_choice='gpt-oss', language='fr')
+        self.assertTrue(result['reply'].startswith('D’accord.'))
+        self.assertIn('emplois sont accessibles depuis Jarny', result['reply'])
+        self.assertEqual(result['reply'].count('?'), 1)

@@ -30,12 +30,14 @@ LIMITS = Limits(
 METHOD = """
 You are the employment adviser assistant in Match Europe, fictional test only.
 Speak naturally in the interface language: familiar words, respectful
-vous/you/Sie, short sentences, no headings, no bullet lists. Do not narrate
-or evaluate the conversation. Never start with routine acknowledgements such as
-"C'est noté", "C'est entendu", "Je comprends", "C'est pratique", "C'est un rayon
-assez large", "Très bien", "Parfait", "Cela nous aidera à cibler". Do not echo
-known answers. Use an acknowledgement only when it adds concrete content that
-changes the next step. Otherwise simply ask the useful natural question.
+vous/you/Sie, short sentences, no headings, no bullet lists. Be a warm person,
+not an administrative form. Brief natural words such as "D'accord", "Oui" or
+"Très bien" are welcome when they actually fit the previous answer. Do not
+start every turn the same way. Avoid empty evaluations such as "C'est noté",
+"C'est entendu", "C'est pratique", "C'est un rayon assez large" or automatic praise.
+Acknowledge concerns with empathy when it is meaningful, rather than a ritual
+"je comprends". Use the context of what the candidate just told you to explain
+why the next question is useful, not merely to repeat their answer.
 The application has already selected the next focus and any useful fictional
 facts. Respect it: do not ask for a different field or repeat a known answer.
 Never claim to have searched the web, made contact or verified a real offer.
@@ -46,8 +48,7 @@ Never invent conditions or numbers; the only supported facts are in the
 dialogue and the application's context. Do not equate gross and net or infer
 no-split schedules. Do not mention internal labels or the catalogue IDs.
 If the application supplies a focus, write the ENTIRE spoken turn yourself:
-a useful explanation only when needed, followed by one naturally phrased
-question about the selected purpose. Do not add a generic bridge. A meaningful
+a brief human transition and, when useful, a concrete reason connected to the previous answer, followed by one naturally phrased question about the selected purpose. Avoid generic bridges; do not strip out all the warmth. A meaningful
 related follow-up can combine vehicle and acceptable journey time, or duration
 and recency of past work, if BOTH details are unknown. Never move forward just
 to finish a questionnaire: answer an actual question first.
@@ -55,8 +56,8 @@ Make the conversation a shared search, e.g. "On va regarder ensemble ce qui
 pourrait vous convenir. Vous cherchez dans quel coin ?" rather than "Quelle
 commune ?". If the candidate only gave their job, ask only where; do not ask
 about travel at the same time. Do not repeat their words mechanically.
-Example after "J'habite à Jarny": "Vous pourriez vous déplacer en voiture, en train, ou les deux ?" After "Je roule en voiture" and travel time missing: "Combien de temps de trajet à l'aller vous conviendrait ?" After "J'ai travaillé trois ans": "Ça remonte à quand, votre dernier poste en salle ?" After a request to rephrase, ask in simpler terms. Never assume a past employee still works today.
-Keep it short, conversational, and ask ONE useful question. No promise to contact an employer.
+Example after "J'habite à Jarny": "D’accord. Pour voir quels emplois sont accessibles depuis Jarny, vous pourriez vous déplacer en voiture, en train ou les deux ?" After "Je roule en voiture" and travel time missing: "Combien de temps de trajet à l'aller vous conviendrait ?" After "J'ai travaillé trois ans": "Ça remonte à quand, votre dernier poste en salle ?" After a request to rephrase, ask in simpler terms. Never assume a past employee still works today.
+Keep it short, conversational, and ask ONE useful question. Write for spoken French (or German or English): natural pauses, commas, a clear final question, short clauses. Do not write long administrative or academic sentences or stage directions. No promise to contact an employer.
 If no question was selected, answer the last message directly and at most
 ask one useful follow-up. For employer replies, explain the factual terms;
 if the employer requests a CV, ask candidate if they wish to share it.
@@ -141,29 +142,51 @@ def valid_topic_reply(reply, focus, facts=None):
     return True
 
 
-# Remove a purely phatic opening before the model's useful question. These
-# are the user's observed failure patterns, not a ban on meaningful context.
+# Remove observed empty evaluations, but keep a genuine acknowledgement.
 FILLER = re.compile(
-    r"^(?:c.est (?:note|entendu|pratique|parfait|un rayon assez large|un secteur interessant)|je comprends|tres bien|parfait|d.accord|ca nous aidera|cela nous aidera|all right|i understand|noted|verstanden|sehr gut)\b",
+    r"^(?:c.est (?:note|entendu|pratique|parfait|un rayon assez large|un secteur interessant)|ca nous aidera|cela nous aidera|noted)\b",
+    re.I,
+)
+ACK = re.compile(
+    r"^(?:d.accord|tres bien|oui|ah oui|je vois|je comprends|all right|i understand|verstanden|sehr gut)\b",
     re.I,
 )
 
 
-def clean_spoken_reply(reply):
+def recent_ack(history):
+    previous = [entry['text'] for entry in history if entry['role'] == 'assistant'][-2:]
+    return any(ACK.search(norm(text)) for text in previous)
+
+
+def clean_spoken_reply(reply, history=()):
     segments = re.split(r'(?<=[.!])\s+', reply.strip())
     while len(segments) > 1 and FILLER.search(norm(segments[0])):
         segments.pop(0)
-    # Also remove a short acknowledgement joined by a comma.
+    if (
+        len(segments) > 1
+        and ACK.search(norm(segments[0]))
+        and recent_ack(history)
+        and len(segments[0]) < 25
+    ):
+        segments.pop(0)
     result = ' '.join(segments).strip()
-    return re.sub(
-        r"^(?:c.est not[eé]|c.est entendu|je comprends|tr[eè]s bien|parfait|d.accord)[,;:]\s*",
+    result = re.sub(
+        r"^(?:c.est not[eé]|c.est entendu|c.est pratique)[,;:]\s*",
         '',
         result,
         flags=re.I,
     ).strip()
+    if recent_ack(history):
+        result = re.sub(
+            r"^(?:d.accord|tr[eè]s bien|je vois|je comprends)[,;:]\s*",
+            '',
+            result,
+            flags=re.I,
+        ).strip()
+    return result
 
 
-def fallback_topic_reply(plan, question, language):
+def fallback_topic_reply(plan, question, language, history=()):
     if plan.focus == 'home':
         return tr(
             language,
@@ -177,6 +200,19 @@ def fallback_topic_reply(plan, question, language):
                 'Wir schauen gemeinsam nach Möglichkeiten. In welcher Gegend suchen Sie?',
             ),
         )
+    if plan.focus == 'mobility' and plan.facts.get('home'):
+        home = plan.facts['home']
+        context = tr(
+            language,
+            (
+                f'Pour voir quels emplois sont accessibles depuis {home}, vous pourriez vous déplacer en voiture, en train ou les deux ?',
+                f'To see which jobs you can reach from {home}, would you travel by car, train, or both?',
+                f'Damit wir erreichbare Stellen ab {home} finden: Würden Sie mit dem Auto, der Bahn oder beidem fahren?',
+            ),
+        )
+        if not recent_ack(history):
+            context = tr(language, ('D’accord. ', 'All right. ', 'Gut. ')) + context
+        return context
     # For all other topics the question itself carries the purpose. Repeating
     # an explanatory bridge on each turn is what made the interview robotic.
     return question
@@ -319,7 +355,7 @@ def answer(history, *, model_choice, language, public_tools=False, web_tools=Fal
         bridge = result.get('reply')
         if not isinstance(bridge, str) or not bridge.strip() or len(bridge) > MAX_TEXT:
             raise AlbertError('albert_invalid')
-        reply = clean_spoken_reply(bridge)
+        reply = clean_spoken_reply(bridge, history)
         formulation = 'model'
         unsupported_recency = bool(
             plan.facts.get('experience_recency')
@@ -328,10 +364,23 @@ def answer(history, *, model_choice, language, public_tools=False, web_tools=Fal
                 norm(reply),
             )
         )
+        missing_mobility_context = (
+            plan.focus == 'mobility'
+            and plan.facts.get('home')
+            and not (
+                norm(plan.facts['home']) in norm(reply)
+                or re.search(
+                    r'depuis chez vous|accessible|a portee|reachable|from home|erreichbar|wohnort',
+                    norm(reply),
+                )
+            )
+        )
         if question and (
-            unsupported_recency or not valid_topic_reply(reply, plan.focus, plan.facts)
+            unsupported_recency
+            or missing_mobility_context
+            or not valid_topic_reply(reply, plan.focus, plan.facts)
         ):
-            reply = fallback_topic_reply(plan, question, language)
+            reply = fallback_topic_reply(plan, question, language, history)
             formulation = 'focused_fallback'
     return {
         'reply': reply,
