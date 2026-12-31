@@ -10905,3 +10905,39 @@ msgstr "Envoyer la réponse fictive"
 #: eures_beta/templates/adviser/albert_lab.html
 msgid "Invalid test message."
 msgstr "Message de test invalide."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "On-device voice"
+msgstr "Voix de l’appareil"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Browser online voice"
+msgstr "Voix en ligne du navigateur"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Automatic voice"
+msgstr "Voix automatique"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Hello, we will look at job opportunities together. Which type of work are you looking for?"
+msgstr "Bonjour, on va regarder ensemble les possibilités d’emploi. Quel type de travail recherchez-vous ?"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Voice choice and speaking speed"
+msgstr "Choisir la voix et le débit"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Browser voice"
+msgstr "Voix du navigateur"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Speaking speed"
+msgstr "Débit de parole"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Listen to sample"
+msgstr "Écouter un extrait"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Available voices depend on your device. Enhanced voices may sound more natural. Online voices use the browser provider; fictional data only."
+msgstr "Les voix disponibles dépendent de votre appareil. Certaines voix améliorées peuvent sembler plus naturelles. Les voix en ligne utilisent le fournisseur du navigateur ; données fictives uniquement."

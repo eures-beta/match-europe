@@ -10905,3 +10905,39 @@ msgstr "Fiktive Antwort senden"
 #: eures_beta/templates/adviser/albert_lab.html
 msgid "Invalid test message."
 msgstr "Ungültige Testnachricht."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "On-device voice"
+msgstr "Lokale Stimme"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Browser online voice"
+msgstr "Online-Stimme des Browsers"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Automatic voice"
+msgstr "Automatische Stimme"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Hello, we will look at job opportunities together. Which type of work are you looking for?"
+msgstr "Guten Tag, wir schauen gemeinsam nach Arbeitsmöglichkeiten. Welche Art von Arbeit suchen Sie?"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Voice choice and speaking speed"
+msgstr "Stimme und Sprechgeschwindigkeit auswählen"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Browser voice"
+msgstr "Browser-Stimme"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Speaking speed"
+msgstr "Sprechgeschwindigkeit"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Listen to sample"
+msgstr "Hörprobe abspielen"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Available voices depend on your device. Enhanced voices may sound more natural. Online voices use the browser provider; fictional data only."
+msgstr "Verfügbare Stimmen hängen vom Gerät ab. Verbesserte Stimmen können natürlicher klingen. Online-Stimmen nutzen den Browseranbieter; nur fiktive Daten."

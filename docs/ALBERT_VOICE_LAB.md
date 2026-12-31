@@ -18,6 +18,11 @@ qui peut recourir à des services en ligne. Ne jamais saisir de données réelle
    texte reconnu avant envoi ; les options lecture et mains libres permettent
    de poursuivre à voix haute. Utiliser Chrome ou Safari. Les autorisations
    et la compatibilité dépendent du navigateur. Le texte reste disponible.
+   Déplier « Choisir la voix et le débit » pour comparer les voix disponibles
+   sur l'appareil à l'aide d'un extrait. Les voix locales améliorées sont
+   préférées en mode automatique si elles sont exposées par le navigateur ;
+   une voix en ligne est un choix explicite. Ce n'est pas une nouvelle API
+   de synthèse neuronale.
 3. Jouer un serveur près de Jarny (trois ans d'expérience, dernière expérience
    il y a deux ans, sans coupures, 2 000 € nets, voiture/train une heure).
    Vérifier naturel, précision des questions, ouverture transfrontalière et
@@ -31,7 +36,12 @@ qui peut recourir à des services en ligne. Ne jamais saisir de données réelle
    Les montants, entreprises et trajets du catalogue sont des hypothèses
    d'évaluation, pas des offres/droits réels ni des recherches en ligne.
    Vérifier qu'Albert distingue faits, hypothèses et inconnus.
-6. Recommencer avec l'autre modèle. Observer le temps de réponse HTTP affiché,
+6. Recommencer avec l'autre modèle. Le référentiel d'entretien privilégie une
+   information ou une piste concrète, une seule question si nécessaire, et
+   évite le questionnaire. Le montant net illustratif de cette offre n'est
+   fourni au modèle qu'après les conditions fictives correspondantes de
+   l'employeur. Le repère 40 h est distinct de toute offre.
+    Observer le temps de réponse HTTP affiché,
    le ton, les oublis, le nombre de relances, les erreurs et la durée vocale.
 
 La limite par worker (six appels/minute et 180/heure) protège la recette

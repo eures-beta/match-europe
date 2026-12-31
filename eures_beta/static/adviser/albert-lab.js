@@ -9,6 +9,8 @@
   const consent = get('consent');
   const voice = get('voice');
   const auto = get('auto');
+  const voiceChoice = get('voice-choice');
+  let availableVoices = [];
   const mic = get('mic');
   const synthesis = window.speechSynthesis;
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -48,19 +50,61 @@
     if (synthesis) synthesis.cancel();
   }
 
-  function speak(text) {
-    if (!voice.checked || !synthesis || !window.SpeechSynthesisUtterance) return;
+  function voiceQuality(v) {
+    // Voice names vary by OS; this is a preference, not a quality guarantee.
+    return (
+      (v.localService ? 100 : 0) +
+      (/premium|enhanced|natural|neural|amélior|siri/i.test(v.name) ? 20 : 0) +
+      (v.lang === speechLocale ? 5 : 0) +
+      (v.default ? 1 : 0)
+    );
+  }
+
+  function refreshVoices() {
+    if (!synthesis) return;
+    const previous = voiceChoice.value;
+    availableVoices = synthesis
+      .getVoices()
+      .filter((v) => v.lang.toLowerCase().split(/[-_]/)[0] === locale.toLowerCase().split('-')[0])
+      .sort((a, b) => voiceQuality(b) - voiceQuality(a));
+    const automatic = document.createElement('option');
+    automatic.value = '';
+    automatic.textContent = d.voiceDefault;
+    voiceChoice.replaceChildren(automatic);
+    for (const v of availableVoices) {
+      const option = document.createElement('option');
+      option.value = v.voiceURI;
+      option.textContent = v.name + ' · ' + (v.localService ? d.voiceLocal : d.voiceOnline);
+      voiceChoice.append(option);
+    }
+    if (availableVoices.some((v) => v.voiceURI === previous)) voiceChoice.value = previous;
+  }
+
+  function speak(text, preview = false) {
+    if (!preview && !voice.checked) return;
+    if (!synthesis || !window.SpeechSynthesisUtterance) {
+      status.textContent = d.speechError;
+      return;
+    }
     if (recognition && listening) recognition.abort();
     const generation = ++speechGeneration;
     synthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = speechLocale;
-    // Prefer a local voice to avoid sending synthesized words to another provider.
-    const options = synthesis.getVoices();
-    const local = options.find((v) => v.localService && v.lang.startsWith(locale));
-    if (local) utterance.voice = local;
+    refreshVoices();
+    const chosen = availableVoices.find((v) => v.voiceURI === voiceChoice.value);
+    const local = availableVoices.find((v) => v.localService);
+    // Remote voices are selectable, but never preferred automatically over local.
+    if (chosen || local) utterance.voice = chosen || local;
+    utterance.rate = Number(get('rate').value) || 0.95;
     utterance.onend = () => {
-      if (generation === speechGeneration && auto.checked && autoActive && !document.hidden) {
+      if (
+        !preview &&
+        generation === speechGeneration &&
+        auto.checked &&
+        autoActive &&
+        !document.hidden
+      ) {
         startListening();
       }
     };
@@ -239,6 +283,22 @@
     }
   });
   get('stop').addEventListener('click', stopVoice);
+  get('sample').addEventListener('click', () => {
+    if (!consent.checked) {
+      consent.reportValidity();
+      return;
+    }
+    stopVoice();
+    speak(d.voiceSample, true);
+  });
+  if (synthesis && window.SpeechSynthesisUtterance) {
+    refreshVoices();
+    synthesis.addEventListener('voiceschanged', refreshVoices);
+  } else {
+    voiceChoice.disabled = true;
+    get('rate').disabled = true;
+    get('sample').disabled = true;
+  }
   get('reset').addEventListener('click', reset);
   consent.addEventListener('change', () => {
     if (!consent.checked) stopVoice();

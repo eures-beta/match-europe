@@ -56,6 +56,8 @@ class AdviserLabTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'adviser/albert_lab.html')
         self.assertContains(response, 'data-endpoint')
+        self.assertContains(response, 'lab-voice-choice')
+        self.assertContains(response, 'lab-sample')
         self.assertIn('no-store', response['Cache-Control'])
 
     @patch('eures_beta.introductions.adviser_lab.complete_json')
@@ -79,6 +81,35 @@ class AdviserLabTests(TestCase):
         response = self.send()
         self.assertEqual(response.status_code, 200)
         self.assertIn('[employer] 18h-minuit', call.call_args.args[0][-1]['content'])
+
+    @patch('eures_beta.introductions.adviser_lab.complete_json')
+    def test_financial_estimate_requires_actual_employer_terms(self, call):
+        call.return_value = {'reply': 'Le salaire est inconnu.', 'employer_draft': ''}
+        history = [
+            {'role': 'candidate', 'text': 'Combien pourrais-je gagner ?'},
+            {'role': 'assistant', 'text': 'Demandons les conditions.'},
+            {'role': 'draft', 'text': 'Le candidat demande 2500 euros brut pour 30 h.'},
+            {
+                'role': 'employer',
+                'text': 'Le salaire et les horaires restent inconnus.',
+            },
+        ]
+        answer(history, model_choice='gpt-oss', language='fr')
+        self.assertNotIn(
+            'illustrative net\nestimate 2200', call.call_args.args[0][0]['content']
+        )
+        history += [
+            {'role': 'assistant', 'text': 'Les conditions sont encore inconnues.'},
+            {'role': 'employer', 'text': '30 heures, 2 500 euros brut par mois.'},
+        ]
+        answer(history, model_choice='gpt-oss', language='fr')
+        self.assertIn('estimate 2200 EUR/month', call.call_args.args[0][0]['content'])
+        history += [
+            {'role': 'assistant', 'text': 'Merci pour la précision.'},
+            {'role': 'candidate', 'text': 'Combien me reste-t-il ?'},
+        ]
+        answer(history, model_choice='gpt-oss', language='fr')
+        self.assertIn('estimate 2200 EUR/month', call.call_args.args[0][0]['content'])
 
     @patch('eures_beta.introductions.adviser_lab.complete_json')
     def test_no_access_without_role_and_fictional_environment(self, call):
