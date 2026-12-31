@@ -12,6 +12,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from eures_beta.integrations.albert import AlbertError
+from eures_beta.integrations.albert_audio import MAX_WAV_BYTES, transcribe_wav
 from eures_beta.introductions.adviser_lab import answer
 from eures_beta.users.test_accounts import prepared_user
 from eures_beta.www.accounts.test_accounts import require_test_environment
@@ -23,6 +24,9 @@ _lock = threading.Lock()
 _calls = []
 MAX_CALLS_PER_MINUTE = 5
 MAX_CALLS_PER_HOUR = 90
+_audio_calls = []
+MAX_AUDIO_CALLS_PER_MINUTE = 8
+MAX_AUDIO_CALLS_PER_HOUR = 120
 
 
 def authorize(request):
@@ -93,6 +97,50 @@ def turn(request):
         code = exc.code
         return JsonResponse(
             {'error': _('Albert did not return a usable reply.'), 'code': code},
+            status=502,
+        )
+    return JsonResponse(result)
+
+
+@never_cache
+@require_POST
+def transcribe(request):
+    authorize(request)
+    if not settings.ALBERT_API_KEY or settings.ALBERT_SIMULATED:
+        return JsonResponse(
+            {'error': _('Albert is not configured for real calls.')}, status=503
+        )
+    try:
+        # Raw bounded WAV only; no form file, no storage, no logging of audio.
+        size = int(request.META.get('CONTENT_LENGTH') or 0)
+        if (
+            request.content_type != 'audio/wav'
+            or request.headers.get('X-Lab-Fictional') != '1'
+            or not 44 <= size <= MAX_WAV_BYTES
+        ):
+            raise ValueError
+        payload = request.body
+        if len(payload) != size:
+            raise ValueError
+        now = time.monotonic()
+        with _lock:
+            _audio_calls[:] = [stamp for stamp in _audio_calls if now - stamp < 3600]
+            if (
+                len(_audio_calls) >= MAX_AUDIO_CALLS_PER_HOUR
+                or sum(now - stamp < 60 for stamp in _audio_calls)
+                >= MAX_AUDIO_CALLS_PER_MINUTE
+            ):
+                return JsonResponse(
+                    {'error': _('Test limit reached. Try again in a minute.')},
+                    status=429,
+                )
+            _audio_calls.append(now)
+        result = transcribe_wav(payload, language=request.LANGUAGE_CODE)
+    except (ValueError, TypeError):
+        return JsonResponse({'error': _('Invalid test audio.')}, status=400)
+    except AlbertError as exc:
+        return JsonResponse(
+            {'error': _('Albert could not transcribe this audio.'), 'code': exc.code},
             status=502,
         )
     return JsonResponse(result)

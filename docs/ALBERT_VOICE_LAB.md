@@ -6,18 +6,25 @@ Il utilise exclusivement un compte conseiller fictif dans une base de recette
 ou locale, avec envoi réel d'e-mails désactivé. Aucun modèle et aucune migration.
 Le texte fictif saisi est envoyé à Albert API avec le transport partagé.
 La conversation est conservée uniquement dans la mémoire de l'onglet. La
-reconnaissance et la synthèse vocales utilisent les capacités du navigateur,
-qui peut recourir à des services en ligne. Ne jamais saisir de données réelles.
+reconnaissance vocale propose Whisper Large V3 via Albert API (option par
+défaut), et la reconnaissance du navigateur pour comparaison. La synthèse
+vocale reste celle du navigateur. Les prises de parole de 25 secondes maximum
+sont encodées côté client en WAV mono 16 kHz, transcrites via Django avec
+la configuration Albert existante, et ne sont pas stockées par Match Europe.
+Ne jamais saisir de données réelles.
 
 ## Tester
 
 1. Sur la recette HTTPS, ouvrir `/adviser/albert-lab/`. Si nécessaire, choisir
    « Laboratoire vocal Albert » dans le sélecteur de comptes de démonstration.
 2. Choisir GPT-OSS 120B ou le modèle configuré. Confirmer l'usage de données
-   fictives, puis écrire ou parler. Le microphone seul permet de vérifier le
-   texte reconnu avant envoi ; les options lecture et mains libres permettent
-   de poursuivre à voix haute. Utiliser Chrome ou Safari. Les autorisations
-   et la compatibilité dépendent du navigateur. Le texte reste disponible.
+   fictives, puis écrire ou parler. Avec Whisper, cliquer sur Microphone pour
+   enregistrer une prise de parole puis cliquer à nouveau pour terminer.
+   En mains libres, une pause déclenche automatiquement la transcription
+   puis l'envoi du texte ; sinon, relire et corriger le texte avant envoi.
+   Le bouton d'arrêt annule l'enregistrement ou l'envoi audio en cours.
+   Utiliser Chrome ou Safari sur HTTPS. Les autorisations et compatibilités
+   dépendent du navigateur ; le texte reste disponible.
    Déplier « Choisir la voix et le débit » pour comparer les voix disponibles
    sur l'appareil à l'aide d'un extrait. Les voix locales améliorées sont
    préférées en mode automatique si elles sont exposées par le navigateur ;
@@ -45,12 +52,15 @@ qui peut recourir à des services en ligne. Ne jamais saisir de données réelle
    le ton, les oublis, le nombre de relances, les erreurs et la durée vocale.
 
 La limite par worker (cinq tours/minute et 90/heure, au plus deux appels
-modèle par tour) protège la recette partagée. La fermeture de l'onglet efface les messages locaux et interrompt
+modèle par tour) protège la recette partagée. La transcription a une limite
+indépendante de huit appels/minute et 120/heure. La fermeture de l'onglet efface les messages locaux et interrompt
 l'écoute. Les outils de catalogue, trajet et revenu du jeu de test sont déterministes.
 Albert extrait des citations des réponses du candidat ; Match Europe ne retient
 que des citations présentes dans l’historique, choisit le prochain critère utile,
 calcule les estimations et produit le brouillon anonyme sur accord explicite.
-Le modèle formule la transition, une seule question est ajoutée par l’application.
+Le modèle formule toute la réponse à partir du sujet de question choisi ;
+une validation du sujet et du nombre de questions déclenche un repli bref
+si la formulation s'écarte de cet objectif.
 Déplier « Ce que Match Europe a retenu et vérifié » pour observer les éléments
 retenus et l’outil choisi. Une question directe de trajet interrompt la collecte.
 Pas de recherche en temps réel, de rendez-vous, de matching ou de messagerie
@@ -58,3 +68,6 @@ connecté au laboratoire ; aucune candidature réelle. Le test porte sur le rais
 la conversation, pas encore sur la fiabilité des données temps réel.
 
 Tests ciblés : `make test TESTS=tests.introductions.test_adviser_lab`.
+
+Contrat d'API audio : [documentation Albert](https://albert.api.etalab.gouv.fr/reference),
+`/v1/audio/transcriptions`, modèle `openai/whisper-large-v3`, WAV, JSON.

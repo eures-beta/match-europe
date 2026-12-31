@@ -58,6 +58,8 @@ class AdviserLabTests(TestCase):
         self.assertContains(response, 'data-endpoint')
         self.assertContains(response, 'lab-voice-choice')
         self.assertContains(response, 'lab-sample')
+        self.assertContains(response, 'lab-asr')
+        self.assertContains(response, 'data-transcribe-endpoint')
         self.assertIn('no-store', response['Cache-Control'])
 
     @patch('eures_beta.introductions.adviser_lab.complete_json')
@@ -186,6 +188,29 @@ class AdviserLabTests(TestCase):
         self.assertEqual(data['context']['focus'], 'mobility')
         self.assertEqual(data['reply'].count('?'), 1)
         self.assertIn('voiture', data['reply'])
+
+    @patch('eures_beta.introductions.adviser_lab.complete_json')
+    def test_natural_full_reply_is_retained_if_it_asks_selected_topic(self, call):
+        natural = 'On va regarder ensemble les possibilités dans la restauration. Vous cherchez dans quel coin ?'
+        call.side_effect = [
+            {'facts': {'occupation': 'serveur'}, 'intent': 'continue'},
+            {'reply': natural},
+        ]
+        data = self.send().json()
+        self.assertEqual(data['reply'], natural)
+        self.assertEqual(data['context']['formulation'], 'model')
+
+    @patch('eures_beta.introductions.adviser_lab.complete_json')
+    def test_ambiguous_transcript_is_clarified(self, call):
+        call.return_value = {'facts': {'occupation': 'serveur'}, 'intent': 'continue'}
+        result = answer(
+            [{'role': 'candidate', 'text': "J'ai un emploi de serveur."}],
+            model_choice='gpt-oss',
+            language='fr',
+        )
+        self.assertIn('déjà en poste', result['reply'])
+        self.assertEqual(result['reply'].count('?'), 1)
+        self.assertEqual(call.call_count, 1)
 
     @patch('eures_beta.introductions.adviser_lab.complete_json')
     def test_no_access_without_role_and_fictional_environment(self, call):

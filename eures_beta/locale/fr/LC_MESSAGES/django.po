@@ -10981,3 +10981,55 @@ msgstr "Réponse fictive de l’employeur"
 #: eures_beta/templates/adviser/albert_lab.html
 msgid "What Match Europe has retained and checked"
 msgstr "Ce que Match Europe a retenu et vérifié"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "The language model is real. Offers, financial estimates and employer exchanges are fictional. No applications or emails are sent. Use fictional information only. When using Whisper, short microphone recordings are sent to Albert for transcription and are not saved by Match Europe. Browser voice synthesis and optional browser recognition may use online services."
+msgstr "Le modèle de langage est réel. Les offres, estimations financières et échanges avec les employeurs sont fictifs. Aucun envoi de candidature ou de mail. Utilisez uniquement des informations fictives. Avec Whisper, de courts enregistrements du micro sont envoyés à Albert pour transcription et ne sont pas conservés par Match Europe. La synthèse vocale et la reconnaissance facultative du navigateur peuvent utiliser des services en ligne."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Recording — speak now"
+msgstr "Enregistrement — parlez maintenant"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Whisper is transcribing…"
+msgstr "Whisper transcrit…"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Transcript ready. You can correct it before sending."
+msgstr "Transcription prête. Vous pouvez la corriger avant l’envoi."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "No speech detected. Try again."
+msgstr "Aucune parole détectée. Réessayez."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Microphone recording unavailable. Check your permission or type your answer."
+msgstr "Enregistrement du micro indisponible. Vérifiez son autorisation ou écrivez votre réponse."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Speech recognition"
+msgstr "Reconnaissance de la parole"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Whisper (Albert API)"
+msgstr "Whisper (Albert API)"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Browser recognition (comparison)"
+msgstr "Reconnaissance du navigateur (comparaison)"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "With Whisper, click Microphone to speak and click again to finish. Hands-free mode finishes a turn after silence; otherwise you can review the transcript before sending."
+msgstr "Avec Whisper, cliquez sur Microphone pour parler, puis de nouveau pour terminer. En mode mains libres, une pause termine la prise de parole ; sinon, vous pouvez relire la transcription avant l’envoi."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Invalid test audio."
+msgstr "Audio de test invalide."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Albert could not transcribe this audio."
+msgstr "Albert n’a pas pu transcrire cet audio."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Microphone stopped."
+msgstr "Microphone arrêté."

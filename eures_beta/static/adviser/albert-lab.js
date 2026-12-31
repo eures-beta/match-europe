@@ -14,6 +14,19 @@
   const mic = get('mic');
   const synthesis = window.speechSynthesis;
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  const asr = get('asr');
+  const whisperSupported = Boolean(
+    navigator.mediaDevices &&
+    navigator.mediaDevices.getUserMedia &&
+    AudioContext &&
+    window.AudioWorkletNode,
+  );
+  let recording = null;
+  let capturePending = false;
+  let transcribing = false;
+  let captureGeneration = 0;
+  let asrController = null;
   let recognition = null;
   let history = [];
   let busy = false;
@@ -43,11 +56,36 @@
     chat.scrollTop = chat.scrollHeight;
   }
 
+  function releaseRecording() {
+    const previous = recording;
+    recording = null;
+    if (!previous) return null;
+    clearTimeout(previous.timer);
+    previous.node.port.onmessage = null;
+    previous.source.disconnect();
+    previous.node.disconnect();
+    previous.mute.disconnect();
+    previous.stream.getTracks().forEach((track) => track.stop());
+    previous.context.close().catch(() => {});
+    return previous;
+  }
+
   function stopVoice() {
+    const active = listening || capturePending || transcribing;
     autoActive = false;
+    captureGeneration++;
+    capturePending = false;
+    transcribing = false;
+    if (asrController) asrController.abort();
+    asrController = null;
+    releaseRecording();
+    listening = false;
+    mic.textContent = d.micOff;
+    if (active) status.textContent = d.stopped;
     speechGeneration++;
     if (recognition) recognition.abort();
     if (synthesis) synthesis.cancel();
+    controls();
   }
 
   function voiceQuality(v) {
@@ -87,6 +125,11 @@
       return;
     }
     if (recognition && listening) recognition.abort();
+    if (recording) {
+      releaseRecording();
+      listening = false;
+      mic.textContent = d.micOff;
+    }
     const generation = ++speechGeneration;
     synthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
@@ -115,10 +158,15 @@
   }
 
   function controls() {
-    get('send').disabled = busy || !enabled;
+    get('send').disabled = busy || transcribing || capturePending || !enabled;
     get('reset').disabled = busy;
     get('model').disabled = modelLocked || busy;
-    mic.disabled = busy || !enabled || !Recognition;
+    mic.disabled =
+      busy ||
+      transcribing ||
+      capturePending ||
+      !enabled ||
+      (asr.value === 'whisper' ? !whisperSupported : !Recognition);
     get('approve').disabled = busy || !draft || !consent.checked;
     get('reply').querySelector('button').disabled = busy || !approved || !consent.checked;
   }
@@ -148,7 +196,8 @@
       consent.reportValidity();
       return false;
     }
-    if (busy || !enabled || !text || text.length > 1000) return false;
+    if (busy || transcribing || capturePending || !enabled || !text || text.length > 1000)
+      return false;
     if (history.length >= 46) {
       status.textContent = d.limit;
       return false;
@@ -218,7 +267,222 @@
     }
   }
 
+  // Convert the browser PCM to the documented mono 16 kHz, 16-bit WAV.
+  // Averaging each input interval reduces aliasing when downsampling.
+  function encodeWav(state) {
+    const rate = state.context.sampleRate;
+    const total = Math.min(state.frames, Math.floor(rate * 25));
+    const inputSamples = new Float32Array(total);
+    let offset = 0;
+    for (const block of state.blocks) {
+      const remaining = Math.min(block.length, total - offset);
+      if (remaining <= 0) break;
+      inputSamples.set(block.subarray(0, remaining), offset);
+      offset += remaining;
+    }
+    const size = Math.min(16000 * 25, Math.floor((offset * 16000) / rate));
+    const data = new ArrayBuffer(44 + size * 2);
+    const view = new DataView(data);
+    const write = (at, str) => [...str].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+    write(0, 'RIFF');
+    view.setUint32(4, data.byteLength - 8, true);
+    write(8, 'WAVE');
+    write(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, 16000, true);
+    view.setUint32(28, 32000, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    write(36, 'data');
+    view.setUint32(40, size * 2, true);
+    for (let i = 0; i < size; i++) {
+      const a = Math.floor((i * rate) / 16000);
+      const b = Math.min(offset, Math.max(a + 1, Math.floor(((i + 1) * rate) / 16000)));
+      let sum = 0;
+      for (let j = a; j < b; j++) sum += inputSamples[j];
+      const v = Math.max(-1, Math.min(1, sum / Math.max(1, b - a)));
+      view.setInt16(44 + i * 2, v < 0 ? v * 32768 : v * 32767, true);
+    }
+    return new Blob([data], { type: 'audio/wav' });
+  }
+
+  async function finishWhisper() {
+    const state = releaseRecording();
+    listening = false;
+    mic.textContent = d.micOff;
+    if (!state || !state.heard || state.frames < state.context.sampleRate / 5) {
+      autoActive = false;
+      status.textContent = d.noSpeech;
+      controls();
+      return;
+    }
+    if (!consent.checked || document.hidden) {
+      controls();
+      return;
+    }
+    const generation = captureGeneration;
+    transcribing = true;
+    asrController = new AbortController();
+    controls();
+    status.textContent = d.transcribing;
+    try {
+      const wav = encodeWav(state);
+      const csrf = get('form').querySelector('[name=csrfmiddlewaretoken]').value;
+      const response = await fetch(d.transcribeEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'audio/wav', 'X-CSRFToken': csrf, 'X-Lab-Fictional': '1' },
+        body: wav,
+        credentials: 'same-origin',
+        signal: asrController.signal,
+      });
+      const result = await response.json();
+      if (generation !== captureGeneration) return;
+      if (!response.ok) {
+        autoActive = false;
+        status.textContent = result.error + (result.code ? ' (' + result.code + ')' : '');
+        return;
+      }
+      input.value = result.text;
+      status.textContent = d.transcribed;
+    } catch (error) {
+      if (generation === captureGeneration) {
+        autoActive = false;
+        status.textContent = d.recordError;
+      }
+      return;
+    } finally {
+      if (generation === captureGeneration) {
+        asrController = null;
+        transcribing = false;
+        controls();
+      }
+    }
+    if (generation === captureGeneration && autoActive && auto.checked && !document.hidden) {
+      const sent = input.value;
+      if (await send('candidate', sent)) {
+        if (input.value === sent) input.value = '';
+      }
+    }
+  }
+
+  async function startWhisper() {
+    if (
+      !whisperSupported ||
+      busy ||
+      listening ||
+      capturePending ||
+      transcribing ||
+      !enabled ||
+      document.hidden
+    )
+      return;
+    if (!consent.checked) {
+      consent.reportValidity();
+      return;
+    }
+    if (synthesis) synthesis.cancel();
+    const generation = ++captureGeneration;
+    capturePending = true;
+    controls();
+    let stream = null;
+    let context = null;
+    try {
+      // No continuous or background recording: one turn per explicit tap
+      // or explicitly enabled hands-free restart after spoken reply.
+      context = new AudioContext();
+      await context.resume();
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          channelCount: 1,
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
+      if (generation !== captureGeneration || document.hidden || !consent.checked) {
+        stream.getTracks().forEach((track) => track.stop());
+        await context.close();
+        return;
+      }
+      await context.audioWorklet.addModule(d.workletUrl);
+      if (generation !== captureGeneration || document.hidden || !consent.checked) {
+        stream.getTracks().forEach((track) => track.stop());
+        await context.close();
+        return;
+      }
+      const source = context.createMediaStreamSource(stream);
+      const node = new AudioWorkletNode(context, 'albert-lab-capture');
+      const mute = context.createGain();
+      mute.gain.value = 0;
+      source.connect(node);
+      node.connect(mute);
+      mute.connect(context.destination);
+      const state = {
+        stream,
+        context,
+        source,
+        node,
+        mute,
+        blocks: [],
+        frames: 0,
+        heard: false,
+        lastLoud: 0,
+      };
+      recording = state;
+      listening = true;
+      capturePending = false;
+      mic.textContent = d.micStop;
+      status.textContent = d.recording;
+      controls();
+      node.port.onmessage = ({ data: block }) => {
+        if (recording !== state) return;
+        state.blocks.push(block);
+        state.frames += block.length;
+        let sum = 0;
+        for (const v of block) sum += v * v;
+        const rms = Math.sqrt(sum / block.length);
+        const elapsed = state.frames / context.sampleRate;
+        if (rms > 0.012) {
+          state.heard = true;
+          state.lastLoud = elapsed;
+        }
+        if (
+          elapsed >= 24.9 ||
+          (!state.heard && elapsed >= 10) ||
+          (autoActive &&
+            auto.checked &&
+            state.heard &&
+            elapsed - state.lastLoud >= 1.4 &&
+            elapsed >= 0.8)
+        ) {
+          finishWhisper();
+        }
+      };
+      state.timer = setTimeout(() => {
+        if (recording === state) finishWhisper();
+      }, 26000);
+    } catch (error) {
+      if (stream) stream.getTracks().forEach((track) => track.stop());
+      if (context && context.state !== 'closed') context.close().catch(() => {});
+      if (generation === captureGeneration) {
+        autoActive = false;
+        status.textContent = d.recordError;
+      }
+    } finally {
+      if (generation === captureGeneration) {
+        capturePending = false;
+        controls();
+      }
+    }
+  }
+
   function startListening() {
+    if (asr.value === 'whisper') {
+      startWhisper();
+      return;
+    }
     if (!Recognition || busy || listening || !enabled || document.hidden) return;
     if (!consent.checked) {
       consent.reportValidity();
@@ -294,13 +558,18 @@
   });
   mic.addEventListener('click', () => {
     if (listening) {
-      recognition.stop();
+      if (recording) finishWhisper();
+      else if (recognition) recognition.stop();
     } else {
       autoActive = auto.checked && voice.checked;
       startListening();
     }
   });
   get('stop').addEventListener('click', stopVoice);
+  asr.addEventListener('change', () => {
+    stopVoice();
+    controls();
+  });
   get('sample').addEventListener('click', () => {
     if (!consent.checked) {
       consent.reportValidity();
@@ -334,5 +603,5 @@
   });
   window.addEventListener('pagehide', stopVoice);
   reset();
-  if (!Recognition) status.textContent = d.micError;
+  if (!whisperSupported) status.textContent = d.recordError;
 })();

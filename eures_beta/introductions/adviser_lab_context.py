@@ -521,6 +521,27 @@ class Plan:
 
 def plan_turn(history, extracted, language):
     facts = evidence(history, extracted)
+    if (
+        history[-1]['role'] == 'candidate'
+        and len([entry for entry in history if entry['role'] == 'candidate']) == 1
+        and matches(r"\bj.ai (?:un )?emploi de\b", history[-1]['text'])
+        and not matches(r'cherche|recherche|souhaite', history[-1]['text'])
+    ):
+        return Plan(
+            'clarify',
+            None,
+            None,
+            facts,
+            {},
+            tr(
+                language,
+                (
+                    'Vous êtes déjà en poste et recherchez un autre emploi, c’est bien ça ?',
+                    'Are you already employed and looking for a new job?',
+                    'Sind Sie bereits beschäftigt und suchen eine neue Stelle?',
+                ),
+            ),
+        )
     action = intent(history, extracted)
     target = destination(history, extracted)
     if action == 'route':

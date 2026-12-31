@@ -7,6 +7,11 @@ from eures_beta.www.accounts import test_accounts as test_account_views
 urlpatterns = [
     path("adviser/albert-lab/", albert_lab.lab, name="adviser_albert_lab"),
     path("adviser/albert-lab/turn/", albert_lab.turn, name="adviser_albert_lab_turn"),
+    path(
+        "adviser/albert-lab/transcribe/",
+        albert_lab.transcribe,
+        name="adviser_albert_lab_transcribe",
+    ),
     path('adviser/qr-codes/', qr_codes.dashboard, name='partner_qr_codes'),
     path('adviser/qr-codes/<uuid:pk>.png', qr_codes.png, name='partner_qr_png'),
     path('q/<uuid:pk>/', qr_codes.scan, name='partner_qr_scan'),
