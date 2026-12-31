@@ -1,0 +1,9 @@
+# Référentiel LAU pour le laboratoire
+
+Source : Eurostat, [Local administrative units](https://ec.europa.eu/eurostat/web/nuts/local-administrative-units), [table LAU 2026 – NUTS 2024](https://ec.europa.eu/eurostat/documents/d/nuts/eu-27-lau-2026-nuts-2024), version partiellement validée, fichier créé le 22 septembre 2026 et actualisé le 18 novembre 2026 ; extraction le 31 décembre 2026. La table contient les codes de référence 2025 et les changements 2026. La couverture exacte est dans `coverage.json` : 105 225 unités locales dans les 32 feuilles pays disponibles, dont FR, BE, LU et NO. Ce ne sont pas nécessairement des communes administratives au sens national, et ce n'est pas un annuaire complet des hameaux, quartiers ou adresses.
+
+Transformations : lignes avec identifiant et nom, espaces retirés, noms nationaux et variantes latines, codes LAU et NUTS3, population si disponible. Les formes de recherche et index phonétiques sont dérivés ; aucune géométrie ni donnée personnelle. Les TSV publics sont versionnés en clair ; un index SQLite éphémère est construit localement par processus, jamais une copie de la base métier. Le code de région FRF31 correspond à Meurthe-et-Moselle dans la [nomenclature NUTS 2024](https://ec.europa.eu/eurostat/web/nuts) ; les libellés de quelques régions du pilote sont affichés, les autres ambiguïtés demandent une précision.
+
+Réutilisation des statistiques avec attribution conformément à la [notice Eurostat](https://ec.europa.eu/eurostat/help/copyright-notice). Les résultats approximatifs ne sont jamais des confirmations de lieu. Le laboratoire privilégie les localités du catalogue fictif uniquement comme indice de classement ; le candidat doit confirmer la suggestion.
+
+Reconstruction avec openpyxl (outil de construction seulement) : `python -m eures_beta.geography.build_lau <table officielle téléchargée>`. Les données sont utilisées en lecture seule, sans appel réseau au runtime.

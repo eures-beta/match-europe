@@ -41,6 +41,7 @@
              data-memory-label="{% translate 'Candidate facts retained' %}"
              data-tool-label="{% translate 'Test tool used' %}"
              data-tool-none="{% translate 'No tool needed' %}"
+             data-tool-location="{% translate 'Municipality reference and confirmation' %}"
              data-tool-route="{% translate 'Illustrative journey' %}"
              data-tool-income="{% translate 'Illustrative income calculation' %}"
              data-tool-catalogue="{% translate 'Fictional opportunities' %}"
@@ -126,7 +127,7 @@
              aria-label="{% translate 'Conversation' %}"
              tabindex="0"></div>
         <p id="lab-status" role="status" class="small mb-2"></p>
-        <p class="small text-body-secondary">{% translate "With Whisper, click Microphone to speak and click again to finish. Hands-free mode finishes a turn after silence; otherwise you can review the transcript before sending." %}</p>
+        <p class="small text-body-secondary">{% translate "With Whisper, click Microphone to speak and click again to finish. Hands-free mode allows pauses and resumes recording after the spoken reply. The microphone is muted between turns. Use Stop voice to release it, or review the transcript before sending." %}</p>
         <details id="lab-context" class="small mb-3" hidden>
           <summary>{% translate "What Match Europe has retained and checked" %}</summary>
           <p id="lab-tool" class="mt-2 mb-1"></p>

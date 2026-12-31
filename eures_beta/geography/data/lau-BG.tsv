@@ -1,0 +1,265 @@
+BG_BGS01	BG	BG341	Айтос	Aytos	24781
+BG_BGS04	BG	BG341	Бургас	Burgas	195912
+BG_BGS06	BG	BG341	Средец	Sredets	12711
+BG_BGS08	BG	BG341	Камено	Kameno	9236
+BG_BGS09	BG	BG341	Карнобат	Karnobat	19638
+BG_BGS12	BG	BG341	Малко Търново	Malko Tarnovo	2479
+BG_BGS13	BG	BG341	Царево	Tsarevo	8396
+BG_BGS15	BG	BG341	Несебър	Nesebar	36656
+BG_BGS17	BG	BG341	Поморие	Pomorie	27092
+BG_BGS18	BG	BG341	Руен	Ruen	25521
+BG_BGS21	BG	BG341	Созопол	Sozopol	12679
+BG_BGS23	BG	BG341	Сунгурларе	Sungurlare	10130
+BG_BGS27	BG	BG341	Приморско	Primorsko	6269
+BG_BLG01	BG	BG413	Банско	Bansko	13668
+BG_BLG02	BG	BG413	Белица	Belitsa	8807
+BG_BLG03	BG	BG413	Благоевград	Blagoevgrad	70708
+BG_BLG11	BG	BG413	Гоце Делчев	Gotse Delchev	28686
+BG_BLG13	BG	BG413	Гърмен	Garmen	14683
+BG_BLG28	BG	BG413	Кресна	Kresna	4201
+BG_BLG33	BG	BG413	Петрич	Petrich	45755
+BG_BLG37	BG	BG413	Разлог	Razlog	18306
+BG_BLG40	BG	BG413	Сандански	Sandanski	34243
+BG_BLG42	BG	BG413	Сатовча	Satovcha	12549
+BG_BLG44	BG	BG413	Симитли	Simitli	12457
+BG_BLG49	BG	BG413	Струмяни	Strumyani	4378
+BG_BLG52	BG	BG413	Хаджидимово	Hadzhidimovo	8203
+BG_BLG53	BG	BG413	Якоруда	Yakoruda	9000
+BG_DOB03	BG	BG332	Балчик	Balchik	16452
+BG_DOB12	BG	BG332	Генерал Тошево	General Toshevo	10471
+BG_DOB15	BG	BG332	Добрич-селска	Dobrich-selska	17039
+BG_DOB17	BG	BG332	Каварна	Kavarna	12627
+BG_DOB20	BG	BG332	Крушари	Krushari	3088
+BG_DOB27	BG	BG332	Тервел	Tervel	11892
+BG_DOB28	BG	BG332	Добрич	Dobrich	68573
+BG_DOB29	BG	BG332	Шабла	Shabla	3716
+BG_GAB05	BG	BG322	Габрово	Gabrovo	48879
+BG_GAB12	BG	BG322	Дряново	Dryanovo	7200
+BG_GAB29	BG	BG322	Севлиево	Sevlievo	28104
+BG_GAB35	BG	BG322	Трявна	Tryavna	8539
+BG_HKV09	BG	BG422	Димитровград	Dimitrovgrad	41858
+BG_HKV11	BG	BG422	Ивайловград	Ivaylovgrad	4811
+BG_HKV17	BG	BG422	Любимец	Lyubimets	8499
+BG_HKV18	BG	BG422	Маджарово	Madzharovo	1765
+BG_HKV19	BG	BG422	Минерални бани	Mineralni bani	5555
+BG_HKV28	BG	BG422	Свиленград	Svilengrad	19993
+BG_HKV29	BG	BG422	Симеоновград	Simeonovgrad	7359
+BG_HKV30	BG	BG422	Стамболово	Stambolovo	6651
+BG_HKV32	BG	BG422	Тополовград	Topolovgrad	8260
+BG_HKV33	BG	BG422	Харманли	Harmanli	22716
+BG_HKV34	BG	BG422	Хасково	Haskovo	78235
+BG_JAM03	BG	BG343	Болярово	Bolyarovo	2930
+BG_JAM07	BG	BG343	Елхово	Elhovo	12450
+BG_JAM22	BG	BG343	Стралджа	Straldzha	9998
+BG_JAM25	BG	BG343	Тунджа	Tundzha	20196
+BG_JAM26	BG	BG343	Ямбол	Yambol	58997
+BG_KNL04	BG	BG415	Бобов дол	Bobovdol	6208
+BG_KNL05	BG	BG415	Бобошево	Boboshevo	2145
+BG_KNL27	BG	BG415	Кочериново	Kocherinovo	3832
+BG_KNL29	BG	BG415	Кюстендил	Kyustendil	46391
+BG_KNL31	BG	BG415	Невестино	Nevestino	1636
+BG_KNL38	BG	BG415	Рила	Rila	2248
+BG_KNL41	BG	BG415	Сапарева баня	Sapareva banya	6238
+BG_KNL48	BG	BG415	Дупница	Dupnitsa	35547
+BG_KNL50	BG	BG415	Трекляно	Treklyano	495
+BG_KRZ02	BG	BG425	Ардино	Ardino	12201
+BG_KRZ08	BG	BG425	Джебел	Dzhebel	9290
+BG_KRZ14	BG	BG425	Кирково	Kirkovo	21769
+BG_KRZ15	BG	BG425	Крумовград	Krumovgrad	18280
+BG_KRZ16	BG	BG425	Кърджали	Kardzhali	67238
+BG_KRZ21	BG	BG425	Момчилград	Momchilgrad	15660
+BG_KRZ35	BG	BG425	Черноочене	Chernoochene	7590
+BG_LOV02	BG	BG315	Априлци	Apriltsi	2561
+BG_LOV17	BG	BG315	Летница	Letnitsa	3454
+BG_LOV18	BG	BG315	Ловеч	Lovech	35792
+BG_LOV19	BG	BG315	Луковит	Lukovit	15128
+BG_LOV33	BG	BG315	Тетевен	Teteven	16945
+BG_LOV34	BG	BG315	Троян	Troyan	25205
+BG_LOV36	BG	BG315	Угърчин	Ugarchin	4942
+BG_LOV38	BG	BG315	Ябланица	Yablanitsa	5419
+BG_MON02	BG	BG312	Берковица	Berkovitsa	13468
+BG_MON04	BG	BG312	Бойчиновци	Boychinovtsi	7274
+BG_MON07	BG	BG312	Брусарци	Brusartsi	3824
+BG_MON11	BG	BG312	Вълчедръм	Valchedram	7116
+BG_MON12	BG	BG312	Вършец	Varshets	6350
+BG_MON14	BG	BG312	Георги Дамяново	Georgi Damyanovo	1864
+BG_MON24	BG	BG312	Лом	Lom	19350
+BG_MON26	BG	BG312	Медковец	Medkovets	2936
+BG_MON29	BG	BG312	Монтана	Montana	42776
+BG_MON36	BG	BG312	Чипровци	Chiprovtsi	2618
+BG_MON38	BG	BG312	Якимово	Yakimovo	3394
+BG_PAZ03	BG	BG423	Батак	Batak	4564
+BG_PAZ04	BG	BG423	Белово	Belovo	6710
+BG_PAZ06	BG	BG423	Брацигово	Bratsigovo	6985
+BG_PAZ08	BG	BG423	Велинград	Velingrad	31928
+BG_PAZ14	BG	BG423	Лесичово	Lesichovo	4625
+BG_PAZ19	BG	BG423	Пазарджик	Pazardzhik	87766
+BG_PAZ20	BG	BG423	Панагюрище	Panagyurishte	20690
+BG_PAZ21	BG	BG423	Пещера	Peshtera	14163
+BG_PAZ24	BG	BG423	Ракитово	Rakitovo	14238
+BG_PAZ29	BG	BG423	Септември	Septemvri	20684
+BG_PAZ32	BG	BG423	Стрелча	Strelcha	4131
+BG_PAZ39	BG	BG423	Сърница	Sarnitsa	4692
+BG_PDV01	BG	BG421	Асеновград	Asenovgrad	56647
+BG_PDV07	BG	BG421	Брезово	Brezovo	5779
+BG_PDV12	BG	BG421	Калояново	Kaloyanovo	10102
+BG_PDV13	BG	BG421	Карлово	Karlovo	44470
+BG_PDV15	BG	BG421	Лъки	Laki	1990
+BG_PDV17	BG	BG421	Марица	Maritsa	31043
+BG_PDV22	BG	BG421	Пловдив	Plovdiv	333994
+BG_PDV23	BG	BG421	Първомай	Parvomay	20494
+BG_PDV25	BG	BG421	Раковски	Rakovski	25280
+BG_PDV26	BG	BG421	Родопи	Rodopi	32446
+BG_PDV28	BG	BG421	Садово	Sadovo	14487
+BG_PDV33	BG	BG421	Съединение	Saedinenie	8772
+BG_PDV37	BG	BG421	Хисаря	Hisarya	9842
+BG_PDV39	BG	BG421	Кричим	Krichim	7094
+BG_PDV40	BG	BG421	Перущица	Perushtitsa	4136
+BG_PDV41	BG	BG421	Стамболийски	Stamboliyski	17536
+BG_PDV42	BG	BG421	Куклен	Kuklen	6092
+BG_PDV43	BG	BG421	Сопот	Sopot	8086
+BG_PER08	BG	BG414	Брезник	Breznik	5426
+BG_PER19	BG	BG414	Земен	Zemen	1965
+BG_PER22	BG	BG414	Ковачевци	Kovachevtsi	1231
+BG_PER32	BG	BG414	Перник	Pernik	80576
+BG_PER36	BG	BG414	Радомир	Radomir	16416
+BG_PER51	BG	BG414	Трън	Tran	3257
+BG_PVN03	BG	BG314	Белене	Belene	6927
+BG_PVN08	BG	BG314	Гулянци	Gulyantsi	8535
+BG_PVN10	BG	BG314	Долна Митрополия	Dolna Mitropolia	15595
+BG_PVN11	BG	BG314	Долни Дъбник	Dolni Dabnik	9415
+BG_PVN16	BG	BG314	Левски	Levski	14246
+BG_PVN21	BG	BG314	Никопол	Nikopol	6322
+BG_PVN23	BG	BG314	Искър	Iskar	5313
+BG_PVN24	BG	BG314	Плевен	Pleven	108440
+BG_PVN27	BG	BG314	Пордим	Pordim	4527
+BG_PVN37	BG	BG314	Червен бряг	Cherven bryag	21479
+BG_PVN39	BG	BG314	Кнежа	Knezha	12091
+BG_RAZ11	BG	BG324	Завет	Zavet	7600
+BG_RAZ14	BG	BG324	Исперих	Isperih	18410
+BG_RAZ16	BG	BG324	Кубрат	Kubrat	13235
+BG_RAZ17	BG	BG324	Лозница	Loznitsa	7408
+BG_RAZ26	BG	BG324	Разград	Razgrad	41510
+BG_RAZ29	BG	BG324	Самуил	Samuil	5735
+BG_RAZ36	BG	BG324	Цар Калоян	Tsar Kaloyan	4185
+BG_RSE03	BG	BG323	Борово	Borovo	3752
+BG_RSE04	BG	BG323	Бяла	Byala	9802
+BG_RSE05	BG	BG323	Ветово	Vetovo	9483
+BG_RSE08	BG	BG323	Две могили	Dve mogili	6452
+BG_RSE13	BG	BG323	Иваново	Ivanovo	6875
+BG_RSE27	BG	BG323	Русе	Ruse	136112
+BG_RSE33	BG	BG323	Сливо поле	Slivo pole	7917
+BG_RSE37	BG	BG323	Ценово	Tsenovo	3858
+BG_SFO06	BG	BG412	Божурище	Bozhurishte	9318
+BG_SFO07	BG	BG412	Ботевград	Botevgrad	30040
+BG_SFO09	BG	BG412	Годеч	Godech	4646
+BG_SFO10	BG	BG412	Горна Малина	Gorna Malina	6213
+BG_SFO16	BG	BG412	Драгоман	Dragoman	4394
+BG_SFO17	BG	BG412	Елин Пелин	Elin Pelin	22867
+BG_SFO18	BG	BG412	Етрополе	Etropole	10268
+BG_SFO20	BG	BG412	Ихтиман	Ihtiman	16808
+BG_SFO24	BG	BG412	Копривщица	Koprivshtitsa	1852
+BG_SFO25	BG	BG412	Костенец	Kostenets	10396
+BG_SFO26	BG	BG412	Костинброд	Kostinbrod	17391
+BG_SFO34	BG	BG412	Правец	Pravets	6968
+BG_SFO39	BG	BG412	Самоков	Samokov	33375
+BG_SFO43	BG	BG412	Своге	Svoge	18184
+BG_SFO45	BG	BG412	Сливница	Slivnitsa	8478
+BG_SFO47	BG	BG412	Златица	Zlatitsa	4598
+BG_SFO54	BG	BG412	Антон	Anton	1385
+BG_SFO55	BG	BG412	Пирдоп	Pirdop	6789
+BG_SFO56	BG	BG412	Мирково	Mirkovo	2156
+BG_SFO57	BG	BG412	Чавдар	Chavdar	1129
+BG_SFO58	BG	BG412	Челопеч	Chelopech	1453
+BG_SFO59	BG	BG412	Долна баня	Dolna banya	4238
+BG_SHU07	BG	BG333	Венец	Venets	6233
+BG_SHU10	BG	BG333	Върбица	Varbitsa	7651
+BG_SHU11	BG	BG333	Хитрино	Hitrino	6193
+BG_SHU18	BG	BG333	Каолиново	Kaolinovo	10768
+BG_SHU19	BG	BG333	Каспичан	Kaspichan	6139
+BG_SHU21	BG	BG333	Никола Козлево	Nikola Kozlevo	5333
+BG_SHU22	BG	BG333	Нови пазар	Novi pazar	14171
+BG_SHU23	BG	BG333	Велики Преслав	Veliki Preslav	9833
+BG_SHU25	BG	BG333	Смядово	Smyadovo	5185
+BG_SHU30	BG	BG333	Шумен	Shumen	77095
+BG_SLS01	BG	BG325	Алфатар	Alfatar	2149
+BG_SLS07	BG	BG325	Главиница	Glavinitsa	8417
+BG_SLS10	BG	BG325	Дулово	Dulovo	23435
+BG_SLS15	BG	BG325	Кайнарджа	Kaynardzha	3842
+BG_SLS31	BG	BG325	Силистра	Silistra	38980
+BG_SLS32	BG	BG325	Ситово	Sitovo	4283
+BG_SLS34	BG	BG325	Тутракан	Tutrakan	11259
+BG_SLV11	BG	BG342	Котел	Kotel	15704
+BG_SLV16	BG	BG342	Нова Загора	Nova Zagora	29525
+BG_SLV20	BG	BG342	Сливен	Sliven	109879
+BG_SLV24	BG	BG342	Твърдица	Tvarditsa	13159
+BG_SML02	BG	BG424	Баните	Banite	2843
+BG_SML05	BG	BG424	Борино	Borino	2312
+BG_SML09	BG	BG424	Девин	Devin	8874
+BG_SML10	BG	BG424	Доспат	Dospat	6784
+BG_SML11	BG	BG424	Златоград	Zlatograd	9037
+BG_SML16	BG	BG424	Мадан	Madan	9348
+BG_SML18	BG	BG424	Неделино	Nedelino	4515
+BG_SML27	BG	BG424	Рудозем	Rudozem	8122
+BG_SML31	BG	BG424	Смолян	Smolyan	31514
+BG_SML38	BG	BG424	Чепеларе	Chepelare	5467
+BG_SOF46	BG	BG411	Столична	Stolichna	1303813
+BG_SZR04	BG	BG344	Братя Даскалови	Bratya Daskalovi	6880
+BG_SZR07	BG	BG344	Гълъбово	Galabovo	9941
+BG_SZR12	BG	BG344	Казанлък	Kazanlak	62923
+BG_SZR22	BG	BG344	Мъглиж	Maglizh	9515
+BG_SZR23	BG	BG344	Опан	Opan	2163
+BG_SZR24	BG	BG344	Павел баня	Pavel banya	12070
+BG_SZR27	BG	BG344	Раднево	Radnevo	15579
+BG_SZR31	BG	BG344	Стара Загора	Stara Zagora	141748
+BG_SZR36	BG	BG344	Чирпан	Chirpan	17298
+BG_SZR37	BG	BG344	Гурково	Gurkovo	4351
+BG_SZR38	BG	BG344	Николаево	Nikolaevo	4254
+BG_TGV02	BG	BG334	Антоново	Antonovo	4356
+BG_TGV22	BG	BG334	Омуртаг	Omurtag	15443
+BG_TGV23	BG	BG334	Опака	Opaka	5073
+BG_TGV24	BG	BG334	Попово	Popovo	21265
+BG_TGV35	BG	BG334	Търговище	Targovishte	47496
+BG_VAR01	BG	BG331	Аврен	Avren	8154
+BG_VAR02	BG	BG331	Аксаково	Aksakovo	19152
+BG_VAR04	BG	BG331	Белослав	Beloslav	9318
+BG_VAR05	BG	BG331	Бяла	Byala	3510
+BG_VAR06	BG	BG331	Варна	Varna	331260
+BG_VAR08	BG	BG331	Ветрино	Vetrino	4611
+BG_VAR09	BG	BG331	Вълчи дол	Valchi dol	7195
+BG_VAR13	BG	BG331	Долни чифлик	Dolni chiflik	15335
+BG_VAR14	BG	BG331	Девня	Devnya	7019
+BG_VAR16	BG	BG331	Дългопол	Dalgopol	11382
+BG_VAR24	BG	BG331	Провадия	Provadia	17337
+BG_VAR26	BG	BG331	Суворово	Suvorovo	6259
+BG_VID01	BG	BG311	Белоградчик	Belogradchik	4653
+BG_VID03	BG	BG311	Бойница	Boynitsa	694
+BG_VID06	BG	BG311	Брегово	Bregovo	3411
+BG_VID09	BG	BG311	Видин	Vidin	44089
+BG_VID15	BG	BG311	Грамада	Gramada	1217
+BG_VID16	BG	BG311	Димово	Dimovo	4571
+BG_VID22	BG	BG311	Кула	Kula	2902
+BG_VID25	BG	BG311	Макреш	Makresh	1075
+BG_VID30	BG	BG311	Ново село	Novo selo	2270
+BG_VID33	BG	BG311	Ружинци	Ruzhintsi	3015
+BG_VID37	BG	BG311	Чупрене	Chuprene	1568
+BG_VRC05	BG	BG313	Борован	Borovan	4606
+BG_VRC08	BG	BG313	Бяла Слатина	Byala Slatina	18850
+BG_VRC10	BG	BG313	Враца	Vratsa	58721
+BG_VRC20	BG	BG313	Козлодуй	Kozloduy	17368
+BG_VRC21	BG	BG313	Криводол	Krivodol	7249
+BG_VRC27	BG	BG313	Мездра	Mezdra	16260
+BG_VRC28	BG	BG313	Мизия	Mizia	5342
+BG_VRC31	BG	BG313	Оряхово	Oryahovo	7916
+BG_VRC32	BG	BG313	Роман	Roman	4632
+BG_VRC35	BG	BG313	Хайредин	Hayredin	3558
+BG_VTR04	BG	BG321	Велико Търново	Veliko Tarnovo	77067
+BG_VTR06	BG	BG321	Горна Оряховица	Gorna Oryahovitsa	35866
+BG_VTR13	BG	BG321	Елена	Elena	7290
+BG_VTR14	BG	BG321	Златарица	Zlataritsa	3311
+BG_VTR20	BG	BG321	Лясковец	Lyaskovets	10609
+BG_VTR22	BG	BG321	Павликени	Pavlikeni	17399
+BG_VTR26	BG	BG321	Полски Тръмбеш	Polski Trambesh	10491
+BG_VTR28	BG	BG321	Свищов	Svishtov	25291
+BG_VTR31	BG	BG321	Стражица	Strazhitsa	9596
+BG_VTR32	BG	BG321	Сухиндол	Suhindol	1883

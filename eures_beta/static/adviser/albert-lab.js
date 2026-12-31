@@ -23,6 +23,7 @@
     window.AudioWorkletNode,
   );
   let recording = null;
+  let whisperSession = null;
   let capturePending = false;
   let transcribing = false;
   let captureGeneration = 0;
@@ -56,21 +57,34 @@
     chat.scrollTop = chat.scrollHeight;
   }
 
-  function releaseRecording() {
+  function releaseRecording(keepSession = false) {
     const previous = recording;
     recording = null;
-    if (!previous) return null;
-    clearTimeout(previous.timer);
-    previous.node.port.onmessage = null;
-    previous.source.disconnect();
-    previous.node.disconnect();
-    previous.mute.disconnect();
-    previous.stream.getTracks().forEach((track) => track.stop());
-    previous.context.close().catch(() => {});
+    if (previous) {
+      clearTimeout(previous.timer);
+      previous.node.port.onmessage = null;
+    }
+    if (whisperSession) {
+      // During transcription and spoken replies the microphone track is
+      // disabled and no audio is buffered. Reuse an already-authorized
+      // device only during the explicitly enabled hands-free session.
+      whisperSession.stream.getTracks().forEach((track) => {
+        track.enabled = false;
+      });
+      if (!keepSession) {
+        const session = whisperSession;
+        whisperSession = null;
+        session.source.disconnect();
+        session.node.disconnect();
+        session.mute.disconnect();
+        session.stream.getTracks().forEach((track) => track.stop());
+        session.context.close().catch(() => {});
+      }
+    }
     return previous;
   }
 
-  function stopVoice() {
+  function stopVoice(preserveWhisper = false) {
     const active = listening || capturePending || transcribing;
     autoActive = false;
     captureGeneration++;
@@ -78,7 +92,7 @@
     transcribing = false;
     if (asrController) asrController.abort();
     asrController = null;
-    releaseRecording();
+    releaseRecording(preserveWhisper === true && consent.checked && !document.hidden);
     listening = false;
     mic.textContent = d.micOff;
     if (active) status.textContent = d.stopped;
@@ -152,7 +166,11 @@
       }
     };
     utterance.onerror = () => {
-      if (generation === speechGeneration) status.textContent = d.speechError;
+      if (generation === speechGeneration) {
+        autoActive = false;
+        releaseRecording();
+        status.textContent = d.speechError;
+      }
     };
     synthesis.speak(utterance);
   }
@@ -202,7 +220,7 @@
       status.textContent = d.limit;
       return false;
     }
-    stopVoice();
+    stopVoice(role === 'candidate' && asr.value === 'whisper' && auto.checked && voice.checked);
     // Resume auto mode only when the user explicitly enabled it.
     autoActive = auto.checked && voice.checked;
     busy = true;
@@ -224,6 +242,8 @@
       });
       const result = await response.json();
       if (!response.ok) {
+        autoActive = false;
+        releaseRecording();
         status.textContent = result.error + (result.code ? ' (' + result.code + ')' : '');
         return false;
       }
@@ -259,6 +279,8 @@
       speak(result.reply);
       return true;
     } catch (error) {
+      autoActive = false;
+      releaseRecording();
       status.textContent = d.error;
       return false;
     } finally {
@@ -309,11 +331,14 @@
   }
 
   async function finishWhisper() {
-    const state = releaseRecording();
+    const state = releaseRecording(
+      autoActive && auto.checked && voice.checked && consent.checked && !document.hidden,
+    );
     listening = false;
     mic.textContent = d.micOff;
     if (!state || !state.heard || state.frames < state.context.sampleRate / 5) {
       autoActive = false;
+      releaseRecording();
       status.textContent = d.noSpeech;
       controls();
       return;
@@ -341,6 +366,7 @@
       if (generation !== captureGeneration) return;
       if (!response.ok) {
         autoActive = false;
+        releaseRecording();
         status.textContent = result.error + (result.code ? ' (' + result.code + ')' : '');
         return;
       }
@@ -349,6 +375,7 @@
     } catch (error) {
       if (generation === captureGeneration) {
         autoActive = false;
+        releaseRecording();
         status.textContent = d.recordError;
       }
       return;
@@ -391,44 +418,65 @@
     try {
       // No continuous or background recording: one turn per explicit tap
       // or explicitly enabled hands-free restart after spoken reply.
-      context = new AudioContext();
-      await context.resume();
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          channelCount: 1,
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
-      if (generation !== captureGeneration || document.hidden || !consent.checked) {
-        stream.getTracks().forEach((track) => track.stop());
-        await context.close();
-        return;
+      if (
+        whisperSession &&
+        whisperSession.stream.getTracks().some((track) => track.readyState !== 'live')
+      ) {
+        releaseRecording();
       }
-      await context.audioWorklet.addModule(d.workletUrl);
-      if (generation !== captureGeneration || document.hidden || !consent.checked) {
-        stream.getTracks().forEach((track) => track.stop());
-        await context.close();
-        return;
+      if (!whisperSession) {
+        context = new AudioContext();
+        await context.resume();
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            channelCount: 1,
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          },
+        });
+        stream.getTracks().forEach((track) => {
+          track.enabled = false;
+        });
+        if (generation !== captureGeneration || document.hidden || !consent.checked) {
+          stream.getTracks().forEach((track) => track.stop());
+          await context.close();
+          return;
+        }
+        await context.audioWorklet.addModule(d.workletUrl);
+        if (generation !== captureGeneration || document.hidden || !consent.checked) {
+          stream.getTracks().forEach((track) => track.stop());
+          await context.close();
+          return;
+        }
+        const source = context.createMediaStreamSource(stream);
+        const node = new AudioWorkletNode(context, 'albert-lab-capture');
+        const mute = context.createGain();
+        mute.gain.value = 0;
+        source.connect(node);
+        node.connect(mute);
+        mute.connect(context.destination);
+        whisperSession = { stream, context, source, node, mute };
+      } else {
+        context = whisperSession.context;
+        stream = whisperSession.stream;
+        await context.resume();
+        if (
+          generation !== captureGeneration ||
+          document.hidden ||
+          !consent.checked ||
+          !whisperSession
+        )
+          return;
       }
-      const source = context.createMediaStreamSource(stream);
-      const node = new AudioWorkletNode(context, 'albert-lab-capture');
-      const mute = context.createGain();
-      mute.gain.value = 0;
-      source.connect(node);
-      node.connect(mute);
-      mute.connect(context.destination);
+      const { node } = whisperSession;
       const state = {
-        stream,
-        context,
-        source,
-        node,
-        mute,
+        ...whisperSession,
         blocks: [],
         frames: 0,
         heard: false,
         lastLoud: 0,
+        noiseFloor: 0.0015,
       };
       recording = state;
       listening = true;
@@ -444,22 +492,30 @@
         for (const v of block) sum += v * v;
         const rms = Math.sqrt(sum / block.length);
         const elapsed = state.frames / context.sampleRate;
-        if (rms > 0.012) {
+        // Estimate a quiet floor without raising it during speech.
+        // Lower thresholds and a longer pause preserve hesitant answers.
+        const threshold = Math.max(0.0045, Math.min(0.015, state.noiseFloor * 2.8));
+        if (rms > threshold) {
           state.heard = true;
           state.lastLoud = elapsed;
+        } else if (!state.heard) {
+          state.noiseFloor = Math.min(0.005, state.noiseFloor * 0.95 + rms * 0.05);
         }
         if (
           elapsed >= 24.9 ||
-          (!state.heard && elapsed >= 10) ||
+          (!state.heard && elapsed >= 18) ||
           (autoActive &&
             auto.checked &&
             state.heard &&
-            elapsed - state.lastLoud >= 1.4 &&
-            elapsed >= 0.8)
+            elapsed - state.lastLoud >= 2.5 &&
+            elapsed >= 1.0)
         ) {
           finishWhisper();
         }
       };
+      stream.getTracks().forEach((track) => {
+        track.enabled = true;
+      });
       state.timer = setTimeout(() => {
         if (recording === state) finishWhisper();
       }, 26000);
@@ -468,6 +524,7 @@
       if (context && context.state !== 'closed') context.close().catch(() => {});
       if (generation === captureGeneration) {
         autoActive = false;
+        releaseRecording();
         status.textContent = d.recordError;
       }
     } finally {
@@ -596,7 +653,10 @@
     else if (history.length === 1 && consent.checked) speak(d.greeting);
   });
   auto.addEventListener('change', () => {
-    if (!auto.checked) autoActive = false;
+    if (!auto.checked) {
+      autoActive = false;
+      if (!recording) releaseRecording();
+    }
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopVoice();

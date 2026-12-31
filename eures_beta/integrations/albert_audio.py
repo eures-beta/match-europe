@@ -49,10 +49,18 @@ def transcribe_wav(payload, *, language):
         raise ValueError('invalid language')
     boundary = uuid.uuid4().hex
     parts = []
+    # Small fictional pilot vocabulary, not a giant geographic prompt. The
+    # separate catalogue resolves/asks for confirmation of place names.
+    prompt = {
+        'fr': "Entretien de recherche d'emploi. Serveur, restauration, restaurant, brasserie, bar. Jarny, Metz, Esch-sur-Alzette, Differdange, Liège, Oslo.",
+        'en': 'Employment interview. Waiter, restaurant, bar, brasserie. Jarny, Metz, Esch-sur-Alzette, Differdange, Liège, Oslo.',
+        'de': 'Arbeitsgespräch. Kellner, Restaurant, Bar, Brasserie. Jarny, Metz, Esch-sur-Alzette, Differdange, Lüttich, Oslo.',
+    }[lang]
     for key, value in (
         ('model', MODEL),
         ('language', lang),
         ('response_format', 'json'),
+        ('prompt', prompt),
     ):
         parts.append(
             f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n'.encode()

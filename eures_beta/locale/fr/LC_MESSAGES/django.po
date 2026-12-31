@@ -11033,3 +11033,11 @@ msgstr "Albert n’a pas pu transcrire cet audio."
 #: eures_beta/templates/adviser/albert_lab.html
 msgid "Microphone stopped."
 msgstr "Microphone arrêté."
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "Municipality reference and confirmation"
+msgstr "Référentiel des communes et confirmation"
+
+#: eures_beta/templates/adviser/albert_lab.html
+msgid "With Whisper, click Microphone to speak and click again to finish. Hands-free mode allows pauses and resumes recording after the spoken reply. The microphone is muted between turns. Use Stop voice to release it, or review the transcript before sending."
+msgstr "Avec Whisper, cliquez sur Microphone pour parler, puis de nouveau pour terminer. Le mode mains libres laisse le temps des pauses et reprend après la réponse vocale. Le micro est coupé entre les prises de parole. Utilisez Arrêter la voix pour le libérer, ou relisez la transcription avant l’envoi."

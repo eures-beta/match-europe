@@ -23,6 +23,10 @@ Ne jamais saisir de données réelles.
    En mains libres, une pause déclenche automatiquement la transcription
    puis l'envoi du texte ; sinon, relire et corriger le texte avant envoi.
    Le bouton d'arrêt annule l'enregistrement ou l'envoi audio en cours.
+   En mains libres, une pause de 2,5 s après la parole déclenche la
+   transcription ; seuil de détection adapté au bruit. Le micro autorisé
+   reste en veille (piste désactivée, aucune capture) entre les tours et
+   est libéré à l'arrêt, à la perte de consentement ou quand l'onglet est masqué.
    Utiliser Chrome ou Safari sur HTTPS. Les autorisations et compatibilités
    dépendent du navigateur ; le texte reste disponible.
    Déplier « Choisir la voix et le débit » pour comparer les voix disponibles
@@ -71,3 +75,14 @@ Tests ciblés : `make test TESTS=tests.introductions.test_adviser_lab`.
 
 Contrat d'API audio : [documentation Albert](https://albert.api.etalab.gouv.fr/reference),
 `/v1/audio/transcriptions`, modèle `openai/whisper-large-v3`, WAV, JSON.
+
+## Communes reconnues par la voix
+
+La [référence géographique](../eures_beta/geography/data/README.md) contient
+105 225 LAU de 32 pays issus de la table Eurostat 2026 partiellement validée.
+Recherche exacte/variantes et classement phonétique sur l'index local ;
+les lieux déjà dans le catalogue fictif ne sont que des indices de classement.
+Une proposition approximative (« Johnny » → Jarny) exige une réponse
+affirmative explicite avant d'être mémorisée comme commune. La transcription
+Whisper reçoit uniquement un petit vocabulaire du pilote et des métiers,
+pas l'ensemble des communes. Corriger/refuser une proposition reste possible.

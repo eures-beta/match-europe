@@ -10,6 +10,8 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
+from eures_beta.introductions.adviser_lab_location import resolve_home
+
 FACT_FIELDS = (
     'occupation',
     'home',
@@ -543,6 +545,26 @@ def plan_turn(history, extracted, language):
             ),
         )
     action = intent(history, extracted)
+    # Geographical evidence is resolved against the shared reference, never
+    # promoted from a phonetic guess without the candidate's confirmation.
+    resolution = resolve_home(history, facts, language)
+    if resolution:
+        if resolution.place:
+            facts['home'] = resolution.place.name
+        else:
+            facts.pop('home', None)
+            if resolution.question and action in ('continue', 'route'):
+                return Plan(
+                    'clarify_location',
+                    None,
+                    'location',
+                    facts,
+                    {
+                        'heard': resolution.quote,
+                        'suggestions': [p.data() for p in resolution.alternatives],
+                    },
+                    resolution.question,
+                )
     target = destination(history, extracted)
     if action == 'route':
         return Plan(
