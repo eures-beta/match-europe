@@ -17,6 +17,7 @@ FACT_FIELDS = (
     'home',
     'mobility',
     'travel_limit',
+    'experience_status',
     'experience_duration',
     'experience_recency',
     'hours',
@@ -87,7 +88,7 @@ candidate facts. Return JSON exactly {"facts": {field: "exact contiguous quote
 from candidate"}, "intent": "continue|route|pay|parking|nearby|contact|meta",
 "destination": "metz|esch|jarny|unknown", "web_place": "exact municipality name mentioned by candidate, or empty", "public_question": "generic public factual question, or empty"}. For a request about external public information (not a request to repeat or rephrase, not identity or personal counselling), public_question may give a concise generic search phrase. Never include a person's name, address, email, phone, exact income, age, dependent details or any other personal profile data in that phrase. web_place must be a municipality literally mentioned by the candidate, not an inferred target. Use fields if explicitly stated:
 occupation (job sought), home (starting commune), mobility (vehicle or train),
-travel_limit (time), experience_duration, experience_recency (when last worked),
+travel_limit (time), experience_status (whether the candidate has experience in the requested field: a short yes/no only in reply to an explicit experience question), experience_duration (only if candidate has stated experience), experience_recency (when last worked, only if applicable),
 hours (desired work schedule, not travel time), salary (desired amount), salary_basis (gross or net), cross_border
 (previous work experience in Luxembourg, not mere openness), children (ages/residence),
 other_parent (employment), skills (actual duties performed, not the job sought), interest (specific opportunity accepted), contract. Omit unknowns,
@@ -117,12 +118,17 @@ QUESTIONS = {
         'Würden Sie mit dem Auto, der Bahn oder beidem fahren?',
     ),
     'travel_limit': (
-        'Et pour le trajet, combien de temps au maximum à l’aller vous conviendrait ?',
+        'Vous accepteriez jusqu’à combien de temps de trajet pour aller travailler ?',
         'What is the longest one-way journey that would work for you?',
         'Wie lange dürfte die einfache Fahrt höchstens dauern?',
     ),
+    'experience_status': (
+        'Est-ce que vous avez déjà de l’expérience dans ce domaine ?',
+        'Do you already have experience in this kind of work?',
+        'Haben Sie bereits Erfahrung in diesem Bereich?',
+    ),
     'experience_duration': (
-        'Pendant combien de temps avez-vous déjà travaillé dans ce métier ?',
+        'Vous avez travaillé combien de temps dans ce domaine, au total ?',
         'How long have you worked in this occupation, if at all?',
         'Wie lange haben Sie diesen Beruf bisher ausgeübt?',
     ),
@@ -245,7 +251,65 @@ def evidence(history, extracted):
             if matches(pattern, utterance):
                 facts[key] = utterance[:180]
                 break
+    # A bare yes/no is meaningful only when it answers the experience question,
+    # never because the extractor happens to find an unrelated "oui" earlier.
+    contextual = ''
+    for i in range(len(history) - 1, 0, -1):
+        entry, previous = history[i], history[i - 1]
+        if entry['role'] != 'candidate' or previous['role'] != 'assistant':
+            continue
+        question = previous['text']
+        if not matches(
+            r'experience.{0,35}(?:domaine|metier|service|secteur)|deja (?:exerce|travaille)|experience in (?:this|that)|erfahrung in (?:diesem|dem)',
+            question,
+        ) or matches(
+            r'combien|quand|pendant|how long|wie lange|luxembourg|luxemburg', question
+        ):
+            continue
+        reply = entry['text']
+        if matches(
+            r'^(?:oui|non|yes|no|ja|nein|jamais|pas vraiment|un peu|not really|a little)\b',
+            reply,
+        ):
+            contextual = reply[:180]
+            break
+    status_quote = facts.get('experience_status', '')
+    if contextual:
+        facts['experience_status'] = contextual
+    elif status_quote and not matches(
+        r'experience|exerce|travaille|worked|erfahrung|gearbeitet|ausgeubt',
+        status_quote,
+    ):
+        facts.pop('experience_status', None)
+    # Explicit novice statements take precedence over a number mentioned in
+    # an unrelated context. Skip past-job-only questions for a novice.
+    for candidate in reversed(candidates):
+        if matches(
+            r'(?:aucune|pas d.)experience|jamais (?:exerce|travaille|fait) (?:dans|ce|comme|en salle)|(?:no|without) (?:prior )?experience|keine (?:berufs)?erfahrung',
+            candidate,
+        ):
+            facts['experience_status'] = candidate[:180]
+            break
+        if matches(
+            r'j.ai (?:deja )?travaille|i.ve worked|ich habe gearbeitet', candidate
+        ):
+            break
+    if experience_state(facts) == 'no':
+        facts.pop('experience_duration', None)
+        facts.pop('experience_recency', None)
     return facts
+
+
+def experience_state(facts):
+    quote = facts.get('experience_status', '')
+    if matches(
+        r'^(?:non|no|nein|jamais|pas vraiment|not really)\b|aucune|pas d.experience|jamais (?:exerce|travaille)|without experience|keine (?:berufs)?erfahrung',
+        quote,
+    ):
+        return 'no'
+    if quote or facts.get('experience_duration') or facts.get('experience_recency'):
+        return 'yes'
+    return 'unknown'
 
 
 def destination(history, extracted):
@@ -330,16 +394,17 @@ def intent(history, extracted):
 
 
 def next_focus(facts):
-    for key in (
-        'occupation',
-        'home',
-        'mobility',
-        'travel_limit',
-        'experience_duration',
-        'experience_recency',
-        'hours',
-        'salary',
-    ):
+    for key in ('occupation', 'home', 'mobility', 'travel_limit'):
+        if not facts.get(key):
+            return key
+    state = experience_state(facts)
+    if state == 'unknown':
+        return 'experience_status'
+    if state == 'yes':
+        for key in ('experience_duration', 'experience_recency'):
+            if not facts.get(key):
+                return key
+    for key in ('hours', 'salary'):
         if not facts.get(key):
             return key
     if not facts.get('salary_basis') and not matches(
@@ -719,6 +784,7 @@ def plan_turn(history, extracted, language):
         if focus in (
             'mobility',
             'travel_limit',
+            'experience_status',
             'experience_duration',
             'experience_recency',
         ):

@@ -39,7 +39,7 @@ changes the next step. Otherwise simply ask the useful natural question.
 The application has already selected the next focus and any useful fictional
 facts. Respect it: do not ask for a different field or repeat a known answer.
 Never claim to have searched the web, made contact or verified a real offer.
-Do not assume the candidate is currently employed. Never judge the recency of
+Do not assume the candidate has worked in the field: first ask if they have experience, then duration only if yes, skip last-job questions if no. Do not assume the candidate is currently employed. Never judge the recency of
 experience or imply skills are up to date from a year alone. When the person
 asks to rephrase, use simpler words and answer that request before progressing.
 Never invent conditions or numbers; the only supported facts are in the
@@ -72,6 +72,7 @@ FOCUS_WORDS = {
     'home': r'ville|commune|coin|zone|lieu|localit|ou cherchez|ou habitez|geographique|town|city|area|where|stadt|ort|umgebung|wo ',
     'mobility': r'deplac|voiture|train|transport|moyen|car|travel|vehicle|bahn|auto|verkehr',
     'travel_limit': r'temps|duree|trajet|heure|minute|distance|journey|long|commut|fahrzeit|dauer|entfernung',
+    'experience_status': r'experience|exerce|travaille|worked|erfahrung|ausgeubt',
     'experience_duration': r'experience|exerce|travaille|ans|years|worked|experience|berufserfahrung|jahre|gearbeitet',
     'experience_recency': r'quand|date|derniere|dernier|recen|when|last|wann|zuletzt',
     'hours': r'horaire|coupure|soir|matin|journee|rythme|shift|hours|arbeitszeit|schicht',
@@ -283,7 +284,16 @@ def answer(history, *, model_choice, language, public_tools=False, web_tools=Fal
     }
 
     formulation = 'domain_tool'
-    if plan.direct:
+    if (
+        question
+        and plan.focus in ('travel_limit', 'experience_status')
+        and not plan.direct
+    ):
+        # These two concise phrasings were explicitly validated by the user.
+        # They are not prompts to presume an existing professional history.
+        reply = question
+        formulation = 'guided_question'
+    elif plan.direct:
         # Route/financial facts and a privacy-preserving employer draft are
         # deterministic. No hallucinated figures or premature applications.
         reply = plan.direct

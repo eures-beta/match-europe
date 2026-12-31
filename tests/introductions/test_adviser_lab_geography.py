@@ -190,3 +190,59 @@ class GeographyTests(SimpleTestCase):
         )
         self.assertNotIn('noté', result['reply'])
         self.assertIn('quel coin', result['reply'])
+
+    def test_experience_is_not_assumed_and_no_skips_past_job_questions(self):
+        phrases = [
+            'Je cherche un emploi de serveur.',
+            'Jarny.',
+            'En voiture.',
+            'Une heure.',
+        ]
+        keys = ('occupation', 'home', 'mobility', 'travel_limit')
+        facts = {'facts': dict(zip(keys, phrases)), 'intent': 'continue'}
+        history = [{'role': 'candidate', 'text': text} for text in phrases]
+        plan = plan_turn(history, facts, 'fr')
+        self.assertEqual(plan.focus, 'experience_status')
+        history.append(
+            {
+                'role': 'assistant',
+                'text': 'Est-ce que vous avez déjà de l’expérience dans ce domaine ?',
+            }
+        )
+        history.append({'role': 'candidate', 'text': 'Non.'})
+        plan = plan_turn(history, facts, 'fr')
+        self.assertEqual(plan.focus, 'hours')
+        self.assertNotIn('experience_duration', plan.facts)
+        history[-1]['text'] = 'Oui, tout à fait.'
+        plan = plan_turn(history, facts, 'fr')
+        self.assertEqual(plan.focus, 'experience_duration')
+        history += [
+            {
+                'role': 'assistant',
+                'text': 'Vous avez travaillé combien de temps dans ce domaine ?',
+            },
+            {'role': 'candidate', 'text': 'Trois ans.'},
+        ]
+        self.assertEqual(plan_turn(history, facts, 'fr').focus, 'experience_recency')
+
+    @override_settings(ALBERT_SIMULATED=False)
+    @patch('eures_beta.introductions.adviser_lab.complete_json')
+    def test_requested_wording_is_used_for_presence_question(self, call):
+        phrases = [
+            'Je cherche un emploi de serveur.',
+            'Jarny.',
+            'En voiture.',
+            'Une heure.',
+        ]
+        facts = dict(zip(('occupation', 'home', 'mobility', 'travel_limit'), phrases))
+        call.return_value = {'facts': facts, 'intent': 'continue'}
+        result = answer(
+            [{'role': 'candidate', 'text': p} for p in phrases],
+            model_choice='gpt-oss',
+            language='fr',
+        )
+        self.assertEqual(
+            result['reply'],
+            'Est-ce que vous avez déjà de l’expérience dans ce domaine ?',
+        )
+        self.assertEqual(call.call_count, 1)
