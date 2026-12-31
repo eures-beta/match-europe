@@ -19,6 +19,7 @@ FACT_FIELDS = (
     'experience_recency',
     'hours',
     'salary',
+    'salary_basis',
     'cross_border',
     'children',
     'other_parent',
@@ -85,7 +86,7 @@ from candidate"}, "intent": "continue|route|pay|parking|nearby|contact|meta",
 "destination": "metz|esch|jarny|unknown"}. Use fields if explicitly stated:
 occupation (job sought), home (starting commune), mobility (vehicle or train),
 travel_limit (time), experience_duration, experience_recency (when last worked),
-hours (desired schedule), salary (desired amount/net/gross), cross_border
+hours (desired work schedule, not travel time), salary (desired amount), salary_basis (gross or net), cross_border
 (previous work experience in Luxembourg, not mere openness), children (ages/residence),
 other_parent (employment), skills (actual duties performed, not the job sought), interest (specific opportunity accepted), contract. Omit unknowns,
 do not guess, use latest corrected fact. For short answers use the preceding
@@ -199,6 +200,21 @@ def evidence(history, extracted):
                 and 0 < len(quote) <= 180
                 and any(quote in utterance for utterance in candidates)
             ):
+                if key == 'occupation' and norm(quote).strip() in (
+                    'emploi',
+                    'travail',
+                    'job',
+                    'arbeit',
+                ):
+                    continue
+                if (
+                    key == 'hours'
+                    and matches(r'trajet|deplacement|transport|commut|fahrt', quote)
+                    and not matches(
+                        r'coupure|horaire|service|soir|matin|shift|dienst', quote
+                    )
+                ):
+                    continue
                 facts[key] = quote
     # Ground common, explicit phrases even if the extractor omits them. This is
     # deliberately a small test-domain dictionary, not a general CV parser.
@@ -211,6 +227,7 @@ def evidence(history, extracted):
         'experience_recency': r'\b(?:20[012]\d|il y a (?:\d+|deux|trois) ans|last year|vor \d+ jahren)\b',
         'hours': r'\b(?:sans coupure[s]?|horaires? continu[s]?|travail en continu|no split|ohne unterbrechung)\b',
         'salary': r'\b(?:\d{1,2}[\s.,]?\d{3}|deux mille|two thousand)\s*(?:euros?|eur|€)(?:\s+(?:net[s]?|brut[s]?|gross|netto|brutto))?',
+        'salary_basis': r'^(?:net[s]?|brut[s]?|gross|netto|brutto)[. ]*$',
         'cross_border': r'\b(?:jamais travaille au luxembourg|deja travaille au luxembourg|never worked in luxembourg|noch nie in luxemburg)\b',
         'other_parent': r'\b(?:ne travaille pas|sans activite|no income|does not work|arbeitet nicht)\b',
         'skills': r'\b(?:j.ai fait|je faisais|je preparais|j.ai prepare|je maitrisais|j.ai pratique|i did|ich habe)\b.*\b(?:commandes?|boissons|service|bar|drinks)\b',
@@ -230,6 +247,10 @@ def evidence(history, extracted):
 
 
 def destination(history, extracted):
+    latest = norm(history[-1]['text'])
+    for direct in ('metz', 'esch'):
+        if direct in latest:
+            return direct
     # A model-selected destination is useful only if it is in the dialogue.
     requested = extracted.get('destination') if isinstance(extracted, dict) else None
     if requested in DESTINATIONS and any(
@@ -319,7 +340,9 @@ def next_focus(facts):
     ):
         if not facts.get(key):
             return key
-    if not matches(r'\b(?:net[s]?|brut[s]?|gross|netto|brutto)\b', facts['salary']):
+    if not facts.get('salary_basis') and not matches(
+        r'\b(?:net[s]?|brut[s]?|gross|netto|brutto)\b', facts['salary']
+    ):
         return 'salary_basis'
     return 'interest'
 
@@ -425,6 +448,15 @@ def pay_answer(history, facts, target, language):
                 'La brasserie propose 1 911 euros bruts, soit un exemple de 1 500 à 1 600 euros nets. Si votre objectif est supérieur, on peut demander si le salaire se discute.',
                 'The brasserie offers EUR 1,911 gross, an illustrative EUR 1,500–1,600 net. If your target is higher, we can ask whether pay is negotiable.',
                 'Die Brasserie bietet 1.911 Euro brutto, beispielhaft 1.500–1.600 Euro netto. Liegt Ihr Ziel höher, können wir nach Verhandlungsspielraum fragen.',
+            ),
+        )
+    if target != 'esch':
+        return tr(
+            language,
+            (
+                'Pour quel poste souhaitez-vous estimer le salaire ?',
+                'Which job would you like a salary estimate for?',
+                'Für welche Stelle möchten Sie eine Gehaltsschätzung?',
             ),
         )
     return tr(
@@ -568,6 +600,22 @@ def plan_turn(history, extracted, language):
     if action == 'meta':
         return Plan(action, None, None, facts, {})
     focus = next_focus(facts)
+    if focus == 'interest' and not has_hospitality(facts):
+        return Plan(
+            'continue',
+            None,
+            'catalogue',
+            facts,
+            {},
+            tr(
+                language,
+                (
+                    'J’ai les principaux critères, mais le jeu de test ne contient pas d’offre pour ce métier. Il faudrait interroger les sources d’offres réelles pour continuer.',
+                    'I have the main criteria, but the test dataset has no offer for this occupation. Real vacancy sources would be needed to continue.',
+                    'Die wichtigsten Kriterien sind erfasst, aber der Testdatensatz enthält keine Stelle für diesen Beruf. Für die Fortsetzung wären echte Stellenquellen nötig.',
+                ),
+            ),
+        )
     # Once concrete interest is expressed, advance instead of repeating
     # general questions. Ask unconfirmed job skills or consent, not both.
     if focus == 'interest' and target == 'esch' and not facts.get('cross_border'):
