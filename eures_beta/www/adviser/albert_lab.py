@@ -13,7 +13,8 @@ from django.views.decorators.http import require_GET, require_POST
 
 from eures_beta.integrations.albert import AlbertError
 from eures_beta.integrations.albert_audio import MAX_WAV_BYTES, transcribe_wav
-from eures_beta.introductions.adviser_lab import answer
+from eures_beta.introductions.adviser_lab import answer, MODELS, LIMITS
+from eures_beta.introductions.adviser_lab_web import finish_web
 from eures_beta.users.test_accounts import prepared_user
 from eures_beta.www.accounts.test_accounts import require_test_environment
 
@@ -76,7 +77,7 @@ def turn(request):
         )
     try:
         # Bounded before parsing; no client-supplied system prompt or endpoint.
-        if len(request.body) > 72000 or request.content_type != 'application/json':
+        if len(request.body) > 128000 or request.content_type != 'application/json':
             raise ValueError
         data = json.loads(request.body)
         if not isinstance(data, dict) or data.get('fictional') is not True:
@@ -87,12 +88,27 @@ def turn(request):
             return JsonResponse(
                 {'error': _('Test limit reached. Try again in a minute.')}, status=429
             )
-        result = answer(
-            history,
-            model_choice=data.get('model'),
-            language=request.LANGUAGE_CODE,
-            public_tools=data.get('public_tools') is True,
-        )
+        model_choice = data.get('model')
+        if model_choice not in MODELS:
+            raise ValueError
+        if data.get('web_token') is not None:
+            result = finish_web(
+                history,
+                data['web_token'],
+                data.get('web_evidence'),
+                model_choice,
+                request.LANGUAGE_CODE,
+                MODELS[model_choice] or settings.ALBERT_DIALOGUE_MODEL,
+                LIMITS,
+            )
+        else:
+            result = answer(
+                history,
+                model_choice=model_choice,
+                language=request.LANGUAGE_CODE,
+                public_tools=data.get('public_tools') is True,
+                web_tools=data.get('web_tools') is True,
+            )
     except (ValueError, TypeError, UnicodeDecodeError):
         return JsonResponse({'error': _('Invalid test message.')}, status=400)
     except AlbertError as exc:

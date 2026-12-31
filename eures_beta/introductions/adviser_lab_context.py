@@ -85,7 +85,7 @@ Extract ONLY verbatim candidate evidence from the numbered dialogue. Assistant
 and employer text can clarify what the candidate meant, but cannot supply
 candidate facts. Return JSON exactly {"facts": {field: "exact contiguous quote
 from candidate"}, "intent": "continue|route|pay|parking|nearby|contact|meta",
-"destination": "metz|esch|jarny|unknown"}. Use fields if explicitly stated:
+"destination": "metz|esch|jarny|unknown", "web_place": "exact municipality name mentioned by candidate, or empty", "public_question": "generic public factual question, or empty"}. For a request about external public information (not a request to repeat or rephrase, not identity or personal counselling), public_question may give a concise generic search phrase. Never include a person's name, address, email, phone, exact income, age, dependent details or any other personal profile data in that phrase. web_place must be a municipality literally mentioned by the candidate, not an inferred target. Use fields if explicitly stated:
 occupation (job sought), home (starting commune), mobility (vehicle or train),
 travel_limit (time), experience_duration, experience_recency (when last worked),
 hours (desired work schedule, not travel time), salary (desired amount), salary_basis (gross or net), cross_border

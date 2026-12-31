@@ -125,3 +125,21 @@ l'origine HTTPS de cette seule recette. Il reçoit uniquement le texte fictif
 l'absence du service est signalé, sans bascule silencieuse. Les autres testeurs
 conservent la synthèse navigateur. Ce n'est pas un déploiement du modèle de voix
 sur Clever Cloud ; prévoir un service dédié et dimensionné avant la production.
+
+### Recherche web généraliste locale (test, sans API métier)
+
+Activer « Recherche web généraliste locale » avec le service de recherche
+facultatif de ce Mac (`127.0.0.1:55125`, origine de recette autorisée uniquement).
+Le serveur Django choisit une requête publique générique signée, sans transmettre
+la conversation au moteur SearXNG local ; le navigateur relaie les résultats et
+le serveur contrôle l'échange avant la réponse d'Albert. Les pages sont des
+sources publiques non fiables en tant qu'instructions. Un extrait non lu est
+une piste à vérifier, pas une offre, un horaire ou un droit confirmé. Pour les
+emplois les cinq sites prioritaires sont France Travail, ADEM, Forem, EURES et
+La Bonne Boîte (prospection, pas offre). Pour un autre besoin, la recherche
+peut découvrir les sources publiques adaptées, par exemple un réseau de bus
+local ou un barème officiel. Les recherches réelles peuvent être incomplètes ;
+le laboratoire n'exécute aucune candidature. Un calcul simple EUR peut additionner
+uniquement des montants explicitement documentés, avec hypothèses affichées ;
+il ne certifie ni un net fiscal précis ni une éligibilité à une prestation.
+Ce pont loopback est un test Mac et non un service public de recherche.

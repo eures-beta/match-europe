@@ -11071,3 +11071,15 @@ msgstr "Pocket TTS est indisponible sur cet appareil. Choisissez la voix du navi
 
 msgid "Pocket TTS is preparing the voice…"
 msgstr "Pocket TTS prépare la voix…"
+
+msgid "Public web search (local test)"
+msgstr "Recherche web publique (test local)"
+
+msgid "Searching public sources on the web…"
+msgstr "Recherche de sources publiques sur le web…"
+
+msgid "Local general web search (optional Mac test)"
+msgstr "Recherche web généraliste locale (test facultatif sur Mac)"
+
+msgid "The local search service receives only generic public queries, not the conversation. Real source pages may be unavailable; search snippets are not verified facts. No employer contact."
+msgstr "Le moteur local ne reçoit que des requêtes publiques génériques, pas la conversation. Des pages sources peuvent être indisponibles ; les extraits de recherche ne sont pas des faits vérifiés. Aucun contact employeur."

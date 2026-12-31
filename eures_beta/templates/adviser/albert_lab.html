@@ -45,6 +45,8 @@
              data-tool-location="{% translate 'Municipality reference and confirmation' %}"
              data-tool-route="{% translate 'Illustrative journey' %}"
              data-tool-income="{% translate 'Illustrative income calculation' %}"
+             data-tool-web_search="{% translate 'Public web search (local test)' %}"
+             data-web-searching="{% translate 'Searching public sources on the web…' %}"
              data-tool-public_mobility="{% translate 'Public route and scheduled trains' %}"
              data-tool-public_jobs="{% translate 'Real public employer offers' %}"
              data-tool-catalogue="{% translate 'Fictional opportunities' %}"
@@ -94,6 +96,12 @@
                      checked>
               <label for="lab-public-tools"
                      class="form-check-label">{% translate "Use real public job offers and transport data when available" %}</label>
+            </div>
+            <div class="form-check">
+              <input id="lab-web-tools" type="checkbox" class="form-check-input">
+              <label for="lab-web-tools"
+                     class="form-check-label">{% translate "Local general web search (optional Mac test)" %}</label>
+              <p class="small text-body-secondary mb-0">{% translate "The local search service receives only generic public queries, not the conversation. Real source pages may be unavailable; search snippets are not verified facts. No employer contact." %}</p>
             </div>
             <div class="form-check">
               <input id="lab-voice" type="checkbox" class="form-check-input">

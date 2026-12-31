@@ -121,6 +121,12 @@ def valid_topic_reply(reply, focus, facts=None):
         and re.search(r'combien|jusqu.ou|how (?:many|long)|wie lange', q)
     ):
         return False
+    if (
+        focus == 'mobility'
+        and facts.get('home')
+        and re.search(r'^(?:ou et comment|where and how|wo und wie)\b', q)
+    ):
+        return False
     # A conjunction followed by another question word is often a
     # multi-criterion questionnaire in disguise.
     related = (focus == 'mobility' and not facts.get('travel_limit')) or (
@@ -175,7 +181,7 @@ def fallback_topic_reply(plan, question, language):
     return question
 
 
-def answer(history, *, model_choice, language, public_tools=False):
+def answer(history, *, model_choice, language, public_tools=False, web_tools=False):
     if model_choice not in MODELS:
         raise ValueError('invalid model')
     if not isinstance(history, list) or not 1 <= len(history) <= MAX_TURNS:
@@ -230,11 +236,38 @@ def answer(history, *, model_choice, language, public_tools=False):
         extracted = {}
 
     plan = plan_turn(history, extracted, language)
-    if public_tools:
+    if web_tools:
+        from eures_beta.introductions.adviser_lab_web import start_web
+
+        web = start_web(plan, history, extracted, model_choice, language)
+        if web:
+            return web
+    if public_tools and not web_tools:
         from eures_beta.introductions.adviser_lab_public import apply_public_tools
 
         plan = apply_public_tools(
             plan, history, destination(history, extracted), language
+        )
+    if web_tools and plan.tool == 'catalogue':
+        # Never pass the fictional catalogue to the model while web mode is active.
+        from dataclasses import replace
+
+        plan = replace(
+            plan,
+            tool=None,
+            data={},
+            direct=(
+                ''
+                if plan.focus
+                else tr(
+                    language,
+                    (
+                        'Quel intitulé de poste souhaitez-vous rechercher sur le web ?',
+                        'Which job title would you like to search for on the web?',
+                        'Nach welcher Stellenbezeichnung möchten Sie im Web suchen?',
+                    ),
+                )
+            ),
         )
     question = question_for(plan, language)
     context = {

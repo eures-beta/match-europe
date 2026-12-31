@@ -11071,3 +11071,15 @@ msgstr "Pocket TTS ist auf diesem Gerät nicht verfügbar. Wählen Sie die Brows
 
 msgid "Pocket TTS is preparing the voice…"
 msgstr "Pocket TTS bereitet die Sprachausgabe vor…"
+
+msgid "Public web search (local test)"
+msgstr "Öffentliche Websuche (lokaler Test)"
+
+msgid "Searching public sources on the web…"
+msgstr "Öffentliche Quellen im Web werden gesucht…"
+
+msgid "Local general web search (optional Mac test)"
+msgstr "Lokale allgemeine Websuche (optionaler Mac-Test)"
+
+msgid "The local search service receives only generic public queries, not the conversation. Real source pages may be unavailable; search snippets are not verified facts. No employer contact."
+msgstr "Die lokale Suchmaschine erhält nur allgemeine öffentliche Anfragen, nicht das Gespräch. Quellseiten können nicht verfügbar sein; Suchauszüge sind keine überprüften Tatsachen. Kein Arbeitgeberkontakt."

@@ -303,18 +303,53 @@
     const started = performance.now();
     try {
       const csrf = get('form').querySelector('[name=csrfmiddlewaretoken]').value;
-      const response = await fetch(d.endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
-        body: JSON.stringify({
-          fictional: true,
-          public_tools: get('public-tools').checked,
-          model: get('model').value,
-          history: proposedHistory,
-        }),
-        credentials: 'same-origin',
-      });
-      const result = await response.json();
+      const payload = {
+        fictional: true,
+        public_tools: get('public-tools').checked,
+        web_tools: get('web-tools').checked,
+        model: get('model').value,
+        history: proposedHistory,
+      };
+      const postTurn = (body) =>
+        fetch(d.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+          body: JSON.stringify(body),
+          credentials: 'same-origin',
+        });
+      let response = await postTurn(payload);
+      let result = await response.json();
+      if (response.ok && result.web_request && result.web_token && payload.web_tools) {
+        status.textContent = d.webSearching;
+        let evidence = { status: 'unavailable', results: [] };
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 45000);
+        try {
+          const searchResponse = await fetch('http://127.0.0.1:55125/search', {
+            method: 'POST',
+            credentials: 'omit',
+            redirect: 'error',
+            cache: 'no-store',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ queries: result.web_request.queries }),
+            signal: controller.signal,
+          });
+          if (searchResponse.ok) {
+            const raw = await searchResponse.text();
+            if (raw.length <= 64000) evidence = JSON.parse(raw);
+          }
+        } catch {
+          /* No fabricated fallback if web access is unavailable. */
+        } finally {
+          clearTimeout(timer);
+        }
+        response = await postTurn({
+          ...payload,
+          web_token: result.web_token,
+          web_evidence: evidence,
+        });
+        result = await response.json();
+      }
       if (!response.ok) {
         autoActive = false;
         releaseRecording();
@@ -343,9 +378,12 @@
             const url = new URL(source.url);
             if (
               url.protocol !== 'https:' ||
-              !['cartes.gouv.fr', 'transport.data.gouv.fr', 'jobs.smartrecruiters.com'].includes(
-                url.hostname,
-              )
+              url.username ||
+              url.password ||
+              (c.tool !== 'web_search' &&
+                !['cartes.gouv.fr', 'transport.data.gouv.fr', 'jobs.smartrecruiters.com'].includes(
+                  url.hostname,
+                ))
             )
               continue;
             const entry = document.createElement('li');
